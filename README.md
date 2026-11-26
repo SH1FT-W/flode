@@ -143,13 +143,6 @@ Optional. If you have set up an AI in Home Assistant (Anthropic, OpenAI, Google 
 - Versions are `YY.M.N`: year, month and the number of the release in that month, without a leading "v". They count as newer than every 3.x version.
 
 <details>
-<summary>Coming from FLODE 2.x</summary>
-
-Your automations open and save as before. FLODE 3 replaced the old editor: the simulation gave way to real runs and *Run from here*, and FLODE follows Home Assistant's language and theme instead of its own settings. Details in the [changelog](CHANGELOG.md).
-
-</details>
-
-<details>
 <summary>How it works</summary>
 
 How FLODE reads, draws, edits, writes and runs automations is described in [docs/architecture.md](docs/architecture.md).
