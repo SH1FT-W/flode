@@ -383,4 +383,7 @@ export const fr: Strings = {
   new261105LibrariesTitle: 'Bibliothèques à jour',
   new261105LibrariesText:
     'La bibliothèque de validation zod est à jour, avec un correctif de sécurité.',
+  new261105TriggerOrderTitle: 'Déclencheurs dans le bon ordre',
+  new261105TriggerOrderText:
+    'De gauche à droite, plusieurs déclencheurs sont désormais empilés de haut en bas comme dans la liste des déclencheurs à l’ouverture et au rangement, dans le même ordre que les options d’un Choose.',
 };

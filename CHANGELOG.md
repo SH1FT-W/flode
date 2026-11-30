@@ -6,9 +6,10 @@ After 3.4.1, releases use calendar versions `YY.M.N` (year, month, number of the
 
 ---
 
-## [26.11.5b1] — 2026-11-20 — Safer saving
+## [26.11.5] — 2026-11-30 — Triggers in order, safer saving
 
 ### Fixed
+- **Triggers were stacked bottom to top in the left to right layout.** With several triggers feeding a Choose, the first trigger ended up at the bottom, while the Choose options read 1, 2, 3 from top to bottom, so the two columns ran against each other. When FLODE lays out a flow (opening an automation without saved positions, or "Tidy up"), cards next to each other now keep the order of the automation in both directions: the triggers read top to bottom as in the triggers list and the native editor. Flows with saved positions keep them until you tidy them up. Refs #45
 - **Saving no longer goes ahead when FLODE can't read what Home Assistant has stored.** Before writing, FLODE checks that it doesn't overwrite a blueprint automation or a script in `scripts.yaml`; if that check failed because of a server error or a lost connection, it saved anyway. Now it stops and says so, and only a flow Home Assistant really doesn't have counts as new.
 
 ### Changed

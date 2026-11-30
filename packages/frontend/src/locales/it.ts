@@ -377,4 +377,7 @@ export const it: Strings = {
   new261105LibrariesTitle: 'Librerie aggiornate',
   new261105LibrariesText:
     'La libreria di validazione zod è aggiornata, con una correzione di sicurezza.',
+  new261105TriggerOrderTitle: 'Trigger nell’ordine giusto',
+  new261105TriggerOrderText:
+    'Da sinistra a destra, più trigger ora sono impilati dall’alto in basso come nell’elenco dei trigger quando si apre o si riordina un flusso, come le opzioni di un Choose.',
 };

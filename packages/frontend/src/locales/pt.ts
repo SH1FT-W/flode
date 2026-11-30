@@ -379,4 +379,7 @@ export const pt: Strings = {
   new261105LibrariesTitle: 'Bibliotecas atualizadas',
   new261105LibrariesText:
     'A biblioteca de validação zod está atualizada, com uma correção de segurança.',
+  new261105TriggerOrderTitle: 'Gatilhos na ordem certa',
+  new261105TriggerOrderText:
+    'Da esquerda para a direita, vários gatilhos agora ficam de cima para baixo como na lista de gatilhos ao abrir ou arrumar um fluxo, na mesma ordem das opções de um Choose.',
 };

@@ -356,4 +356,7 @@ export const zh: Strings = {
     '如果 FLODE 在保存前无法读取 Home Assistant 中已保存的内容（连接中断、服务器错误），它会停止并告诉你，而不是冒险覆盖基于蓝图的自动化或脚本。',
   new261105LibrariesTitle: '库已更新',
   new261105LibrariesText: '验证库 zod 已更新，包含一项安全修复。',
+  new261105TriggerOrderTitle: '触发器顺序正确',
+  new261105TriggerOrderText:
+    '从左到右布局时，打开或整理流程后，多个触发器现在按触发器列表的顺序从上到下排列，与 Choose 的选项顺序一致。',
 };

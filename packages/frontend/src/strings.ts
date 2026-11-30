@@ -389,6 +389,9 @@ const STRINGS = {
     new261105LibrariesTitle: 'Aktualisierte Bausteine',
     new261105LibrariesText:
       'Die Prüfbibliothek zod ist auf dem neuesten Stand, mit einer Sicherheitskorrektur.',
+    new261105TriggerOrderTitle: 'Trigger in der richtigen Reihenfolge',
+    new261105TriggerOrderText:
+      'Von links nach rechts stehen mehrere Trigger beim Öffnen und Aufräumen jetzt von oben nach unten wie in der Trigger-Liste, passend zu den Optionen eines Choose.',
   },
   en: {
     title: 'FLODE',
@@ -762,6 +765,9 @@ const STRINGS = {
       'If FLODE can’t read what Home Assistant has stored right before saving (connection lost, server error), it now stops and tells you instead of possibly overwriting a blueprint automation or a script.',
     new261105LibrariesTitle: 'Updated libraries',
     new261105LibrariesText: 'The validation library zod is up to date, including a security fix.',
+    new261105TriggerOrderTitle: 'Triggers in the right order',
+    new261105TriggerOrderText:
+      'Left to right, several triggers are now stacked top to bottom as in the triggers list when a flow is opened or tidied up, matching the options of a Choose.',
   },
 } as const;
 

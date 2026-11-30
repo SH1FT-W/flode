@@ -32,6 +32,11 @@ const WHATS_NEW: Feature[] = [
     title: 'new261105LibrariesTitle',
     text: 'new261105LibrariesText',
   },
+  {
+    icon: 'mdi:sort-ascending',
+    title: 'new261105TriggerOrderTitle',
+    text: 'new261105TriggerOrderText',
+  },
 ];
 
 const SEEN_KEY = 'flode3.seenVersion';

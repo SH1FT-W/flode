@@ -380,4 +380,7 @@ export const es: Strings = {
   new261105LibrariesTitle: 'Bibliotecas actualizadas',
   new261105LibrariesText:
     'La biblioteca de validación zod está al día, con una corrección de seguridad.',
+  new261105TriggerOrderTitle: 'Disparadores en el orden correcto',
+  new261105TriggerOrderText:
+    'De izquierda a derecha, varios disparadores se apilan ahora de arriba abajo como en la lista de disparadores al abrir u ordenar un flujo, igual que las opciones de un Choose.',
 };

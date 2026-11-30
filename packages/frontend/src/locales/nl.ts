@@ -380,4 +380,7 @@ export const nl: Strings = {
   new261105LibrariesTitle: 'Bijgewerkte bibliotheken',
   new261105LibrariesText:
     'De validatiebibliotheek zod is bijgewerkt, inclusief een beveiligingsoplossing.',
+  new261105TriggerOrderTitle: 'Triggers in de juiste volgorde',
+  new261105TriggerOrderText:
+    'Van links naar rechts staan meerdere triggers bij openen en opruimen nu van boven naar beneden zoals in de triggerlijst, passend bij de opties van een Choose.',
 };
