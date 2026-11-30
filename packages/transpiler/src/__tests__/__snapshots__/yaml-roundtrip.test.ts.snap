@@ -340,16 +340,16 @@ variables:
     nodes:
       trigger_test_0_174:
         x: 40
-        "y": 200
+        "y": 40
       trigger_test_1_175:
         x: 40
-        "y": 360
+        "y": 200
       trigger_test_2_176:
         x: 40
-        "y": 520
+        "y": 360
       trigger_test_3_177:
         x: 40
-        "y": 40
+        "y": 520
       action_test_4_178:
         x: 420
         "y": 210
@@ -764,43 +764,43 @@ variables:
     nodes:
       trigger_test_0_144:
         x: 40
-        "y": 397
+        "y": 229
       trigger_test_1_145:
         x: 40
-        "y": 237
+        "y": 389
       trigger_test_2_146:
         x: 40
-        "y": 77
+        "y": 549
       condition_test_3_147:
         x: 420
-        "y": 259
+        "y": 239
       condition_test_4_148:
         x: 800
-        "y": 241
+        "y": 195
       condition_test_5_149:
         x: 1180
-        "y": 223
+        "y": 177
       action_test_6_150:
         x: 1560
-        "y": 200
+        "y": 40
       action_test_7_151:
         x: 1560
-        "y": 360
+        "y": 200
       action_test_8_152:
         x: 1940
-        "y": 360
+        "y": 200
       condition_test_9_153:
         x: 420
-        "y": 520
+        "y": 409
       condition_test_10_154:
         x: 800
-        "y": 502
+        "y": 391
       condition_test_11_155:
         x: 1180
-        "y": 484
+        "y": 373
       action_test_12_156:
         x: 1560
-        "y": 471
+        "y": 360
     steps:
       trigger/0: trigger_test_0_144
       trigger/1: trigger_test_1_145
@@ -865,10 +865,10 @@ variables:
     nodes:
       trigger_test_0_137:
         x: 40
-        "y": 236
+        "y": 112
       trigger_test_1_138:
         x: 40
-        "y": 76
+        "y": 272
       condition_test_2_139:
         x: 420
         "y": 89
@@ -1146,67 +1146,67 @@ variables:
     nodes:
       trigger_test_0_110:
         x: 40
-        "y": 804
+        "y": 192
       trigger_test_1_111:
         x: 40
-        "y": 644
+        "y": 352
       trigger_test_2_112:
         x: 40
-        "y": 324
+        "y": 512
       trigger_test_3_113:
         x: 40
-        "y": 484
+        "y": 672
       condition_test_4_114:
-        x: 440
-        "y": 513
+        x: 430
+        "y": 221
       condition_test_5_115:
-        x: 820
-        "y": 474
+        x: 810
+        "y": 172
       wait_test_6_116:
-        x: 1200
-        "y": 347
+        x: 1190
+        "y": 45
       action_test_7_117:
-        x: 1580
-        "y": 346
+        x: 1570
+        "y": 40
       action_test_8_118:
-        x: 1200
-        "y": 497
+        x: 1190
+        "y": 195
       condition_test_9_119:
-        x: 440
-        "y": 683
+        x: 430
+        "y": 391
       condition_test_10_120:
-        x: 820
-        "y": 665
+        x: 810
+        "y": 373
       condition_test_11_121:
-        x: 1200
-        "y": 647
+        x: 1190
+        "y": 355
       condition_test_12_122:
-        x: 1580
-        "y": 629
+        x: 1570
+        "y": 337
       action_test_13_123:
-        x: 1960
-        "y": 616
+        x: 1950
+        "y": 324
       condition_test_14_124:
-        x: 440
-        "y": 853
+        x: 430
+        "y": 561
       condition_test_15_125:
-        x: 820
-        "y": 705
+        x: 810
+        "y": 543
       condition_test_16_126:
-        x: 1200
-        "y": 687
+        x: 1190
+        "y": 525
       delay_test_17_127:
-        x: 1580
-        "y": 564
+        x: 1570
+        "y": 507
       action_test_18_128:
-        x: 1960
-        "y": 550
+        x: 1950
+        "y": 484
       delay_test_19_129:
-        x: 1580
-        "y": 724
+        x: 1570
+        "y": 658
       action_test_20_130:
-        x: 1960
-        "y": 710
+        x: 1950
+        "y": 644
     steps:
       trigger/0: trigger_test_0_110
       trigger/1: trigger_test_1_111
@@ -1289,40 +1289,40 @@ variables:
     nodes:
       trigger_test_0_98:
         x: 40
-        "y": 239
+        "y": 86
       trigger_test_1_99:
         x: 40
-        "y": 79
+        "y": 246
       condition_test_2_100:
         x: 420
-        "y": 241
+        "y": 71
       condition_test_3_101:
         x: 800
-        "y": 223
+        "y": 53
       action_test_4_102:
         x: 1180
-        "y": 210
+        "y": 40
       action_test_5_103:
         x: 1560
-        "y": 210
+        "y": 40
       condition_test_6_104:
         x: 420
-        "y": 411
+        "y": 241
       condition_test_7_105:
         x: 800
-        "y": 393
+        "y": 223
       action_test_8_106:
         x: 1180
-        "y": 380
+        "y": 210
       set_variables_test_9_107:
         x: 1560
-        "y": 385
+        "y": 215
       action_test_10_108:
         x: 1940
-        "y": 380
+        "y": 210
       action_test_11_109:
         x: 2320
-        "y": 380
+        "y": 210
     steps:
       trigger/0: trigger_test_0_98
       trigger/1: trigger_test_1_99
@@ -1423,7 +1423,7 @@ variables:
         "y": 200
       action_test_7_92:
         x: 3080
-        "y": 360
+        "y": 40
       delay_test_8_93:
         x: 2700
         "y": 214
@@ -1435,7 +1435,7 @@ variables:
         "y": 200
       action_test_11_96:
         x: 3460
-        "y": 40
+        "y": 360
       action_test_12_97:
         x: 3840
         "y": 200
@@ -1589,25 +1589,25 @@ variables:
     nodes:
       trigger_test_0_72:
         x: 40
-        "y": 520
+        "y": 40
       trigger_test_1_73:
         x: 40
-        "y": 360
+        "y": 200
       trigger_test_2_74:
         x: 40
-        "y": 200
+        "y": 360
       trigger_test_3_75:
         x: 40
-        "y": 40
+        "y": 520
       condition_test_4_76:
         x: 420
-        "y": 206
+        "y": 184
       action_test_5_77:
         x: 800
-        "y": 193
+        "y": 171
       action_test_6_78:
         x: 800
-        "y": 353
+        "y": 331
     steps:
       trigger/0: trigger_test_0_72
       trigger/1: trigger_test_1_73
@@ -2214,10 +2214,10 @@ variables:
     nodes:
       trigger_test_0_25:
         x: 40
-        "y": 200
+        "y": 40
       trigger_test_1_26:
         x: 40
-        "y": 40
+        "y": 200
       action_test_2_27:
         x: 420
         "y": 57
@@ -2432,16 +2432,16 @@ variables:
     nodes:
       trigger_test_0_8:
         x: 40
-        "y": 200
+        "y": 40
       trigger_test_1_9:
         x: 40
-        "y": 360
+        "y": 200
       trigger_test_2_10:
         x: 40
-        "y": 520
+        "y": 360
       trigger_test_3_11:
         x: 40
-        "y": 40
+        "y": 520
       action_test_4_12:
         x: 420
         "y": 210

@@ -28,8 +28,9 @@ function loadElk(): Promise<ELK> {
 
 /**
  * The cards in the order the flow reads them: each one's followers right after
- * it, a condition's Yes before its No. Top to bottom ELK keeps cards side by
- * side in this order, so Yes stays left of No and their lines don't cross.
+ * it, a condition's Yes before its No. ELK keeps cards in one column (top to
+ * bottom: row) in this order, so the triggers read as in the triggers list and
+ * Yes stays above (left of) No without their lines crossing.
  */
 function flowOrder(nodes: FlowNode[], edges: FlowEdge[]): FlowNode[] {
   const byId = new Map(nodes.map((node) => [node.id, node]));
@@ -66,7 +67,7 @@ export async function applyHeuristicLayout(
 ): Promise<FlowNode[]> {
   try {
     // Convert to ELK graph format
-    const elkNodes = (direction === 'down' ? flowOrder(nodes, edges) : nodes).map((node) => {
+    const elkNodes = flowOrder(nodes, edges).map((node) => {
       const measured = measuredSizes?.[node.id];
       // biome-ignore lint/suspicious/noExplicitAny: ELK types are loose
       const elkNode: any = {
@@ -142,16 +143,14 @@ export async function applyHeuristicLayout(
         'elk.layered.spacing.nodeNodeBetweenLayers': String(LAYER_GAP[direction]),
         'elk.spacing.edgeNode': '30',
         'elk.layered.nodePlacement.strategy': 'NETWORK_SIMPLEX',
-        // Top to bottom, cards side by side read left to right in the flow's own order
-        // (first trigger left); left to right ELK keeps its usual crossing minimisation.
-        ...(direction === 'down'
-          ? {
-              'elk.layered.considerModelOrder.strategy': 'NODES_AND_EDGES',
-              'elk.layered.crossingMinimization.forceNodeModelOrder': 'true',
-              // Its final swapping pass would turn the order round again at conditions' fixed ports.
-              'elk.layered.crossingMinimization.greedySwitch.type': 'OFF',
-            }
-          : {}),
+        // Cards next to each other keep the flow's own order: first trigger on top (top to
+        // bottom: left), as in the triggers list and the native editor. Left to right, ELK's
+        // free crossing minimisation stacked them the other way round when they feed a
+        // choose (#45).
+        'elk.layered.considerModelOrder.strategy': 'NODES_AND_EDGES',
+        'elk.layered.crossingMinimization.forceNodeModelOrder': 'true',
+        // Its final swapping pass would turn the order round again at conditions' fixed ports.
+        'elk.layered.crossingMinimization.greedySwitch.type': 'OFF',
         'elk.padding': '[top=40, left=40, bottom=40, right=40]',
       },
       children: elkNodes,
