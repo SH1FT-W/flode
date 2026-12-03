@@ -6,7 +6,7 @@
 
 Worauf sich FLODE bei Home Assistant verlässt. Bei jeder Änderung am Code mitpflegen.
 
-**Getestet mit:** HA 2026.10, Gate gegen 2026.11.0b1 · **Mindestversion:** siehe `hacs.json` (2026.3.0)
+**Getestet mit:** HA 2026.10, Gate und pytest gegen 2026.12.0 (03.12.2026; anders nur die „Wie HA“-Bilder, weil HA seit 2026.11 Aktionstexte kürzt) · **Mindestversion:** siehe `hacs.json` (2026.3.0)
 
 ## Annahmen
 
