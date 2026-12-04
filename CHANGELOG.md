@@ -6,6 +6,12 @@ After 3.4.1, releases use calendar versions `YY.M.N` (year, month, number of the
 
 ---
 
+## [26.12.1] — 2026-12-04 — Save as blueprint
+
+### Added
+- **Save as blueprint** (⋮ menu). FLODE lists the values of a flow (entities, areas, durations, numbers …); you tick what should be adjustable, give it a label, and Home Assistant gets a blueprint. An entity used in several places becomes one input, and FLODE says so when it is also named in a template, where it stays fixed. Works for automations and scripts.
+- **Change the inputs of blueprint automations and scripts.** They used to open read-only; now their inputs stand in the sidebar with Home Assistant's own fields, the cards follow, and saving writes only the inputs, name and description. The steps still belong to the blueprint.
+
 ## [26.11.5] — 2026-11-30 — Triggers in order, safer saving
 
 ### Fixed

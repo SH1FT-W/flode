@@ -313,7 +313,10 @@ export class FlodeBlueprintDialog extends LitElement {
           : nothing
       }
       ${this.error ? html`<ha-alert alert-type="error">${this.error}</ha-alert>` : nothing}
-      <ha-dialog-footer slot="footer">
+      ${
+        // Closed, its save button must not stand next to the editor's own.
+        this.open
+          ? html`<ha-dialog-footer slot="footer">
         <ha-button slot="secondaryAction" appearance="plain" @click=${() => this.close()}>
           ${t(language, 'cancel')}
         </ha-button>
@@ -324,7 +327,9 @@ export class FlodeBlueprintDialog extends LitElement {
         >
           ${t(language, 'save')}
         </ha-button>
-      </ha-dialog-footer>
+      </ha-dialog-footer>`
+          : nothing
+      }
     </ha-dialog>`;
   }
 
