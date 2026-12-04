@@ -333,17 +333,37 @@ export const it: Strings = {
   saveErrShow: 'Vai alla scheda',
   conflictTitle: 'Modificata in Home Assistant',
   conflictText:
-    "“{name}” è stata modificata in Home Assistant da quando l'hai aperta qui. Sovrascriverla con la tua versione o caricare la versione da Home Assistant? (Le tue modifiche restano raggiungibili con Annulla.)",
+    "“{name}” è stata modificata in Home Assistant da quando l'hai aperta qui. Sovrascriverla con la tua versione o caricare la versione da Home Assistant?",
+  conflictUndo: '(Le tue modifiche restano raggiungibili con Annulla.)',
   conflictOverwrite: 'Sovrascrivi',
   conflictReload: 'Carica da Home Assistant',
   tabsStorageFull:
     'La memoria del browser è piena – le schede aperte e le bozze non salvate non vengono più ricordate.',
-  blueprintReadOnlyTitle: 'Progetto – sola lettura',
-  blueprintReadOnlyText:
-    'Questa automazione è creata da un progetto. FLODE ne mostra i passi con i suoi ingressi ma non la salva – modificala in Home Assistant. Progetto:',
+  blueprintTitle: 'Creata da un progetto',
+  blueprintText:
+    'Il progetto stabilisce i passi. Puoi modificarne gli ingressi nella barra laterale. Progetto:',
   openInHa: 'Apri in HA',
-  blueprintNoSave:
-    'Questa automazione è creata da un progetto – FLODE non la salva. Modificala in Home Assistant.',
+  blueprintLocked: 'Il progetto stabilisce i passi. Si possono modificare solo i suoi ingressi.',
+  bpSave: 'Salva come progetto',
+  bpName: 'Nome',
+  bpWhich: 'Che cosa deve essere regolabile?',
+  bpLabel: 'Etichetta',
+  bpPlaces: 'in {n} punti',
+  bpAlsoFixed: 'Compare anche in un punto che resta fisso',
+  bpNothing: 'In questo flusso non c’è nulla che si possa rendere regolabile.',
+  bpExists: 'Esiste già un progetto con questo nome. Scegline un altro.',
+  bpSaved: 'Progetto “{name}” salvato',
+  bpInputs: 'Ingressi',
+  bpNoInputs: 'Questo progetto non ha ingressi.',
+  bpFieldDelay: 'Tempo di attesa',
+  bpFieldFor: 'Durata',
+  bpFieldTimeout: 'Tempo limite',
+  bpFieldTime: 'Ora',
+  bpFieldAfter: 'Dopo',
+  bpFieldBefore: 'Prima',
+  bpFieldAbove: 'Sopra',
+  bpFieldBelow: 'Sotto',
+  bpFieldCount: 'Numero',
   saveReadFailed:
     'FLODE non è riuscito a leggere la versione salvata in Home Assistant, quindi non ha salvato nulla. Controlla la connessione e salva di nuovo.',
   invalid: 'Non valido',
@@ -371,13 +391,10 @@ export const it: Strings = {
   whatsNewTitle: 'Novità in FLODE {version}',
   whatsNewAll: 'Tutte le modifiche',
   continue: 'Continua',
-  new261105SafeSaveTitle: 'Salvataggio più sicuro',
-  new261105SafeSaveText:
-    'Se FLODE non riesce a leggere ciò che è salvato in Home Assistant subito prima di salvare (connessione persa, errore del server), si ferma e te lo dice invece di rischiare di sovrascrivere un’automazione da progetto o uno script.',
-  new261105LibrariesTitle: 'Librerie aggiornate',
-  new261105LibrariesText:
-    'La libreria di validazione zod è aggiornata, con una correzione di sicurezza.',
-  new261105TriggerOrderTitle: 'Trigger nell’ordine giusto',
-  new261105TriggerOrderText:
-    'Da sinistra a destra, più trigger ora sono impilati dall’alto in basso come nell’elenco dei trigger quando si apre o si riordina un flusso, come le opzioni di un Choose.',
+  new261201SaveBlueprintTitle: 'Salva come progetto',
+  new261201SaveBlueprintText:
+    'Trasforma qualsiasi flusso in un progetto (menu ⋮). Spunti ciò che deve essere regolabile.',
+  new261201InputsTitle: 'Modificare gli ingressi di un progetto',
+  new261201InputsText:
+    'Per automazioni e script creati da un progetto, ora modifichi gli ingressi direttamente in FLODE.',
 };

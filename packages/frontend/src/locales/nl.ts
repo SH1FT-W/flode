@@ -336,17 +336,37 @@ export const nl: Strings = {
   saveErrShow: 'Naar kaart',
   conflictTitle: 'Gewijzigd in Home Assistant',
   conflictText:
-    '“{name}” is in Home Assistant gewijzigd sinds je het hier hebt geopend. Overschrijven met jouw versie of de versie uit Home Assistant laden? (Je wijzigingen blijven bereikbaar via Ongedaan maken.)',
+    '“{name}” is in Home Assistant gewijzigd sinds je het hier hebt geopend. Overschrijven met jouw versie of de versie uit Home Assistant laden?',
+  conflictUndo: '(Je wijzigingen blijven bereikbaar via Ongedaan maken.)',
   conflictOverwrite: 'Overschrijven',
   conflictReload: 'Laden uit Home Assistant',
   tabsStorageFull:
     'De browseropslag is vol – geopende tabbladen en niet-opgeslagen concepten worden niet meer onthouden.',
-  blueprintReadOnlyTitle: 'Blueprint – alleen-lezen',
-  blueprintReadOnlyText:
-    'Deze automatisering is gemaakt van een blueprint. FLODE toont de stappen met de inputs, maar slaat haar niet op – bewerk haar in Home Assistant. Blueprint:',
+  blueprintTitle: 'Gemaakt van een blueprint',
+  blueprintText:
+    'De blueprint bepaalt de stappen. De inputs kun je in de zijbalk wijzigen. Blueprint:',
   openInHa: 'Openen in HA',
-  blueprintNoSave:
-    'Deze automatisering is gemaakt van een blueprint – FLODE slaat haar niet op. Bewerk haar in Home Assistant.',
+  blueprintLocked: 'De blueprint bepaalt de stappen. Alleen de inputs kun je wijzigen.',
+  bpSave: 'Opslaan als blueprint',
+  bpName: 'Naam',
+  bpWhich: 'Wat moet instelbaar zijn?',
+  bpLabel: 'Omschrijving',
+  bpPlaces: 'op {n} plaatsen',
+  bpAlsoFixed: 'Komt ook voor op een plek die vast blijft',
+  bpNothing: 'In deze flow kan niets instelbaar worden gemaakt.',
+  bpExists: 'Er bestaat al een blueprint met deze naam. Kies een andere.',
+  bpSaved: 'Blueprint ‘{name}’ opgeslagen',
+  bpInputs: 'Inputs',
+  bpNoInputs: 'Deze blueprint heeft geen inputs.',
+  bpFieldDelay: 'Wachttijd',
+  bpFieldFor: 'Duur',
+  bpFieldTimeout: 'Tijdslimiet',
+  bpFieldTime: 'Tijd',
+  bpFieldAfter: 'Na',
+  bpFieldBefore: 'Voor',
+  bpFieldAbove: 'Boven',
+  bpFieldBelow: 'Onder',
+  bpFieldCount: 'Aantal',
   saveReadFailed:
     'FLODE kon de in Home Assistant opgeslagen versie niet lezen en heeft daarom niets opgeslagen. Controleer de verbinding en sla opnieuw op.',
   invalid: 'Ongeldig',
@@ -374,13 +394,10 @@ export const nl: Strings = {
   whatsNewTitle: 'Nieuw in FLODE {version}',
   whatsNewAll: 'Alle wijzigingen',
   continue: 'Doorgaan',
-  new261105SafeSaveTitle: 'Veiliger opslaan',
-  new261105SafeSaveText:
-    'Kan FLODE vlak voor het opslaan niet lezen wat er in Home Assistant staat (verbinding weg, serverfout), dan slaat het niets op en meldt dat, in plaats van mogelijk een blueprint-automatisering of een script te overschrijven.',
-  new261105LibrariesTitle: 'Bijgewerkte bibliotheken',
-  new261105LibrariesText:
-    'De validatiebibliotheek zod is bijgewerkt, inclusief een beveiligingsoplossing.',
-  new261105TriggerOrderTitle: 'Triggers in de juiste volgorde',
-  new261105TriggerOrderText:
-    'Van links naar rechts staan meerdere triggers bij openen en opruimen nu van boven naar beneden zoals in de triggerlijst, passend bij de opties van een Choose.',
+  new261201SaveBlueprintTitle: 'Opslaan als blueprint',
+  new261201SaveBlueprintText:
+    'Maak van elke flow een blueprint (⋮-menu). Je vinkt aan wat instelbaar moet zijn.',
+  new261201InputsTitle: 'Blueprint-inputs wijzigen',
+  new261201InputsText:
+    'Bij automatiseringen en scripts van een blueprint wijzig je de inputs nu direct in FLODE.',
 };

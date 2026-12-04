@@ -903,3 +903,16 @@ export function downPoints(
   const join = merge && last.x !== to.x && last.y <= into ? [{ x: to.x, y: into }] : [];
   return [from, ...start, ...middle, ...join, to];
 }
+
+/** Whether two versions of a flow differ only in name, description and settings. */
+export function sameSteps(a: FlowGraph, b: FlowGraph): boolean {
+  const strip = ({
+    name: _name,
+    description: _description,
+    metadata: _metadata,
+    ...rest
+  }: FlowGraph) => Object.entries(rest).filter(([, value]) => value !== undefined);
+  const before = strip(a);
+  const after = new Map<string, unknown>(strip(b));
+  return before.length === after.size && before.every(([key, value]) => after.get(key) === value);
+}

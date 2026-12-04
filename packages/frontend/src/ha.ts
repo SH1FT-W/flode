@@ -321,6 +321,30 @@ export function blueprintPath(config: Record<string, unknown>): string | undefin
   return isPlainObject(use) && typeof use.path === 'string' ? use.path : undefined;
 }
 
+/** The inputs a flow made from a blueprint sets (`use_blueprint.input`). */
+export function blueprintInputs(config: Record<string, unknown>): Record<string, unknown> {
+  const use = config.use_blueprint;
+  return isPlainObject(use) && isPlainObject(use.input) ? use.input : {};
+}
+
+/** A blueprint flow as it is saved: everything HA stored, with the inputs, name and description as edited. */
+export function blueprintSaveConfig(
+  config: Record<string, unknown>,
+  {
+    name,
+    description = '',
+    metadata,
+  }: { name: string; description?: string; metadata?: { icon?: string } }
+): Record<string, unknown> {
+  const { icon: _icon, ...rest } = config;
+  return {
+    ...rest,
+    ...(metadata?.icon ? { icon: metadata.icon } : {}),
+    alias: name,
+    ...(description || 'description' in config ? { description } : {}),
+  };
+}
+
 /**
  * A blueprint flow's steps with its inputs filled in — HA's own
  * `blueprint/substitute` (what HA's "Take control" uses). For showing only.
@@ -330,22 +354,63 @@ export async function substituteBlueprint(
   kind: FlowKind,
   config: Record<string, unknown>
 ): Promise<Record<string, unknown>> {
-  const use = isPlainObject(config.use_blueprint) ? config.use_blueprint : {};
   const result = await hass.callWS<unknown>({
     type: 'blueprint/substitute',
     domain: kind,
     path: blueprintPath(config) ?? '',
-    input: isPlainObject(use.input) ? use.input : {},
+    input: blueprintInputs(config),
   });
   const substituted = isPlainObject(result) ? result.substituted_config : undefined;
   if (!isPlainObject(substituted)) throw new Error('blueprint/substitute: no config');
   return substituted;
 }
 
+/** An input of a blueprint — or a section grouping further inputs. */
+export interface BlueprintInputInfo {
+  name?: string;
+  description?: string;
+  default?: unknown;
+  selector?: Record<string, unknown>;
+  input?: Record<string, BlueprintInputInfo | null>;
+}
+
+/** The inputs of the blueprint at `path`, as it describes them. */
+export async function loadBlueprintInputs(
+  hass: HomeAssistant,
+  kind: FlowKind,
+  path: string
+): Promise<Record<string, BlueprintInputInfo | null>> {
+  const blueprints = await hass.callWS<
+    Record<
+      string,
+      { metadata?: { input?: Record<string, BlueprintInputInfo | null> }; error?: string }
+    >
+  >({ type: 'blueprint/list', domain: kind });
+  const blueprint = blueprints[path];
+  if (!blueprint?.metadata) throw new Error(blueprint?.error ?? path);
+  return blueprint.metadata.input ?? {};
+}
+
+/** Stores a new blueprint in HA; `false` when its file already exists (never overwritten). */
+export async function saveBlueprint(
+  hass: HomeAssistant,
+  kind: FlowKind,
+  path: string,
+  yaml: string
+): Promise<boolean> {
+  try {
+    await hass.callWS({ type: 'blueprint/save', domain: kind, path, yaml });
+    return true;
+  } catch (error) {
+    if (isPlainObject(error) && error.code === 'already_exists') return false;
+    throw error;
+  }
+}
+
 /**
- * Writes a flow's config. Never over one made from a blueprint: FLODE only
- * shows those (HA's version is read right before writing, whatever the
- * open tab believes) — its steps live in the blueprint, its inputs would be lost.
+ * Writes a flow's config. Never steps over a flow made from a blueprint, nor
+ * a blueprint's inputs over steps (HA's version is read right before writing,
+ * whatever the open tab believes) — the other one would be lost.
  */
 export async function saveFlowConfig(
   hass: HomeAssistant,
@@ -354,8 +419,12 @@ export async function saveFlowConfig(
   config: Record<string, unknown>
 ): Promise<void> {
   const stored = await storedConfigBeforeWrite(hass, kind, configId);
-  if (isPlainObject(stored) && usesBlueprint(stored)) {
-    throw new Error(`${kind} ${configId} is made from a blueprint – not overwritten`);
+  if (isPlainObject(stored) && usesBlueprint(stored) !== usesBlueprint(config)) {
+    throw new Error(
+      usesBlueprint(stored)
+        ? `${kind} ${configId} is made from a blueprint – not overwritten`
+        : `${kind} ${configId} is no longer made from a blueprint – not overwritten`
+    );
   }
   await hass.callApi('POST', `config/${kind}/config/${configId}`, config);
 }

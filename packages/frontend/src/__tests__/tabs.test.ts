@@ -144,12 +144,14 @@ describe('remembered tabs', () => {
     made.flow = {
       ...made.flow,
       blueprint: 'motion.yaml',
+      blueprintConfig: { use_blueprint: { path: 'motion.yaml', input: { licht: 'light.a' } } },
       importWarnings: ['step 2 not read'],
       importWarningsHeading: { title: 'mergeWarnInfoTitle', text: 'mergeWarnInfoText' },
     };
     writeTabs({ tabs: [made], activeTabId: 'a', showHome: false }, new Set(['a']));
     const flow = readTabs()?.tabs[0]?.flow;
     expect(flow?.blueprint).toBe('motion.yaml');
+    expect(flow?.blueprintConfig).toEqual(made.flow.blueprintConfig);
     expect(flow?.importWarnings).toEqual(['step 2 not read']);
     expect(flow?.importWarningsHeading).toEqual({
       title: 'mergeWarnInfoTitle',
@@ -226,6 +228,16 @@ describe('a finished save', () => {
     expect(result.saveState).toBe('unsaved');
     expect(result.flow.graph.name).toBe('Flur 2');
     expect(result.flow.isNew).toBe(false);
+  });
+
+  it('of a blueprint flow counts its inputs, not its redrawn cards', () => {
+    const blueprintConfig = { use_blueprint: { path: 'a.yaml', input: {} } };
+    const redrawn = { ...newFlow, isNew: false, blueprintConfig, graph: { ...graph } };
+    const done = settleSave(redrawn, { graph, blueprintConfig, saved });
+    expect(done.saveState).toBe('saved');
+    expect(done.flow.savedGraph).toBe(redrawn.graph);
+    const edited = { ...redrawn, blueprintConfig: { ...blueprintConfig } };
+    expect(settleSave(edited, { graph, blueprintConfig, saved }).saveState).toBe('unsaved');
   });
 
   it('leaves another flow alone and stays unsaved when saving failed', () => {

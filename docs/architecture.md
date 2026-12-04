@@ -46,7 +46,7 @@ Everything in FLODE sits on one loop:
 
 ![Figure 1. The round trip. FLODE stores nothing of its own; the graph exists only while a flow is open.](images/architecture-round-trip.svg)
 
-1. **Open.** The panel fetches the automation config (`GET config/automation/config/<id>`, or the script config). A blueprint automation first has its inputs substituted by Home Assistant (`blueprint/substitute`) and is then shown read-only.
+1. **Open.** The panel fetches the automation config (`GET config/automation/config/<id>`, or the script config). A blueprint automation first has its inputs substituted by Home Assistant (`blueprint/substitute`) for its cards; only its inputs, name and description can be changed (`flode-blueprint-inputs`).
 2. **Parse.** `YamlParser` turns the config into a `FlowGraph`: cards for triggers, conditions and steps, lines between them, positions from the saved metadata or from an automatic layout.
 3. **Edit.** The canvas and the inspector change the graph through pure functions (`flow-model.ts`, `branch-view.ts`). Every change is a new immutable graph; the panel keeps the undo history per tab (section 8.3).
 4. **Transpile.** On save, `FlowTranspiler` validates the graph, analyses its shape and writes a complete automation config with one of two strategies, then adds `_flode_metadata` with the layout.
@@ -527,7 +527,7 @@ HA's editors talk to their surroundings through Lit contexts (trigger descriptio
 
 - the **open flows**, one per tab, each with its graph, its save state, its undo history and its viewport (`tabs.ts` holds the tab model and remembers open tabs across a page reload);
 - the **menus**: the card menu, the connection menu and the canvas menu are one HA menu rendered by the panel (`renderCanvasMenu`); the canvas only reports where and on what the user clicked or held;
-- **saving** (`writeFlow`, section 2.2 steps 4 and 5): validate, check for a conflict, transpile, POST. Before writing, FLODE compares a fingerprint of the stored config with the one it opened or last saved (`configFingerprint`). A different fingerprint means the automation was changed in HA meanwhile, and the user chooses between loading HA's version and overwriting it. Blueprint automations are never written;
+- **saving** (`writeFlow`, section 2.2 steps 4 and 5): validate, check for a conflict, transpile, POST. Before writing, FLODE compares a fingerprint of the stored config with the one it opened or last saved (`configFingerprint`). A different fingerprint means the automation was changed in HA meanwhile, and the user chooses between loading HA's version and overwriting it. For a blueprint automation only its `use_blueprint` config is written, never steps;
 - the **Runs** panel, "Run from here", the assistant, the command palette (⌘K), the template workshop (⌘J), import/export and merging;
 - the list of automations and scripts, read from the entity registry and HA's config API.
 
@@ -574,7 +574,8 @@ There is no backend logic, no websocket command of FLODE's own and no storage. E
 |---|---|
 | Read and write an automation or script | REST `config/automation/config/<id>`, `config/script/config/<id>` |
 | List, rename, relabel | websocket `config/entity_registry/*` |
-| Blueprint automations | `blueprint/substitute` |
+| Blueprint automations | `blueprint/substitute`, `blueprint/list` |
+| Save as blueprint | `blueprint/save` |
 | Runs | `trace/list`, `trace/get`, `logbook/get_events` |
 | Run from here | `execute_script` |
 | Template workshop | `render_template` subscription |

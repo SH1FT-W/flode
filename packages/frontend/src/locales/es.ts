@@ -336,17 +336,37 @@ export const es: Strings = {
   saveErrShow: 'Ir a la tarjeta',
   conflictTitle: 'Modificada en Home Assistant',
   conflictText:
-    '“{name}” se modificó en Home Assistant desde que la abriste aquí. ¿Sobrescribirla con tu versión o cargar la versión de Home Assistant? (Tus cambios siguen disponibles con Deshacer.)',
+    '“{name}” se modificó en Home Assistant desde que la abriste aquí. ¿Sobrescribirla con tu versión o cargar la versión de Home Assistant?',
+  conflictUndo: '(Tus cambios siguen disponibles con Deshacer.)',
   conflictOverwrite: 'Sobrescribir',
   conflictReload: 'Cargar desde Home Assistant',
   tabsStorageFull:
     'El almacenamiento del navegador está lleno: las pestañas abiertas y los borradores sin guardar ya no se recuerdan.',
-  blueprintReadOnlyTitle: 'Plano: solo lectura',
-  blueprintReadOnlyText:
-    'Esta automatización se creó a partir de un plano. FLODE muestra sus pasos con sus entradas, pero no la guarda: edítala en Home Assistant. Plano:',
+  blueprintTitle: 'Creada a partir de un plano',
+  blueprintText:
+    'El plano define los pasos. Puedes cambiar sus entradas en la barra lateral. Plano:',
   openInHa: 'Abrir en HA',
-  blueprintNoSave:
-    'Esta automatización se creó a partir de un plano: FLODE no la guarda. Edítala en Home Assistant.',
+  blueprintLocked: 'El plano define los pasos. Solo se pueden cambiar sus entradas.',
+  bpSave: 'Guardar como plano',
+  bpName: 'Nombre',
+  bpWhich: '¿Qué se podrá ajustar?',
+  bpLabel: 'Etiqueta',
+  bpPlaces: 'en {n} lugares',
+  bpAlsoFixed: 'También aparece en un lugar que queda fijo',
+  bpNothing: 'No hay nada en este flujo que se pueda hacer ajustable.',
+  bpExists: 'Ya existe un plano con este nombre. Elige otro.',
+  bpSaved: 'Plano «{name}» guardado',
+  bpInputs: 'Entradas',
+  bpNoInputs: 'Este plano no tiene entradas.',
+  bpFieldDelay: 'Tiempo de espera',
+  bpFieldFor: 'Duración',
+  bpFieldTimeout: 'Tiempo límite',
+  bpFieldTime: 'Hora',
+  bpFieldAfter: 'Después de',
+  bpFieldBefore: 'Antes de',
+  bpFieldAbove: 'Por encima de',
+  bpFieldBelow: 'Por debajo de',
+  bpFieldCount: 'Cantidad',
   saveReadFailed:
     'FLODE no pudo leer la versión guardada en Home Assistant, así que no guardó nada. Comprueba la conexión y vuelve a guardar.',
   invalid: 'No válido',
@@ -374,13 +394,10 @@ export const es: Strings = {
   whatsNewTitle: 'Novedades en FLODE {version}',
   whatsNewAll: 'Todos los cambios',
   continue: 'Continuar',
-  new261105SafeSaveTitle: 'Guardado más seguro',
-  new261105SafeSaveText:
-    'Si FLODE no puede leer lo que hay guardado en Home Assistant justo antes de guardar (conexión perdida, error del servidor), se detiene y te lo indica en lugar de arriesgarse a sobrescribir una automatización de un plano o un script.',
-  new261105LibrariesTitle: 'Bibliotecas actualizadas',
-  new261105LibrariesText:
-    'La biblioteca de validación zod está al día, con una corrección de seguridad.',
-  new261105TriggerOrderTitle: 'Disparadores en el orden correcto',
-  new261105TriggerOrderText:
-    'De izquierda a derecha, varios disparadores se apilan ahora de arriba abajo como en la lista de disparadores al abrir u ordenar un flujo, igual que las opciones de un Choose.',
+  new261201SaveBlueprintTitle: 'Guardar como plano',
+  new261201SaveBlueprintText:
+    'Convierte cualquier flujo en un plano (menú ⋮). Marcas lo que se podrá ajustar.',
+  new261201InputsTitle: 'Cambiar las entradas de un plano',
+  new261201InputsText:
+    'En automatizaciones y scripts creados a partir de un plano, ahora cambias las entradas directamente en FLODE.',
 };

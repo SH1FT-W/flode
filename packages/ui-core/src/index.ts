@@ -3,6 +3,7 @@ export * from './ai-draft';
 export * from './ai-markdown';
 export * from './ai-task';
 export * from './automation-merge';
+export * from './blueprint';
 export * from './dependency-map';
 export * from './jinja-rename';
 export * from './locales';

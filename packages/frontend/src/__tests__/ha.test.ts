@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import {
   type AutomationListItem,
   applyRegistryUpdate,
+  blueprintSaveConfig,
   configFingerprint,
   ensureAutomationEditors,
   flowName,
@@ -144,6 +145,25 @@ describe('a new script id', () => {
           : Promise.reject(notFound),
     };
     expect(await freeScriptId(hass, 'Flur')).toBe('flur_2');
+  });
+
+  it('keeps everything else of a blueprint script and writes its new icon', () => {
+    const config = { alias: 'A', icon: 'mdi:a', trace: { stored_traces: 9 }, use_blueprint: {} };
+    const graph = { name: 'B', description: '', metadata: { icon: 'mdi:b' } };
+    expect(blueprintSaveConfig(config, graph)).toEqual({ ...config, alias: 'B', icon: 'mdi:b' });
+  });
+
+  it("saves a blueprint automation's inputs, but never over steps of its own", async () => {
+    const config = {
+      alias: 'Flur',
+      use_blueprint: { path: 'a.yaml', input: { licht: 'light.a' } },
+    };
+    const made = restHass(() => Promise.resolve({ use_blueprint: { path: 'a.yaml' } }));
+    await saveFlowConfig(made.hass, 'automation', '1', config);
+    expect(made.posts).toEqual(['config/automation/config/1']);
+    const own = restHass(() => Promise.resolve({ alias: 'Flur', triggers: [], actions: [] }));
+    await expect(saveFlowConfig(own.hass, 'automation', '1', config)).rejects.toThrow();
+    expect(own.posts).toEqual([]);
   });
 
   it.each([

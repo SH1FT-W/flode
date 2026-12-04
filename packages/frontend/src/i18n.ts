@@ -32,6 +32,16 @@ function findServiceField(
   return undefined;
 }
 
+/** HA's own selector for an action's field (`brightness_pct` → a slider in %), if it has one. */
+export function serviceFieldSelector(
+  hass: HomeAssistant,
+  service: string,
+  field: string
+): Record<string, unknown> | undefined {
+  const selector = findServiceField(serviceInfo(hass, service)?.fields, field)?.selector;
+  return selector && Object.keys(selector).length === 1 ? selector : undefined;
+}
+
 /**
  * Numbers as HA formats them for this user (Profile → Number format):
  * the language's format, the browser's, a fixed one, or no grouping at all.

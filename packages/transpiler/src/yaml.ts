@@ -1,3 +1,4 @@
+import { BlueprintInput } from '@flode/shared';
 import {
   CORE_SCHEMA,
   DEFAULT_SCHEMA,
@@ -128,7 +129,17 @@ const AMBIGUOUS_STRING_TYPE = new Type('tag:flode,2026:ambiguous-string', {
   predicate: () => false,
 });
 
-const DUMP_SCHEMA = HA_YAML_SCHEMA.extend({ implicit: [AMBIGUOUS_STRING_TYPE] });
+/** Only for writing: a blueprint's `!input <key>` (HA's config API can't store it, its blueprints can). */
+const INPUT_TYPE = new Type('!input', {
+  kind: 'scalar',
+  instanceOf: BlueprintInput,
+  represent: (data: object) => (data instanceof BlueprintInput ? data.key : ''),
+});
+
+const DUMP_SCHEMA = HA_YAML_SCHEMA.extend({
+  implicit: [AMBIGUOUS_STRING_TYPE],
+  explicit: [INPUT_TYPE],
+});
 
 /** HA's YAML style (what HA's own editor shows): two-space indent, no line wrapping, `"` quotes. */
 export const HA_YAML_STYLE = {

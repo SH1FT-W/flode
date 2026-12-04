@@ -11,6 +11,7 @@ import {
 } from '@flode/shared';
 import { css, html, LitElement, nothing, type PropertyValues } from 'lit';
 import './flode-canvas';
+import './flode-blueprint';
 import './flode-inspector';
 import type { NodeDataEdit, NodesChange } from './flode-inspector';
 import './flode-debug';
@@ -73,6 +74,7 @@ import {
   outgoing,
   removeEdge,
   removeNode,
+  sameSteps,
   scriptStartId,
   setNodeStep,
   toggleNodeEnabled,
@@ -85,7 +87,9 @@ import {
   type AutomationListItem,
   type AutomationSettings,
   applyRegistryUpdate,
+  blueprintInputs,
   blueprintPath,
+  blueprintSaveConfig,
   configFingerprint,
   confirmUnsavedChanges,
   ensureAutomationEditors,
@@ -370,6 +374,7 @@ export class FlodePanel extends LitElement {
     verticalDefault: { state: true },
     autoSide: { state: true },
     yamlViewOpen: { state: true },
+    blueprintOpen: { state: true },
     canvasMenu: { state: true },
     templatesOpen: { state: true },
     runFromId: { state: true },
@@ -429,6 +434,7 @@ export class FlodePanel extends LitElement {
   /** The side panel shows only while something in it is open (#28). */
   declare autoSide: boolean;
   declare yamlViewOpen: boolean;
+  declare blueprintOpen: boolean;
   /** Right-click menu on the canvas (null = closed). */
   declare canvasMenu: CanvasMenuDetail | null;
   /** ⌘C/⌘V — FLODE's own card clipboard (works across tabs). */
@@ -455,7 +461,11 @@ export class FlodePanel extends LitElement {
   declare runMarks: Map<string, RunMark> | null;
   declare activeRunNode: string | null;
   /** Saving found the flow changed in HA meanwhile — the question is open. */
-  declare conflict: { name: string; resolve: (choice: ConflictChoice) => void } | null;
+  declare conflict: {
+    name: string;
+    undoable: boolean;
+    resolve: (choice: ConflictChoice) => void;
+  } | null;
 
   private past: FlowGraph[] = [];
   private future: FlowGraph[] = [];
@@ -497,6 +507,7 @@ export class FlodePanel extends LitElement {
     // The canvas gets the room until a card is picked (an empty sidebar only says "pick one").
     this.autoSide = readFlag(AUTO_SIDE_KEY);
     this.yamlViewOpen = false;
+    this.blueprintOpen = false;
     this.canvasMenu = null;
     this.templatesOpen = false;
     this.templateVars = null;
@@ -729,9 +740,19 @@ export class FlodePanel extends LitElement {
   }
 
   /** "Save as copy": the same flow as a new automation/script — HA's save dialog asks for the name. */
-  private saveCopy(): void {
+  private async saveCopy(): Promise<void> {
+    const open = this.flow;
+    if (open && this.isBlueprintFlow(open)) {
+      // The copy has the blueprint's steps as its own: with the inputs as they are now.
+      try {
+        await this.redrawBlueprint(this.activeTabId, open);
+      } catch (error) {
+        this.notify(`${t(this.language, 'loadFailed')}: ${errorMessage(error)}`);
+        return;
+      }
+    }
     const flow = this.flow;
-    if (!flow) return;
+    if (!flow || flow.item !== open?.item) return;
     const name = t(this.language, 'ioCopyOf').replace('{name}', flow.graph.name);
     this.openTab({
       item: { ...flow.item, entityId: '', configId: String(Date.now()), name, lastTriggered: null },
@@ -1330,9 +1351,16 @@ export class FlodePanel extends LitElement {
       () => void this.importJson()
     );
     if (flow) {
-      command('saveCopy', t(language, 'ioSaveCopy'), 'mdi:content-duplicate', () =>
-        this.saveCopy()
+      command(
+        'saveCopy',
+        t(language, 'ioSaveCopy'),
+        'mdi:content-duplicate',
+        () => void this.saveCopy()
       );
+      if (!this.isBlueprintFlow(flow))
+        command('saveBlueprint', `${t(language, 'bpSave')} …`, 'mdi:palette-swatch-outline', () => {
+          this.blueprintOpen = true;
+        });
       command('showYaml', t(language, 'ioShowYaml'), 'mdi:code-braces-box', () => {
         this.yamlViewOpen = true;
       });
@@ -1472,6 +1500,9 @@ export class FlodePanel extends LitElement {
     const tab = this.tabs.find((candidate) => candidate.id === id);
     if (!hass || !tab) return;
     const flow = this.tabFlow(tab);
+    const inputs = this.tabSaveState(tab) === 'unsaved' ? flow.blueprintConfig : undefined;
+    if (inputs && !this.drawnConfigs.has(inputs))
+      void this.redrawBlueprint(id, flow).catch(() => undefined);
     if (flow.isNew || this.tabSaveState(tab) !== 'saved' || !this.refreshing.start(id)) return;
     try {
       const config = await loadFlowConfig(hass, flow.item.kind, flow.item.configId);
@@ -1508,7 +1539,8 @@ export class FlodePanel extends LitElement {
     if (id === this.activeTabId) {
       const flow = this.flow;
       if (!flow) return;
-      this.past = withHistory(this.past, flow.graph);
+      // A blueprint's cards belong to its inputs, which undo doesn't bring back.
+      this.past = this.isBlueprintFlow(fresh) ? [] : withHistory(this.past, flow.graph);
       this.future = [];
       this.lastEdit = null;
       this.flow = { ...fresh, savedGraph: fresh.graph };
@@ -1520,7 +1552,7 @@ export class FlodePanel extends LitElement {
         ? {
             ...tab,
             flow: { ...fresh, savedGraph: fresh.graph },
-            past: withHistory(tab.past, tab.flow.graph),
+            past: this.isBlueprintFlow(fresh) ? [] : withHistory(tab.past, tab.flow.graph),
             future: [],
             saveState: 'saved',
           }
@@ -1646,7 +1678,13 @@ export class FlodePanel extends LitElement {
     // A blueprint flow is shown read-only: the blueprint's steps with its inputs filled in.
     const blueprint = usesBlueprint(config) ? (blueprintPath(config) ?? '') : undefined;
     const steps =
-      blueprint === undefined ? config : await substituteBlueprint(hass, item.kind, config);
+      blueprint === undefined
+        ? config
+        : // The icon is the script's own, not the blueprint's.
+          {
+            ...(await substituteBlueprint(hass, item.kind, config)),
+            ...(typeof config.icon === 'string' ? { icon: config.icon } : {}),
+          };
     report(t(language, 'progressParse'), 0.35);
     const { transpiler, parseScript, dumpHaYaml } = await loadTranspiler();
     // Wenn-dann, Auswählen, Wiederholen, Parallel stay HA blocks (HA's own nested editor).
@@ -1670,7 +1708,7 @@ export class FlodePanel extends LitElement {
         description: typeof config.description === 'string' ? config.description : '',
       },
       isNew: false,
-      ...(blueprint === undefined ? {} : { blueprint }),
+      ...(blueprint === undefined ? {} : { blueprint, blueprintConfig: config }),
       registryEntry,
       haVersion: configFingerprint(config),
       ...(result.warnings?.length ? { importWarnings: result.warnings } : {}),
@@ -1758,7 +1796,9 @@ export class FlodePanel extends LitElement {
     try {
       const { FlowTranspiler, buildAutomationSaveConfig, transpileScript } = await loadTranspiler();
       const transpiler = new FlowTranspiler();
-      const validation = transpiler.validate(current.graph);
+      const blueprintConfig = current.isNew ? undefined : current.blueprintConfig;
+      // A blueprint's steps aren't written: HA checks its inputs.
+      const validation = blueprintConfig ? { errors: [] } : transpiler.validate(current.graph);
       if (validation.errors.length > 0) {
         throw new SaveProblemError(
           describeFlowCheckErrors(validation.errors, current.graph, {
@@ -1767,9 +1807,9 @@ export class FlodePanel extends LitElement {
           })
         );
       }
-      // A blueprint flow is only shown — never written over (`saveFlowConfig` checks HA's too).
-      if (current.blueprint !== undefined && !current.isNew) {
-        throw new Error(t(this.language, 'blueprintNoSave'));
+      // Its steps are never written over the blueprint (`saveFlowConfig` checks HA's too).
+      if (current.blueprint !== undefined && !current.isNew && !blueprintConfig) {
+        throw new Error(t(this.language, 'blueprintLocked'));
       }
       const kind = current.item.kind;
       if (kind === 'script' && current.isNew) {
@@ -1793,8 +1833,9 @@ export class FlodePanel extends LitElement {
       }
       // Offsets of steps no longer in their branch aren't saved.
       const graph = withoutStaleOffsets(current.graph);
-      const result =
-        kind === 'script'
+      const result = blueprintConfig
+        ? { success: true, config: blueprintSaveConfig(blueprintConfig, current.graph) }
+        : kind === 'script'
           ? transpileScript(transpiler, graph)
           : buildAutomationSaveConfig(transpiler, graph, {
               alias: current.graph.name,
@@ -1809,7 +1850,11 @@ export class FlodePanel extends LitElement {
         saveState,
       }));
       const saved = await this.afterSave(current);
-      if (this.updateTab(tabId, (open) => settleSave(open, { graph: current.graph, saved }))) {
+      if (
+        this.updateTab(tabId, (open) =>
+          settleSave(open, { graph: current.graph, blueprintConfig, saved })
+        )
+      ) {
         this.message = null;
         this.saveProblem = null;
       }
@@ -1843,7 +1888,7 @@ export class FlodePanel extends LitElement {
       return true; // Gone from HA — saving creates it again.
     }
     if (configFingerprint(stored) === flow.haVersion) return true;
-    const choice = await this.askConflict(flow.graph.name);
+    const choice = await this.askConflict(flow.graph.name, !usesBlueprint(stored));
     if (choice !== 'reload') return choice === 'overwrite';
     try {
       const fresh = await this.loadFlow(hass, this.currentItem(flow.item), undefined, stored);
@@ -1895,9 +1940,9 @@ export class FlodePanel extends LitElement {
     this.canvas?.revealNode(nodeId);
   }
 
-  private askConflict(name: string): Promise<ConflictChoice> {
+  private askConflict(name: string, undoable: boolean): Promise<ConflictChoice> {
     return new Promise((resolve) => {
-      this.conflict = { name, resolve };
+      this.conflict = { name, undoable, resolve };
     });
   }
 
@@ -2172,6 +2217,10 @@ export class FlodePanel extends LitElement {
     const flow = this.flow;
     const host = this.renderRoot.querySelector('.dialog-host');
     if (!hass || !flow || !(host instanceof HTMLElement)) return false;
+    if (kind === 'mode' && this.isBlueprintFlow(flow)) {
+      this.notify(t(this.language, 'blueprintLocked'));
+      return false;
+    }
     const target = {
       flowKind: flow.item.kind,
       configId: flow.isNew ? undefined : flow.item.configId,
@@ -2220,6 +2269,61 @@ export class FlodePanel extends LitElement {
     this.saveState = 'unsaved';
   }
 
+  // ---- flows made from a blueprint ---------------------------------------------
+
+  private blueprintTimer: number | undefined;
+
+  /** An input of the open flow's blueprint changed: unsaved now, its cards follow shortly. */
+  private changeBlueprintInputs(values: Record<string, unknown>): void {
+    const flow = this.flow;
+    const use = flow?.blueprintConfig?.use_blueprint;
+    if (!flow?.blueprintConfig || !isPlainObject(use)) return;
+    const blueprintConfig = {
+      ...flow.blueprintConfig,
+      use_blueprint: { ...use, input: values },
+    };
+    // A new graph object: undoing a rename never counts these inputs as saved.
+    this.flow = { ...flow, blueprintConfig, graph: { ...flow.graph } };
+    // Earlier steps were drawn with other inputs.
+    this.past = [];
+    this.future = [];
+    this.saveState = 'unsaved';
+    const tabId = this.activeTabId;
+    window.clearTimeout(this.blueprintTimer);
+    this.blueprintTimer = window.setTimeout(
+      // An input is still missing or not valid: the cards stay as they were, HA checks on saving.
+      () => void this.redrawBlueprint(tabId, flow).catch(() => undefined),
+      400
+    );
+  }
+
+  /** Configs whose inputs the cards show (a remembered tab's may be newer than its cards). */
+  private readonly drawnConfigs = new WeakSet<Record<string, unknown>>();
+
+  /** Draws the blueprint's steps with the tab's inputs; rejects when HA can't fill them in. */
+  private async redrawBlueprint(tabId: string | null, { item }: OpenFlow): Promise<void> {
+    const hass = this.hass;
+    const tab = this.tabs.find((candidate) => candidate.id === tabId);
+    const config = tab && this.tabFlow(tab).blueprintConfig;
+    if (!hass || !config) return;
+    const { graph: drawn } = await this.loadFlow(hass, item, undefined, config);
+    this.updateTab(tabId, (open, saveState) => {
+      if (open.blueprintConfig !== config) return { flow: open, saveState };
+      this.drawnConfigs.add(config);
+      const { id, name, description, metadata } = open.graph;
+      const graph = { ...drawn, id, name, description, metadata };
+      // The cards have new ids: the picked one stays picked (on a phone it keeps the inputs open).
+      if (tabId === this.activeTabId && this.selectedId !== null) {
+        const index = open.graph.nodes.findIndex((node) => node.id === this.selectedId);
+        this.selectedId = graph.nodes[Math.max(index, 0)]?.id ?? null;
+      }
+      return {
+        flow: { ...open, graph, ...(saveState === 'saved' ? { savedGraph: graph } : {}) },
+        saveState,
+      };
+    });
+  }
+
   // ---- editing + history -----------------------------------------------------
 
   /**
@@ -2231,9 +2335,9 @@ export class FlodePanel extends LitElement {
     // A script always begins somewhere (its start node is hidden, see flow-model).
     const graph = ensureScriptEntry(next);
     if (!flow || graph === flow.graph) return;
-    // A blueprint flow is only shown, so it can't be changed either.
-    if (flow.blueprint !== undefined && !flow.isNew) {
-      this.notify(t(this.language, 'blueprintNoSave'));
+    // A blueprint flow's steps are the blueprint's: only its name and description change here.
+    if (this.isBlueprintFlow(flow) && !sameSteps(flow.graph, graph)) {
+      this.notify(t(this.language, 'blueprintLocked'));
       return;
     }
     const now = Date.now();
@@ -2535,6 +2639,7 @@ export class FlodePanel extends LitElement {
       this.conflict !== null ||
       this.paletteOpen ||
       this.yamlViewOpen ||
+      this.blueprintOpen ||
       this.shortcutsOpen ||
       this.yamlImportOpen ||
       this.templatesOpen ||
@@ -2560,7 +2665,7 @@ export class FlodePanel extends LitElement {
       case 'save':
         return () => void this.save();
       case 'saveCopy':
-        return () => this.saveCopy();
+        return () => void this.saveCopy();
       case 'undo':
         return () => this.undo();
       case 'redo':
@@ -2620,20 +2725,20 @@ export class FlodePanel extends LitElement {
       : `${text} (${t(this.language, 'searchPaletteHint').replace('{keys}', keys)})`;
   }
 
-  /**
-   * Parts of the automation the transpiler didn't recognise when it was opened
-   * — HA's own warning, so nobody saves over something FLODE didn't read.
-   */
+  private isBlueprintFlow(flow: OpenFlow): boolean {
+    return flow.blueprint !== undefined && !flow.isNew;
+  }
+
   private renderBlueprintNote(flow: OpenFlow) {
-    if (flow.blueprint === undefined || flow.isNew) return nothing;
+    if (!this.isBlueprintFlow(flow)) return nothing;
     const language = this.language;
     const { kind, configId } = flow.item;
     return html`<ha-alert
       class="import-warnings"
       alert-type="info"
-      .title=${t(language, 'blueprintReadOnlyTitle')}
+      .title=${t(language, 'blueprintTitle')}
     >
-      ${t(language, 'blueprintReadOnlyText')}
+      ${t(language, 'blueprintText')}
       <code>${flow.blueprint}</code>
       <ha-button
         slot="action"
@@ -2645,6 +2750,10 @@ export class FlodePanel extends LitElement {
     </ha-alert>`;
   }
 
+  /**
+   * Parts of the automation the transpiler didn't recognise when it was opened
+   * — HA's own warning, so nobody saves over something FLODE didn't read.
+   */
   private renderImportWarnings(flow: OpenFlow) {
     const warnings = flow.importWarnings;
     if (!warnings?.length) return nothing;
@@ -3336,8 +3445,20 @@ export class FlodePanel extends LitElement {
                 id: 'copy',
                 icon: 'mdi:content-duplicate',
                 label: t(language, 'ioSaveCopy'),
-                run: () => this.saveCopy(),
+                run: () => void this.saveCopy(),
               },
+              ...(this.isBlueprintFlow(flow)
+                ? []
+                : [
+                    {
+                      id: 'blueprint',
+                      icon: 'mdi:palette-swatch-outline',
+                      label: `${t(language, 'bpSave')} …`,
+                      run: () => {
+                        this.blueprintOpen = true;
+                      },
+                    },
+                  ]),
               {
                 id: 'yaml',
                 icon: 'mdi:code-braces-box',
@@ -3461,7 +3582,17 @@ export class FlodePanel extends LitElement {
                     this.activeRunNode = e.detail.active;
                   }}
                 ></flode-debug>`
-                : html`          <flode-inspector
+                : this.isBlueprintFlow(flow) && flow.blueprintConfig
+                  ? html`<flode-blueprint-inputs
+                      style=${this.inspectorWidth ? `--inspector-width: ${this.inspectorWidth}px` : ''}
+                      .hass=${this.hass}
+                      .kind=${flow.item.kind}
+                      .path=${flow.blueprint ?? ''}
+                      .values=${blueprintInputs(flow.blueprintConfig)}
+                      @inputs-change=${(e: CustomEvent<{ values: Record<string, unknown> }>) =>
+                        this.changeBlueprintInputs(e.detail.values)}
+                    ></flode-blueprint-inputs>`
+                  : html`          <flode-inspector
               style=${this.inspectorWidth ? `--inspector-width: ${this.inspectorWidth}px` : ''}
               .hass=${this.hass}
               .node=${selected}
@@ -3620,6 +3751,19 @@ export class FlodePanel extends LitElement {
           this.yamlViewOpen = false;
         }}
       ></flode-yaml-view>
+      <flode-blueprint-dialog
+        .hass=${this.hass}
+        .graph=${this.flow?.graph}
+        .kind=${this.flow?.item.kind ?? 'automation'}
+        .open=${this.blueprintOpen}
+        @closed=${() => {
+          this.blueprintOpen = false;
+        }}
+        @blueprint-saved=${(e: CustomEvent<{ name: string }>) => {
+          this.blueprintOpen = false;
+          this.notify(t(this.language, 'bpSaved').replace('{name}', e.detail.name));
+        }}
+      ></flode-blueprint-dialog>
       <flode-shortcuts
         .hass=${this.hass}
         .open=${this.shortcutsOpen}
@@ -3680,7 +3824,10 @@ export class FlodePanel extends LitElement {
       .headerTitle=${t(language, 'conflictTitle')}
       @closed=${() => this.closeConflict('cancel')}
     >
-      <p>${t(language, 'conflictText').replace('{name}', conflict.name)}</p>
+      <p>
+        ${t(language, 'conflictText').replace('{name}', conflict.name)}
+        ${conflict.undoable ? t(language, 'conflictUndo') : nothing}
+      </p>
       <ha-dialog-footer slot="footer">
         <ha-button slot="secondaryAction" appearance="plain" @click=${() => this.closeConflict('cancel')}>
           ${this.hass?.localize('ui.common.cancel') || t(language, 'back')}
@@ -4239,7 +4386,8 @@ export class FlodePanel extends LitElement {
       flex: 1;
       min-width: 0;
     }
-    flode-inspector {
+    flode-inspector,
+    flode-blueprint-inputs {
       width: var(--inspector-width, clamp(360px, 28vw, 520px));
       flex: none;
       background: var(--card-background-color);

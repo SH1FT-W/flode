@@ -35,10 +35,12 @@ export interface OpenFlow {
   /** Not in HA yet — the first save asks for a name (like HA's own editor). */
   isNew: boolean;
   /**
-   * Made from this blueprint: shown read-only — the blueprint's steps with
-   * the flow's inputs filled in — and never saved.
+   * Made from this blueprint: its steps are shown with the flow's inputs filled
+   * in; only the inputs (`blueprintConfig`), name and description can change.
    */
   blueprint?: string;
+  /** The config as HA stores it (`use_blueprint`), with the inputs edited here. */
+  blueprintConfig?: Record<string, unknown>;
   registryEntry: RegistryEntry | null;
   /** Area / category / labels from HA's rename dialog, applied after saving. */
   registryUpdate?: RegistryUpdate;
@@ -61,6 +63,8 @@ export interface OpenFlow {
 /** A save that went through: the graph it wrote and the entity HA has for it. */
 export interface SaveResult {
   graph: FlowGraph;
+  /** What was written for a flow made from a blueprint. */
+  blueprintConfig?: Record<string, unknown>;
   saved: {
     configId: string;
     entityId: string;
@@ -80,6 +84,13 @@ export function settleSave(
 ): { flow: OpenFlow; saveState: SaveState } {
   if (!result) return { flow, saveState: 'unsaved' };
   const { configId, entityId, registryEntry, haVersion } = result.saved;
+  // A blueprint's steps are drawn anew after an input changed: what counts is what was written.
+  const unchanged = result.blueprintConfig
+    ? flow.blueprintConfig === result.blueprintConfig &&
+      flow.graph.name === result.graph.name &&
+      flow.graph.description === result.graph.description &&
+      flow.graph.metadata === result.graph.metadata
+    : flow.graph === result.graph;
   const settled: OpenFlow =
     flow.item.configId === configId
       ? {
@@ -90,10 +101,10 @@ export function settleSave(
           registryUpdate: undefined,
           // Unknown when HA's stored config couldn't be read back — no check then.
           haVersion,
-          savedGraph: result.graph,
+          savedGraph: unchanged ? flow.graph : result.graph,
         }
       : flow;
-  return { flow: settled, saveState: flow.graph === result.graph ? 'saved' : 'unsaved' };
+  return { flow: settled, saveState: unchanged ? 'saved' : 'unsaved' };
 }
 
 // ---- undo history ----------------------------------------------------------
@@ -289,6 +300,7 @@ function restoreTab(value: unknown): EditorTab | null {
       ...(keepVersion && typeof flow.haVersion === 'string' ? { haVersion: flow.haVersion } : {}),
       // Read-only and the "not read" banner must survive a reload, or a save could overwrite.
       ...(typeof flow.blueprint === 'string' ? { blueprint: flow.blueprint } : {}),
+      ...(isPlainObject(flow.blueprintConfig) ? { blueprintConfig: flow.blueprintConfig } : {}),
       ...(isStringList(flow.importWarnings) ? { importWarnings: flow.importWarnings } : {}),
       ...(isWarningsHeading(flow.importWarningsHeading)
         ? { importWarningsHeading: flow.importWarningsHeading }

@@ -30,7 +30,8 @@ It saves exactly what Home Assistant's own editor would save: plain YAML, no ser
 | A condition right after the triggers | One output only, because Home Assistant stops the run there |
 | Steps or fields FLODE cannot model | Kept as written, handed to Home Assistant's editor and saved back unchanged |
 | Scripts | The same canvas, with fields and a run button that asks for them |
-| Blueprint automations | Opened read-only, with the inputs filled in |
+| Blueprint automations | The steps are shown, the inputs can be changed |
+| Save as blueprint | Turns any flow into a blueprint; you pick what is adjustable |
 
 A step that calls an action or entity Home Assistant does not have turns red on the canvas.
 

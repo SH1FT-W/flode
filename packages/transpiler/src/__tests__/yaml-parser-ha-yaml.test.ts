@@ -1,3 +1,4 @@
+import { BlueprintInput } from '@flode/shared';
 import { load } from 'js-yaml';
 import { describe, expect, it } from 'vitest';
 import { YamlParser } from '../parser/YamlParser';
@@ -40,5 +41,13 @@ describe('YAML FLODE writes', () => {
     const yaml = dumpHaYaml(tricky);
     expect(loadHaYaml(yaml)).toEqual(tricky);
     expect(load(yaml)).toEqual(tricky);
+  });
+});
+
+describe("a blueprint's inputs", () => {
+  it('are written as !input', () => {
+    expect(dumpHaYaml({ delay: new BlueprintInput('wartezeit') })).toBe(
+      'delay: !input wartezeit\n'
+    );
   });
 });

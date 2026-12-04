@@ -345,17 +345,37 @@ const STRINGS = {
     saveErrShow: 'Zur Karte',
     conflictTitle: 'In Home Assistant geändert',
     conflictText:
-      '„{name}“ wurde in Home Assistant geändert, seit du es hier geöffnet hast. Mit deiner Version überschreiben oder die Version aus Home Assistant laden? (Deine Änderungen bleiben über „Rückgängig“ erreichbar.)',
+      '„{name}“ wurde in Home Assistant geändert, seit du es hier geöffnet hast. Mit deiner Version überschreiben oder die Version aus Home Assistant laden?',
+    conflictUndo: '(Deine Änderungen bleiben über „Rückgängig“ erreichbar.)',
     conflictOverwrite: 'Überschreiben',
     conflictReload: 'Aus Home Assistant laden',
     tabsStorageFull:
       'Der Browserspeicher ist voll – offene Tabs und ungespeicherte Entwürfe werden nicht mehr gemerkt.',
-    blueprintReadOnlyTitle: 'Blueprint – nur lesen',
-    blueprintReadOnlyText:
-      'Diese Automation stammt aus einem Blueprint. FLODE zeigt ihren Ablauf mit ihren Eingaben, speichert sie aber nicht – bearbeite sie in Home Assistant. Blueprint:',
+    blueprintTitle: 'Aus einem Blueprint',
+    blueprintText:
+      'Den Ablauf gibt der Blueprint vor. Ändern kannst du seine Eingaben in der Seitenleiste. Blueprint:',
     openInHa: 'In HA öffnen',
-    blueprintNoSave:
-      'Diese Automation stammt aus einem Blueprint – FLODE speichert sie nicht. Bearbeite sie in Home Assistant.',
+    blueprintLocked: 'Den Ablauf gibt der Blueprint vor. Ändern lassen sich nur seine Eingaben.',
+    bpSave: 'Als Blueprint speichern',
+    bpName: 'Name',
+    bpWhich: 'Was soll einstellbar sein?',
+    bpLabel: 'Bezeichnung',
+    bpPlaces: 'an {n} Stellen',
+    bpAlsoFixed: 'Kommt auch an einer Stelle vor, die fest bleibt',
+    bpNothing: 'In diesem Flow gibt es nichts, was sich einstellbar machen lässt.',
+    bpExists: 'Einen Blueprint mit diesem Namen gibt es schon. Nimm einen anderen.',
+    bpSaved: 'Blueprint „{name}“ gespeichert',
+    bpInputs: 'Eingaben',
+    bpNoInputs: 'Dieser Blueprint hat keine Eingaben.',
+    bpFieldDelay: 'Wartezeit',
+    bpFieldFor: 'Dauer',
+    bpFieldTimeout: 'Zeitlimit',
+    bpFieldTime: 'Uhrzeit',
+    bpFieldAfter: 'Nach',
+    bpFieldBefore: 'Vor',
+    bpFieldAbove: 'Über',
+    bpFieldBelow: 'Unter',
+    bpFieldCount: 'Anzahl',
     saveReadFailed:
       'FLODE konnte den in Home Assistant gespeicherten Stand nicht lesen und hat deshalb nichts gespeichert. Prüfe die Verbindung und speichere erneut.',
     invalid: 'Ungültig',
@@ -383,15 +403,12 @@ const STRINGS = {
     whatsNewTitle: 'Neu in FLODE {version}',
     whatsNewAll: 'Alle Änderungen',
     continue: 'Weiter',
-    new261105SafeSaveTitle: 'Sicherer speichern',
-    new261105SafeSaveText:
-      'Kann FLODE direkt vor dem Speichern nicht lesen, was in Home Assistant steht (Verbindung weg, Serverfehler), speichert es nicht und sagt das, statt womöglich eine Blueprint-Automation oder ein Skript zu überschreiben.',
-    new261105LibrariesTitle: 'Aktualisierte Bausteine',
-    new261105LibrariesText:
-      'Die Prüfbibliothek zod ist auf dem neuesten Stand, mit einer Sicherheitskorrektur.',
-    new261105TriggerOrderTitle: 'Trigger in der richtigen Reihenfolge',
-    new261105TriggerOrderText:
-      'Von links nach rechts stehen mehrere Trigger beim Öffnen und Aufräumen jetzt von oben nach unten wie in der Trigger-Liste, passend zu den Optionen eines Choose.',
+    new261201SaveBlueprintTitle: 'Als Blueprint speichern',
+    new261201SaveBlueprintText:
+      'Mach aus jedem Flow einen Blueprint (⋮-Menü). Du hakst an, was einstellbar sein soll.',
+    new261201InputsTitle: 'Blueprint-Eingaben ändern',
+    new261201InputsText:
+      'Bei Automationen und Skripten aus einem Blueprint änderst du die Eingaben jetzt direkt in FLODE.',
   },
   en: {
     title: 'FLODE',
@@ -722,17 +739,37 @@ const STRINGS = {
     saveErrShow: 'Go to card',
     conflictTitle: 'Changed in Home Assistant',
     conflictText:
-      '“{name}” was changed in Home Assistant since you opened it here. Overwrite it with your version or load the version from Home Assistant? (Your changes stay reachable via Undo.)',
+      '“{name}” was changed in Home Assistant since you opened it here. Overwrite it with your version or load the version from Home Assistant?',
+    conflictUndo: '(Your changes stay reachable via Undo.)',
     conflictOverwrite: 'Overwrite',
     conflictReload: 'Load from Home Assistant',
     tabsStorageFull:
       'Browser storage is full – open tabs and unsaved drafts are no longer remembered.',
-    blueprintReadOnlyTitle: 'Blueprint – read only',
-    blueprintReadOnlyText:
-      'This automation is made from a blueprint. FLODE shows its steps with its inputs but doesn’t save it – edit it in Home Assistant. Blueprint:',
+    blueprintTitle: 'Made from a blueprint',
+    blueprintText:
+      'The blueprint sets the steps. You can change its inputs in the sidebar. Blueprint:',
     openInHa: 'Open in HA',
-    blueprintNoSave:
-      'This automation is made from a blueprint – FLODE doesn’t save it. Edit it in Home Assistant.',
+    blueprintLocked: 'The blueprint sets the steps. Only its inputs can be changed.',
+    bpSave: 'Save as blueprint',
+    bpName: 'Name',
+    bpWhich: 'What should be adjustable?',
+    bpLabel: 'Label',
+    bpPlaces: 'in {n} places',
+    bpAlsoFixed: 'Also appears in a place that stays fixed',
+    bpNothing: 'Nothing in this flow can be made adjustable.',
+    bpExists: 'A blueprint with this name already exists. Choose another one.',
+    bpSaved: 'Blueprint “{name}” saved',
+    bpInputs: 'Inputs',
+    bpNoInputs: 'This blueprint has no inputs.',
+    bpFieldDelay: 'Waiting time',
+    bpFieldFor: 'Duration',
+    bpFieldTimeout: 'Timeout',
+    bpFieldTime: 'Time',
+    bpFieldAfter: 'After',
+    bpFieldBefore: 'Before',
+    bpFieldAbove: 'Above',
+    bpFieldBelow: 'Below',
+    bpFieldCount: 'Count',
     saveReadFailed:
       'FLODE couldn’t read the version stored in Home Assistant, so nothing was saved. Check the connection and save again.',
     invalid: 'Invalid',
@@ -760,14 +797,12 @@ const STRINGS = {
     whatsNewTitle: 'New in FLODE {version}',
     whatsNewAll: 'All changes',
     continue: 'Continue',
-    new261105SafeSaveTitle: 'Safer saving',
-    new261105SafeSaveText:
-      'If FLODE can’t read what Home Assistant has stored right before saving (connection lost, server error), it now stops and tells you instead of possibly overwriting a blueprint automation or a script.',
-    new261105LibrariesTitle: 'Updated libraries',
-    new261105LibrariesText: 'The validation library zod is up to date, including a security fix.',
-    new261105TriggerOrderTitle: 'Triggers in the right order',
-    new261105TriggerOrderText:
-      'Left to right, several triggers are now stacked top to bottom as in the triggers list when a flow is opened or tidied up, matching the options of a Choose.',
+    new261201SaveBlueprintTitle: 'Save as blueprint',
+    new261201SaveBlueprintText:
+      'Turn any flow into a blueprint (⋮ menu). You tick what should be adjustable.',
+    new261201InputsTitle: 'Change blueprint inputs',
+    new261201InputsText:
+      'For automations and scripts made from a blueprint, you can now change the inputs right in FLODE.',
   },
 } as const;
 

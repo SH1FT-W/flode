@@ -339,17 +339,37 @@ export const fr: Strings = {
   saveErrShow: 'Aller à la carte',
   conflictTitle: 'Modifié dans Home Assistant',
   conflictText:
-    "« {name} » a été modifié dans Home Assistant depuis que vous l'avez ouvert ici. L'écraser avec votre version ou charger la version de Home Assistant ? (Vos changements restent accessibles via Annuler.)",
+    "« {name} » a été modifié dans Home Assistant depuis que vous l'avez ouvert ici. L'écraser avec votre version ou charger la version de Home Assistant ?",
+  conflictUndo: '(Vos changements restent accessibles via Annuler.)',
   conflictOverwrite: 'Écraser',
   conflictReload: 'Charger depuis Home Assistant',
   tabsStorageFull:
     'Le stockage du navigateur est plein – les onglets ouverts et les brouillons non enregistrés ne sont plus mémorisés.',
-  blueprintReadOnlyTitle: 'Blueprint – lecture seule',
-  blueprintReadOnlyText:
-    "Cette automatisation est créée à partir d'un blueprint. FLODE affiche ses étapes avec ses entrées mais ne l'enregistre pas – modifiez-la dans Home Assistant. Blueprint :",
+  blueprintTitle: "Créée à partir d'un blueprint",
+  blueprintText:
+    'Le blueprint définit les étapes. Vous pouvez modifier ses entrées dans le panneau latéral. Blueprint :',
   openInHa: 'Ouvrir dans HA',
-  blueprintNoSave:
-    "Cette automatisation est créée à partir d'un blueprint – FLODE ne l'enregistre pas. Modifiez-la dans Home Assistant.",
+  blueprintLocked: 'Le blueprint définit les étapes. Seules ses entrées sont modifiables.',
+  bpSave: 'Enregistrer comme blueprint',
+  bpName: 'Nom',
+  bpWhich: 'Que doit-on pouvoir régler ?',
+  bpLabel: 'Libellé',
+  bpPlaces: 'à {n} endroits',
+  bpAlsoFixed: 'Figure aussi à un endroit qui reste fixe',
+  bpNothing: 'Rien dans ce flux ne peut être rendu réglable.',
+  bpExists: 'Un blueprint portant ce nom existe déjà. Choisissez-en un autre.',
+  bpSaved: 'Blueprint « {name} » enregistré',
+  bpInputs: 'Entrées',
+  bpNoInputs: "Ce blueprint n'a pas d'entrées.",
+  bpFieldDelay: "Temps d'attente",
+  bpFieldFor: 'Durée',
+  bpFieldTimeout: 'Délai maximal',
+  bpFieldTime: 'Heure',
+  bpFieldAfter: 'Après',
+  bpFieldBefore: 'Avant',
+  bpFieldAbove: 'Au-dessus de',
+  bpFieldBelow: 'En dessous de',
+  bpFieldCount: 'Nombre',
   saveReadFailed:
     "FLODE n'a pas pu lire la version enregistrée dans Home Assistant, rien n'a donc été enregistré. Vérifiez la connexion et enregistrez à nouveau.",
   invalid: 'Invalide',
@@ -377,13 +397,10 @@ export const fr: Strings = {
   whatsNewTitle: 'Nouveau dans FLODE {version}',
   whatsNewAll: 'Tous les changements',
   continue: 'Continuer',
-  new261105SafeSaveTitle: 'Enregistrement plus sûr',
-  new261105SafeSaveText:
-    'Si FLODE ne peut pas lire ce qui est enregistré dans Home Assistant juste avant d’enregistrer (connexion perdue, erreur serveur), il s’arrête et vous le signale au lieu de risquer d’écraser une automatisation issue d’un blueprint ou un script.',
-  new261105LibrariesTitle: 'Bibliothèques à jour',
-  new261105LibrariesText:
-    'La bibliothèque de validation zod est à jour, avec un correctif de sécurité.',
-  new261105TriggerOrderTitle: 'Déclencheurs dans le bon ordre',
-  new261105TriggerOrderText:
-    'De gauche à droite, plusieurs déclencheurs sont désormais empilés de haut en bas comme dans la liste des déclencheurs à l’ouverture et au rangement, dans le même ordre que les options d’un Choose.',
+  new261201SaveBlueprintTitle: 'Enregistrer comme blueprint',
+  new261201SaveBlueprintText:
+    'Transformez n’importe quel flux en blueprint (menu ⋮). Vous cochez ce qui doit être réglable.',
+  new261201InputsTitle: 'Modifier les entrées d’un blueprint',
+  new261201InputsText:
+    'Pour les automatisations et scripts créés à partir d’un blueprint, modifiez désormais les entrées directement dans FLODE.',
 };

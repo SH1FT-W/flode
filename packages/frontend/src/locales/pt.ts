@@ -336,17 +336,37 @@ export const pt: Strings = {
   saveErrShow: 'Ir para o cartão',
   conflictTitle: 'Alterado no Home Assistant',
   conflictText:
-    '“{name}” foi alterado no Home Assistant desde que você o abriu aqui. Substituir pela sua versão ou carregar a versão do Home Assistant? (Suas alterações continuam acessíveis via Desfazer.)',
+    '“{name}” foi alterado no Home Assistant desde que você o abriu aqui. Substituir pela sua versão ou carregar a versão do Home Assistant?',
+  conflictUndo: '(Suas alterações continuam acessíveis via Desfazer.)',
   conflictOverwrite: 'Substituir',
   conflictReload: 'Carregar do Home Assistant',
   tabsStorageFull:
     'O armazenamento do navegador está cheio – abas abertas e rascunhos não salvos não são mais lembrados.',
-  blueprintReadOnlyTitle: 'Blueprint – somente leitura',
-  blueprintReadOnlyText:
-    'Esta automação foi criada a partir de um blueprint. O FLODE mostra as etapas com as entradas, mas não a salva – edite-a no Home Assistant. Blueprint:',
+  blueprintTitle: 'Criada a partir de um blueprint',
+  blueprintText:
+    'O blueprint define as etapas. Você pode alterar as entradas dele na barra lateral. Blueprint:',
   openInHa: 'Abrir no HA',
-  blueprintNoSave:
-    'Esta automação foi criada a partir de um blueprint – o FLODE não a salva. Edite-a no Home Assistant.',
+  blueprintLocked: 'O blueprint define as etapas. Só é possível alterar as entradas dele.',
+  bpSave: 'Salvar como blueprint',
+  bpName: 'Nome',
+  bpWhich: 'O que deve ser ajustável?',
+  bpLabel: 'Rótulo',
+  bpPlaces: 'em {n} lugares',
+  bpAlsoFixed: 'Também aparece em um lugar que permanece fixo',
+  bpNothing: 'Nada neste fluxo pode se tornar ajustável.',
+  bpExists: 'Já existe um blueprint com este nome. Escolha outro.',
+  bpSaved: 'Blueprint “{name}” salvo',
+  bpInputs: 'Entradas',
+  bpNoInputs: 'Este blueprint não tem entradas.',
+  bpFieldDelay: 'Tempo de espera',
+  bpFieldFor: 'Duração',
+  bpFieldTimeout: 'Tempo limite',
+  bpFieldTime: 'Horário',
+  bpFieldAfter: 'Depois de',
+  bpFieldBefore: 'Antes de',
+  bpFieldAbove: 'Acima de',
+  bpFieldBelow: 'Abaixo de',
+  bpFieldCount: 'Quantidade',
   saveReadFailed:
     'O FLODE não conseguiu ler a versão salva no Home Assistant, então nada foi salvo. Verifique a conexão e salve novamente.',
   invalid: 'Inválido',
@@ -373,13 +393,10 @@ export const pt: Strings = {
   whatsNewTitle: 'Novidades no FLODE {version}',
   whatsNewAll: 'Todas as alterações',
   continue: 'Continuar',
-  new261105SafeSaveTitle: 'Salvar com mais segurança',
-  new261105SafeSaveText:
-    'Se o FLODE não conseguir ler o que está salvo no Home Assistant logo antes de salvar (conexão perdida, erro do servidor), ele para e avisa, em vez de arriscar sobrescrever uma automação de blueprint ou um script.',
-  new261105LibrariesTitle: 'Bibliotecas atualizadas',
-  new261105LibrariesText:
-    'A biblioteca de validação zod está atualizada, com uma correção de segurança.',
-  new261105TriggerOrderTitle: 'Gatilhos na ordem certa',
-  new261105TriggerOrderText:
-    'Da esquerda para a direita, vários gatilhos agora ficam de cima para baixo como na lista de gatilhos ao abrir ou arrumar um fluxo, na mesma ordem das opções de um Choose.',
+  new261201SaveBlueprintTitle: 'Salvar como blueprint',
+  new261201SaveBlueprintText:
+    'Transforme qualquer fluxo em um blueprint (menu ⋮). Você marca o que deve ser ajustável.',
+  new261201InputsTitle: 'Alterar entradas de um blueprint',
+  new261201InputsText:
+    'Em automações e scripts criados a partir de um blueprint, agora você altera as entradas direto no FLODE.',
 };
