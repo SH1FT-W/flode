@@ -400,4 +400,7 @@ export const nl: Strings = {
   new261201InputsTitle: 'Blueprint-inputs wijzigen',
   new261201InputsText:
     'Bij automatiseringen en scripts van een blueprint wijzig je de inputs nu direct in FLODE.',
+  new261202AreaTitle: 'Ruimtes en labels gaan niet verloren',
+  new261202AreaText:
+    'Wijzig je een ruimte, categorie of label terwijl FLODE opslaat, dan wordt dat nu bij de volgende keer opslaan meegenomen.',
 };

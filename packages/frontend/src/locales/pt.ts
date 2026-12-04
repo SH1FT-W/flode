@@ -399,4 +399,7 @@ export const pt: Strings = {
   new261201InputsTitle: 'Alterar entradas de um blueprint',
   new261201InputsText:
     'Em automações e scripts criados a partir de um blueprint, agora você altera as entradas direto no FLODE.',
+  new261202AreaTitle: 'Áreas e etiquetas não se perdem mais',
+  new261202AreaText:
+    'Uma área, categoria ou etiqueta alterada enquanto o FLODE salva agora é gravada no próximo salvamento.',
 };

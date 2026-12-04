@@ -397,4 +397,7 @@ export const it: Strings = {
   new261201InputsTitle: 'Modificare gli ingressi di un progetto',
   new261201InputsText:
     'Per automazioni e script creati da un progetto, ora modifichi gli ingressi direttamente in FLODE.',
+  new261202AreaTitle: 'Aree ed etichette non si perdono più',
+  new261202AreaText:
+    'Un’area, una categoria o un’etichetta modificata mentre FLODE salva viene ora scritta al salvataggio successivo.',
 };

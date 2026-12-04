@@ -400,4 +400,7 @@ export const es: Strings = {
   new261201InputsTitle: 'Cambiar las entradas de un plano',
   new261201InputsText:
     'En automatizaciones y scripts creados a partir de un plano, ahora cambias las entradas directamente en FLODE.',
+  new261202AreaTitle: 'Las áreas y etiquetas ya no se pierden',
+  new261202AreaText:
+    'Un área, categoría o etiqueta que cambies mientras FLODE guarda se escribe ahora en el siguiente guardado.',
 };

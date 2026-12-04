@@ -32,6 +32,11 @@ const WHATS_NEW: Feature[] = [
     title: 'new261201InputsTitle',
     text: 'new261201InputsText',
   },
+  {
+    icon: 'mdi:label-outline',
+    title: 'new261202AreaTitle',
+    text: 'new261202AreaText',
+  },
 ];
 
 const SEEN_KEY = 'flode3.seenVersion';

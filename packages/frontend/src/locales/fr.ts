@@ -403,4 +403,7 @@ export const fr: Strings = {
   new261201InputsTitle: 'Modifier les entrées d’un blueprint',
   new261201InputsText:
     'Pour les automatisations et scripts créés à partir d’un blueprint, modifiez désormais les entrées directement dans FLODE.',
+  new261202AreaTitle: 'Pièces et étiquettes ne se perdent plus',
+  new261202AreaText:
+    'Une pièce, une catégorie ou une étiquette modifiée pendant l’enregistrement est désormais écrite au prochain enregistrement.',
 };

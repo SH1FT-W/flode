@@ -409,6 +409,9 @@ const STRINGS = {
     new261201InputsTitle: 'Blueprint-Eingaben ändern',
     new261201InputsText:
       'Bei Automationen und Skripten aus einem Blueprint änderst du die Eingaben jetzt direkt in FLODE.',
+    new261202AreaTitle: 'Bereich und Labels gehen nicht verloren',
+    new261202AreaText:
+      'Änderst du Bereich, Kategorie oder Labels, während FLODE speichert, kommt die Änderung mit dem nächsten Speichern an.',
   },
   en: {
     title: 'FLODE',
@@ -803,6 +806,9 @@ const STRINGS = {
     new261201InputsTitle: 'Change blueprint inputs',
     new261201InputsText:
       'For automations and scripts made from a blueprint, you can now change the inputs right in FLODE.',
+    new261202AreaTitle: 'Areas and labels no longer get lost',
+    new261202AreaText:
+      'An area, category or label you change while FLODE is saving is now written with the next save.',
   },
 } as const;
 
