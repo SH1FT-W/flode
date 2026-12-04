@@ -65,6 +65,8 @@ export interface SaveResult {
   graph: FlowGraph;
   /** What was written for a flow made from a blueprint. */
   blueprintConfig?: Record<string, unknown>;
+  /** The area, category and labels that were written. */
+  registryUpdate?: RegistryUpdate;
   saved: {
     configId: string;
     entityId: string;
@@ -91,6 +93,9 @@ export function settleSave(
       flow.graph.description === result.graph.description &&
       flow.graph.metadata === result.graph.metadata
     : flow.graph === result.graph;
+  // Picked while saving: the next save writes it.
+  const registryUpdate =
+    flow.registryUpdate === result.registryUpdate ? undefined : flow.registryUpdate;
   const settled: OpenFlow =
     flow.item.configId === configId
       ? {
@@ -98,13 +103,13 @@ export function settleSave(
           isNew: false,
           item: { ...flow.item, entityId },
           registryEntry,
-          registryUpdate: undefined,
+          registryUpdate,
           // Unknown when HA's stored config couldn't be read back — no check then.
           haVersion,
           savedGraph: unchanged ? flow.graph : result.graph,
         }
       : flow;
-  return { flow: settled, saveState: unchanged ? 'saved' : 'unsaved' };
+  return { flow: settled, saveState: unchanged && !registryUpdate ? 'saved' : 'unsaved' };
 }
 
 // ---- undo history ----------------------------------------------------------

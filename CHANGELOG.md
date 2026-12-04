@@ -6,6 +6,11 @@ After 3.4.1, releases use calendar versions `YY.M.N` (year, month, number of the
 
 ---
 
+## Unreleased
+
+### Fixed
+- **An area, category or label changed while FLODE was saving got lost.** It now stays unsaved and is written with the next save.
+
 ## [26.12.1] — 2026-12-04 — Save as blueprint
 
 ### Added

@@ -240,6 +240,24 @@ describe('a finished save', () => {
     expect(settleSave(edited, { graph, blueprintConfig, saved }).saveState).toBe('unsaved');
   });
 
+  it('keeps an area or label picked while saving for the next save', () => {
+    const blueprintConfig = { use_blueprint: { path: 'a.yaml', input: {} } };
+    const written = { area: 'flur' };
+    const picked = { area: 'bad' };
+    for (const result of [
+      { graph, saved, registryUpdate: written },
+      { graph, saved, registryUpdate: written, blueprintConfig },
+    ]) {
+      const open = { ...newFlow, blueprintConfig: result.blueprintConfig };
+      const late = settleSave({ ...open, registryUpdate: picked }, result);
+      expect(late.saveState).toBe('unsaved');
+      expect(late.flow.registryUpdate).toBe(picked);
+      const done = settleSave({ ...open, registryUpdate: written }, result);
+      expect(done.saveState).toBe('saved');
+      expect(done.flow.registryUpdate).toBeUndefined();
+    }
+  });
+
   it('leaves another flow alone and stays unsaved when saving failed', () => {
     expect(settleSave(newFlow, { graph, saved: { ...saved, configId: 'b' } }).flow).toBe(newFlow);
     expect(settleSave(newFlow, null)).toEqual({ flow: newFlow, saveState: 'unsaved' });

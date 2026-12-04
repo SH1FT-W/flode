@@ -1852,7 +1852,12 @@ export class FlodePanel extends LitElement {
       const saved = await this.afterSave(current);
       if (
         this.updateTab(tabId, (open) =>
-          settleSave(open, { graph: current.graph, blueprintConfig, saved })
+          settleSave(open, {
+            graph: current.graph,
+            blueprintConfig,
+            registryUpdate: current.registryUpdate,
+            saved,
+          })
         )
       ) {
         this.message = null;
