@@ -201,3 +201,17 @@ describe('Digraph: the same answers as graphlib', () => {
     expect([graph.successors('b'), graph.predecessors('b')]).toEqual([undefined, undefined]);
   });
 });
+
+describe('Digraph with ids that are also Object.prototype keys', () => {
+  it('keeps "__proto__" and "constructor" as ordinary nodes', () => {
+    const graph = new Digraph();
+    graph.setEdge('__proto__', 'constructor');
+    graph.setEdge('constructor', 'end');
+    expect(graph.nodes()).toEqual(['__proto__', 'constructor', 'end']);
+    expect(graph.successors('__proto__')).toEqual(['constructor']);
+    expect(graph.predecessors('constructor')).toEqual(['__proto__']);
+    expect(graph.topsort()).toEqual(['__proto__', 'constructor', 'end']);
+    expect(Object.hasOwn(Object.prototype, 'end')).toBe(false);
+    expect(Object.keys({})).toEqual([]);
+  });
+});

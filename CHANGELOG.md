@@ -6,6 +6,14 @@ After 3.4.1, releases use calendar versions `YY.M.N` (year, month, number of the
 
 ---
 
+## Unreleased
+
+### Fixed
+- **A flow with a node id like `__proto__` lost that node when it was turned into YAML.** Such ids are now handled like any other.
+
+### Changed
+- Updated build and test dependencies (`tar`, `ws`, `minimatch`) to versions without known security advisories. None of them is part of the released panel.
+
 ## [26.12.2] — 2026-12-04 — Areas and labels saved reliably
 
 ### Fixed

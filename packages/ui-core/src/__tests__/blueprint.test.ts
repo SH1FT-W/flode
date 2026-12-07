@@ -157,5 +157,7 @@ describe('durationParts / blueprintSlug', () => {
   it('makes safe names', () => {
     expect(blueprintSlug('Küche: Größe & Café', 'x')).toBe('kueche_groesse_cafe');
     expect(blueprintSlug('蓝图', 'blueprint')).toBe('blueprint');
+    expect(blueprintSlug('__ Flur __ Licht __', 'x')).toBe('flur_licht');
+    expect(blueprintSlug('___', 'x')).toBe('x');
   });
 });

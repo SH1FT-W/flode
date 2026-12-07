@@ -7,14 +7,14 @@
  * which this replaces (it pulled in all of lodash).
  */
 export class Digraph {
-  private readonly preds: Record<string, Record<string, true>> = {};
-  private readonly sucs: Record<string, Record<string, true>> = {};
+  private readonly preds = keyed<Record<string, true>>();
+  private readonly sucs = keyed<Record<string, true>>();
 
   /** Adds `id` (again: no change). */
   setNode(id: string): void {
     if (Object.hasOwn(this.preds, id)) return;
-    this.preds[id] = {};
-    this.sucs[id] = {};
+    this.preds[id] = keyed<true>();
+    this.sucs[id] = keyed<true>();
   }
 
   /** Adds the edge `from` → `to` and both its nodes; the same edge twice stays one. */
@@ -67,4 +67,12 @@ export class Digraph {
     // A cycle without a way out to a sink is never reached from one.
     return visited.size === this.nodes().length ? order : null;
   }
+}
+
+/**
+ * An object without a prototype, so that an id like `__proto__` or
+ * `constructor` is a key like any other.
+ */
+function keyed<T>(): Record<string, T> {
+  return Object.create(null);
 }

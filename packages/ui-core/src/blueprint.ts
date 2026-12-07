@@ -239,7 +239,8 @@ export function blueprintSlug(text: string, fallback: string): string {
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
     .replace(/[^a-z0-9]+/g, '_')
-    .replace(/^_+|_+$/g, '');
+    // Runs are single underscores by now, so one at each end is all there can be.
+    .replace(/^_|_$/g, '');
   return slug || fallback;
 }
 
