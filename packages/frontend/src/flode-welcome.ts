@@ -23,14 +23,9 @@ const WELCOME: Feature[] = [
  */
 const WHATS_NEW: Feature[] = [
   {
-    icon: 'mdi:palette-swatch-outline',
-    title: 'new261201SaveBlueprintTitle',
-    text: 'new261201SaveBlueprintText',
-  },
-  {
-    icon: 'mdi:tune-variant',
-    title: 'new261201InputsTitle',
-    text: 'new261201InputsText',
+    icon: 'mdi:graph-outline',
+    title: 'new261203NodeIdTitle',
+    text: 'new261203NodeIdText',
   },
   {
     icon: 'mdi:label-outline',

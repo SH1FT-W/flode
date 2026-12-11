@@ -391,13 +391,10 @@ export const it: Strings = {
   whatsNewTitle: 'Novità in FLODE {version}',
   whatsNewAll: 'Tutte le modifiche',
   continue: 'Continua',
-  new261201SaveBlueprintTitle: 'Salva come progetto',
-  new261201SaveBlueprintText:
-    'Trasforma qualsiasi flusso in un progetto (menu ⋮). Spunti ciò che deve essere regolabile.',
-  new261201InputsTitle: 'Modificare gli ingressi di un progetto',
-  new261201InputsText:
-    'Per automazioni e script creati da un progetto, ora modifichi gli ingressi direttamente in FLODE.',
   new261202AreaTitle: 'Aree ed etichette non si perdono più',
   new261202AreaText:
     'Un’area, una categoria o un’etichetta modificata mentre FLODE salva viene ora scritta al salvataggio successivo.',
+  new261203NodeIdTitle: 'Ogni ID di nodo funziona',
+  new261203NodeIdText:
+    'Un nodo con un ID insolito come «__proto__» andava perso nella conversione in YAML. Ora viene trattato come tutti gli altri.',
 };

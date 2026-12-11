@@ -403,15 +403,12 @@ const STRINGS = {
     whatsNewTitle: 'Neu in FLODE {version}',
     whatsNewAll: 'Alle Änderungen',
     continue: 'Weiter',
-    new261201SaveBlueprintTitle: 'Als Blueprint speichern',
-    new261201SaveBlueprintText:
-      'Mach aus jedem Flow einen Blueprint (⋮-Menü). Du hakst an, was einstellbar sein soll.',
-    new261201InputsTitle: 'Blueprint-Eingaben ändern',
-    new261201InputsText:
-      'Bei Automationen und Skripten aus einem Blueprint änderst du die Eingaben jetzt direkt in FLODE.',
     new261202AreaTitle: 'Bereich und Labels gehen nicht verloren',
     new261202AreaText:
       'Änderst du Bereich, Kategorie oder Labels, während FLODE speichert, kommt die Änderung mit dem nächsten Speichern an.',
+    new261203NodeIdTitle: 'Jede Knoten-ID funktioniert',
+    new261203NodeIdText:
+      'Ein Knoten mit einer ungewöhnlichen ID wie „__proto__“ ging beim Umwandeln in YAML verloren. Jetzt wird er wie jeder andere behandelt.',
   },
   en: {
     title: 'FLODE',
@@ -800,15 +797,12 @@ const STRINGS = {
     whatsNewTitle: 'New in FLODE {version}',
     whatsNewAll: 'All changes',
     continue: 'Continue',
-    new261201SaveBlueprintTitle: 'Save as blueprint',
-    new261201SaveBlueprintText:
-      'Turn any flow into a blueprint (⋮ menu). You tick what should be adjustable.',
-    new261201InputsTitle: 'Change blueprint inputs',
-    new261201InputsText:
-      'For automations and scripts made from a blueprint, you can now change the inputs right in FLODE.',
     new261202AreaTitle: 'Areas and labels no longer get lost',
     new261202AreaText:
       'An area, category or label you change while FLODE is saving is now written with the next save.',
+    new261203NodeIdTitle: 'Every node id works',
+    new261203NodeIdText:
+      'A node with an unusual id like “__proto__” got lost when the flow was turned into YAML. It is now handled like any other.',
   },
 } as const;
 

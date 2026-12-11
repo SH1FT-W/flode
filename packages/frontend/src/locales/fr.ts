@@ -397,13 +397,10 @@ export const fr: Strings = {
   whatsNewTitle: 'Nouveau dans FLODE {version}',
   whatsNewAll: 'Tous les changements',
   continue: 'Continuer',
-  new261201SaveBlueprintTitle: 'Enregistrer comme blueprint',
-  new261201SaveBlueprintText:
-    'Transformez n’importe quel flux en blueprint (menu ⋮). Vous cochez ce qui doit être réglable.',
-  new261201InputsTitle: 'Modifier les entrées d’un blueprint',
-  new261201InputsText:
-    'Pour les automatisations et scripts créés à partir d’un blueprint, modifiez désormais les entrées directement dans FLODE.',
   new261202AreaTitle: 'Pièces et étiquettes ne se perdent plus',
   new261202AreaText:
     'Une pièce, une catégorie ou une étiquette modifiée pendant l’enregistrement est désormais écrite au prochain enregistrement.',
+  new261203NodeIdTitle: 'Chaque identifiant de nœud fonctionne',
+  new261203NodeIdText:
+    'Un nœud avec un identifiant inhabituel comme « __proto__ » se perdait lors de la conversion en YAML. Il est désormais traité comme les autres.',
 };

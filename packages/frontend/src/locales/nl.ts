@@ -394,13 +394,10 @@ export const nl: Strings = {
   whatsNewTitle: 'Nieuw in FLODE {version}',
   whatsNewAll: 'Alle wijzigingen',
   continue: 'Doorgaan',
-  new261201SaveBlueprintTitle: 'Opslaan als blueprint',
-  new261201SaveBlueprintText:
-    'Maak van elke flow een blueprint (⋮-menu). Je vinkt aan wat instelbaar moet zijn.',
-  new261201InputsTitle: 'Blueprint-inputs wijzigen',
-  new261201InputsText:
-    'Bij automatiseringen en scripts van een blueprint wijzig je de inputs nu direct in FLODE.',
   new261202AreaTitle: 'Ruimtes en labels gaan niet verloren',
   new261202AreaText:
     'Wijzig je een ruimte, categorie of label terwijl FLODE opslaat, dan wordt dat nu bij de volgende keer opslaan meegenomen.',
+  new261203NodeIdTitle: 'Elke node-ID werkt',
+  new261203NodeIdText:
+    'Een node met een ongewone ID zoals „__proto__” ging verloren bij het omzetten naar YAML. Nu wordt hij behandeld als elke andere.',
 };

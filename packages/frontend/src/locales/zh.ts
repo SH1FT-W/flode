@@ -371,10 +371,9 @@ export const zh: Strings = {
   whatsNewTitle: 'FLODE {version} 新功能',
   whatsNewAll: '全部更改',
   continue: '继续',
-  new261201SaveBlueprintTitle: '另存为蓝图',
-  new261201SaveBlueprintText: '将任意流程变成蓝图（⋮ 菜单）。勾选哪些内容可以调整即可。',
-  new261201InputsTitle: '更改蓝图输入项',
-  new261201InputsText: '对于基于蓝图创建的自动化和脚本，现在可以直接在 FLODE 中更改输入项。',
   new261202AreaTitle: '区域和标签不再丢失',
   new261202AreaText: '在 FLODE 保存期间更改的区域、类别或标签，现在会在下次保存时写入。',
+  new261203NodeIdTitle: '任何节点 ID 都可用',
+  new261203NodeIdText:
+    '像“__proto__”这样不寻常 ID 的节点在转换为 YAML 时会丢失。现在它和其他节点一样处理。',
 };

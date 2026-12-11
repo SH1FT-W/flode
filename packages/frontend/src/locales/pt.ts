@@ -393,13 +393,10 @@ export const pt: Strings = {
   whatsNewTitle: 'Novidades no FLODE {version}',
   whatsNewAll: 'Todas as alterações',
   continue: 'Continuar',
-  new261201SaveBlueprintTitle: 'Salvar como blueprint',
-  new261201SaveBlueprintText:
-    'Transforme qualquer fluxo em um blueprint (menu ⋮). Você marca o que deve ser ajustável.',
-  new261201InputsTitle: 'Alterar entradas de um blueprint',
-  new261201InputsText:
-    'Em automações e scripts criados a partir de um blueprint, agora você altera as entradas direto no FLODE.',
   new261202AreaTitle: 'Áreas e etiquetas não se perdem mais',
   new261202AreaText:
     'Uma área, categoria ou etiqueta alterada enquanto o FLODE salva agora é gravada no próximo salvamento.',
+  new261203NodeIdTitle: 'Qualquer ID de nó funciona',
+  new261203NodeIdText:
+    'Um nó com um ID incomum como “__proto__” se perdia ao converter o fluxo em YAML. Agora ele é tratado como qualquer outro.',
 };

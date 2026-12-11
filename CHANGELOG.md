@@ -8,6 +8,8 @@ After 3.4.1, releases use calendar versions `YY.M.N` (year, month, number of the
 
 ## Unreleased
 
+## [26.12.3] — 2026-12-11 — Every node id works
+
 ### Fixed
 - **A flow with a node id like `__proto__` lost that node when it was turned into YAML.** Such ids are now handled like any other.
 
