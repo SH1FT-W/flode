@@ -8,16 +8,14 @@ After 3.4.1, releases use calendar versions `YY.M.N` (year, month, number of the
 
 ## Unreleased
 
-## [26.12.4b2] — 2026-12-20 — Colours for screen readers, Chinese setup
+## [26.12.4] — 2026-12-20 — Direct links to a flow, colours for screen readers
+
+### Added
+- **Direct links to a flow.** `/flode?entity_id=automation.kitchen_lights` or `/flode?entity_id=script.good_morning` opens that diagram straight away and selects the Automations or Scripts list on its own, from a dashboard button, a table, a notification or a bookmark. An entity FLODE can't open (unknown, or a YAML-only automation) gets a short note on the start page. Links with `search` keep working as before. Refs #47
 
 ### Fixed
 - **Screen readers read the colour swatches in English.** The colours of notes, frames and tinted cards now have names in every FLODE language, the current one is announced as selected, and hovering a swatch shows its name.
 - **Adding FLODE in Simplified Chinese showed English**, and trying to add it a second time gave no text. The setup dialog now speaks Simplified Chinese and says that FLODE only needs to be added once.
-
-## [26.12.4b1] — 2026-12-20 — Direct links to a flow
-
-### Added
-- **Direct links to a flow.** `/flode?entity_id=automation.kitchen_lights` or `/flode?entity_id=script.good_morning` opens that diagram straight away and selects the Automations or Scripts list on its own, from a dashboard button, a table, a notification or a bookmark. An entity FLODE can't open (unknown, or a YAML-only automation) gets a short note on the start page. Links with `search` keep working as before. Refs #47
 
 ## [26.12.3] — 2026-12-11 — Every node id works
 
