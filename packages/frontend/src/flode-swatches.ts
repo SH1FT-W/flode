@@ -1,6 +1,6 @@
-import type { AnnotationColor } from '@flode/shared';
+import { ANNOTATION_COLORS, type AnnotationColor } from '@flode/shared';
 import { css, html, LitElement, nothing } from 'lit';
-import { COLORS, tintOf } from './annotations';
+import { tintOf } from './annotations';
 import { defineElement } from './define-element';
 import { t } from './strings';
 
@@ -55,16 +55,19 @@ export class FlodeSwatches extends LitElement {
           ? html`<button
               class="swatch none ${current ? '' : 'current'}"
               aria-label=${t(this.language, 'noColor')}
+              aria-pressed=${current ? 'false' : 'true'}
               title=${t(this.language, 'noColor')}
               @click=${() => this.pick(null)}
             ></button>`
           : nothing
       }
-      ${COLORS.map(
+      ${ANNOTATION_COLORS.map(
         (color) => html`<button
           class="swatch ${color === current ? 'current' : ''}"
           style="--tint:${tintOf(color, color)}"
-          aria-label=${color}
+          aria-label=${t(this.language, `color_${color}`)}
+          title=${t(this.language, `color_${color}`)}
+          aria-pressed=${color === current ? 'true' : 'false'}
           @click=${() => this.pick(color)}
         ></button>`
       )}
