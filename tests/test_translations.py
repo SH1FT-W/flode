@@ -11,7 +11,9 @@ from homeassistant.helpers.translation import async_get_translations
 
 from custom_components.flode.const import DOMAIN
 
-TRANSLATIONS = Path(__file__).parent.parent / "custom_components" / DOMAIN / "translations"
+TRANSLATIONS = (
+    Path(__file__).parent.parent / "custom_components" / DOMAIN / "translations"
+)
 
 # The UI languages of the panel (packages/frontend/src/strings.ts), as HA names them.
 PANEL_LANGUAGES = {"en", "de", "nl", "fr", "es", "it", "pt", "pt-BR", "zh-Hans"}
