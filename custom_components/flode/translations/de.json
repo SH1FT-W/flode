@@ -4,7 +4,7 @@
     "step": {
       "user": {
         "title": "FLODE einrichten",
-        "description": "FLODE ist ein visueller Automatisierungseditor für Home Assistant. Erstelle und verwalte deine Automatisierungen mit einem grafischen Flow-Editor.\n\nKlicke auf Senden, um FLODE zu deinem Home Assistant hinzuzufügen."
+        "description": "FLODE zeigt deine Automationen und Skripte als Flow, den du lesen, testen und bearbeiten kannst. Gespeichert wird ganz normales Home-Assistant-YAML.\n\nKlicke auf Senden, um FLODE hinzuzufügen. Danach steht es in der Seitenleiste, nur für Administratoren."
       }
     },
     "abort": {

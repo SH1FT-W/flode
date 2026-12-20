@@ -4,7 +4,7 @@
     "step": {
       "user": {
         "title": "FLODE instellen",
-        "description": "FLODE is een visuele editor voor automatiseringen in Home Assistant. Hiermee maak en beheer je je automatiseringen in een visuele flow-editor.\n\nKlik op Verzenden om FLODE aan je Home Assistant toe te voegen."
+        "description": "FLODE toont je automatiseringen en scripts als een flow die je kunt lezen, testen en bewerken. Het slaat ze op als gewone Home Assistant-YAML.\n\nKlik op Verzenden om FLODE toe te voegen. Daarna staat het in de zijbalk, alleen voor beheerders."
       }
     },
     "abort": {

@@ -4,7 +4,7 @@
     "step": {
       "user": {
         "title": "设置 FLODE",
-        "description": "FLODE 是 Home Assistant 的可视化自动化编辑器。你可以用可视化流程编辑器创建和管理自动化。\n\n点击“提交”即可将 FLODE 添加到你的 Home Assistant。"
+        "description": "FLODE 将你的自动化和脚本显示为可阅读、测试和编辑的流程，并保存为普通的 Home Assistant YAML。\n\n点击“提交”即可添加 FLODE。之后它会出现在侧边栏中，仅管理员可见。"
       }
     },
     "abort": {
