@@ -8,7 +8,8 @@
       }
     },
     "abort": {
-      "already_configured": "FLODE is al geconfigureerd"
+      "already_configured": "FLODE is al geconfigureerd",
+      "single_instance_allowed": "FLODE is al ingesteld. Het hoeft maar één keer te worden toegevoegd."
     }
   }
 }

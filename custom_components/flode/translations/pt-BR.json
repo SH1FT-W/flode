@@ -8,7 +8,8 @@
       }
     },
     "abort": {
-      "already_configured": "O FLODE já está configurado"
+      "already_configured": "O FLODE já está configurado",
+      "single_instance_allowed": "O FLODE já está configurado. Ele só precisa ser adicionado uma vez."
     }
   }
 }
