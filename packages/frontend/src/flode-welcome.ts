@@ -23,14 +23,14 @@ const WELCOME: Feature[] = [
  */
 const WHATS_NEW: Feature[] = [
   {
+    icon: 'mdi:link-variant',
+    title: 'new261204LinkTitle',
+    text: 'new261204LinkText',
+  },
+  {
     icon: 'mdi:graph-outline',
     title: 'new261203NodeIdTitle',
     text: 'new261203NodeIdText',
-  },
-  {
-    icon: 'mdi:label-outline',
-    title: 'new261202AreaTitle',
-    text: 'new261202AreaText',
   },
 ];
 

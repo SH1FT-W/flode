@@ -372,8 +372,9 @@ export const zh: Strings = {
   whatsNewTitle: 'FLODE {version} 新功能',
   whatsNewAll: '全部更改',
   continue: '继续',
-  new261202AreaTitle: '区域和标签不再丢失',
-  new261202AreaText: '在 FLODE 保存期间更改的区域、类别或标签，现在会在下次保存时写入。',
+  new261204LinkTitle: '直达流程图',
+  new261204LinkText:
+    '像 /flode?entity_id=automation.kitchen 这样的链接会直接打开该自动化或脚本，例如从仪表盘按钮、表格或通知中打开。',
   new261203NodeIdTitle: '任何节点 ID 都可用',
   new261203NodeIdText:
     '像“__proto__”这样不寻常 ID 的节点在转换为 YAML 时会丢失。现在它和其他节点一样处理。',

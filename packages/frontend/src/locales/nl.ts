@@ -395,9 +395,9 @@ export const nl: Strings = {
   whatsNewTitle: 'Nieuw in FLODE {version}',
   whatsNewAll: 'Alle wijzigingen',
   continue: 'Doorgaan',
-  new261202AreaTitle: 'Ruimtes en labels gaan niet verloren',
-  new261202AreaText:
-    'Wijzig je een ruimte, categorie of label terwijl FLODE opslaat, dan wordt dat nu bij de volgende keer opslaan meegenomen.',
+  new261204LinkTitle: 'Direct naar een diagram',
+  new261204LinkText:
+    'Een link zoals /flode?entity_id=automation.keuken opent precies die automatisering of dat script, bijvoorbeeld vanaf een dashboardknop, een tabel of een melding.',
   new261203NodeIdTitle: 'Elke node-ID werkt',
   new261203NodeIdText:
     'Een node met een ongewone ID zoals „__proto__” ging verloren bij het omzetten naar YAML. Nu wordt hij behandeld als elke andere.',

@@ -395,9 +395,9 @@ export const es: Strings = {
   whatsNewTitle: 'Novedades en FLODE {version}',
   whatsNewAll: 'Todos los cambios',
   continue: 'Continuar',
-  new261202AreaTitle: 'Las áreas y etiquetas ya no se pierden',
-  new261202AreaText:
-    'Un área, categoría o etiqueta que cambies mientras FLODE guarda se escribe ahora en el siguiente guardado.',
+  new261204LinkTitle: 'Directo a un diagrama',
+  new261204LinkText:
+    'Un enlace como /flode?entity_id=automation.cocina abre justo esa automatización o ese script, por ejemplo desde un botón del panel, una tabla o una notificación.',
   new261203NodeIdTitle: 'Cualquier ID de nodo funciona',
   new261203NodeIdText:
     'Un nodo con un ID poco común como «__proto__» se perdía al convertir el flujo a YAML. Ahora se trata como cualquier otro.',

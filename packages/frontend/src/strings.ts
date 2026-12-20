@@ -404,9 +404,9 @@ const STRINGS = {
     whatsNewTitle: 'Neu in FLODE {version}',
     whatsNewAll: 'Alle Änderungen',
     continue: 'Weiter',
-    new261202AreaTitle: 'Bereich und Labels gehen nicht verloren',
-    new261202AreaText:
-      'Änderst du Bereich, Kategorie oder Labels, während FLODE speichert, kommt die Änderung mit dem nächsten Speichern an.',
+    new261204LinkTitle: 'Direkt zum Diagramm',
+    new261204LinkText:
+      'Ein Link wie /flode?entity_id=automation.kueche öffnet genau diese Automation oder dieses Skript, etwa aus einem Dashboard-Knopf, einer Tabelle oder einer Mitteilung.',
     new261203NodeIdTitle: 'Jede Knoten-ID funktioniert',
     new261203NodeIdText:
       'Ein Knoten mit einer ungewöhnlichen ID wie „__proto__“ ging beim Umwandeln in YAML verloren. Jetzt wird er wie jeder andere behandelt.',
@@ -799,9 +799,9 @@ const STRINGS = {
     whatsNewTitle: 'New in FLODE {version}',
     whatsNewAll: 'All changes',
     continue: 'Continue',
-    new261202AreaTitle: 'Areas and labels no longer get lost',
-    new261202AreaText:
-      'An area, category or label you change while FLODE is saving is now written with the next save.',
+    new261204LinkTitle: 'Straight to a diagram',
+    new261204LinkText:
+      'A link like /flode?entity_id=automation.kitchen opens exactly that automation or script, for example from a dashboard button, a table or a notification.',
     new261203NodeIdTitle: 'Every node id works',
     new261203NodeIdText:
       'A node with an unusual id like “__proto__” got lost when the flow was turned into YAML. It is now handled like any other.',

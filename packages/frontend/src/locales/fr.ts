@@ -398,9 +398,9 @@ export const fr: Strings = {
   whatsNewTitle: 'Nouveau dans FLODE {version}',
   whatsNewAll: 'Tous les changements',
   continue: 'Continuer',
-  new261202AreaTitle: 'Pièces et étiquettes ne se perdent plus',
-  new261202AreaText:
-    'Une pièce, une catégorie ou une étiquette modifiée pendant l’enregistrement est désormais écrite au prochain enregistrement.',
+  new261204LinkTitle: 'Directement vers un diagramme',
+  new261204LinkText:
+    'Un lien comme /flode?entity_id=automation.cuisine ouvre exactement cette automatisation ou ce script, par exemple depuis un bouton de tableau de bord, un tableau ou une notification.',
   new261203NodeIdTitle: 'Chaque identifiant de nœud fonctionne',
   new261203NodeIdText:
     'Un nœud avec un identifiant inhabituel comme « __proto__ » se perdait lors de la conversion en YAML. Il est désormais traité comme les autres.',
