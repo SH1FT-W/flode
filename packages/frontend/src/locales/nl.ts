@@ -31,7 +31,6 @@ export const nl: Strings = {
   nodeConfig: 'Configuratie',
   inspectorEmpty: 'Selecteer een blok op het canvas.',
   editYaml: 'Bewerken in YAML',
-  editUi: 'Bewerken in visuele editor',
   addHint: 'Opent de eigen kiezer van HA',
   newAutomation: 'Nieuwe automatisering',
   ioMore: 'Meer acties',

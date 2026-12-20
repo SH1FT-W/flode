@@ -31,7 +31,6 @@ export const zh: Strings = {
   nodeConfig: '配置',
   inspectorEmpty: '在画布中选择一个块。',
   editYaml: '在 YAML 中编辑',
-  editUi: '在表单中编辑',
   addHint: '打开 Home Assistant 自带的选择器',
   newAutomation: '新建自动化',
   ioMore: '更多操作',

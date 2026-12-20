@@ -9,6 +9,7 @@ import {
 import { css, html, LitElement, nothing, type PropertyValues } from 'lit';
 import { keyed } from 'lit/directives/keyed.js';
 import { defineElement } from './define-element';
+import './flode-toggle-button';
 import {
   ensureAutomationEditors,
   ensureHaSelector,
@@ -414,15 +415,14 @@ export class FlodeInspector extends LitElement {
         </div>
         ${
           this.editorsReady && !isScriptStart(node.data)
-            ? html`<ha-icon-button
-                class=${this.yamlMode ? 'active' : ''}
-                .label=${t(language, this.yamlMode ? 'editUi' : 'editYaml')}
+            ? html`<flode-toggle-button
+                .pressed=${this.yamlMode}
+                .label=${t(language, 'editYaml')}
+                .icon=${'mdi:code-braces'}
                 @click=${() => {
                   this.yamlMode = !this.yamlMode;
                 }}
-              >
-                <ha-icon icon="mdi:code-braces"></ha-icon>
-              </ha-icon-button>`
+              ></flode-toggle-button>`
             : nothing
         }
         ${
@@ -540,9 +540,6 @@ export class FlodeInspector extends LitElement {
       margin: 0;
       color: var(--error-color);
       font-size: 13px;
-    }
-    ha-icon-button.active {
-      color: var(--primary-color);
     }
   `;
 }

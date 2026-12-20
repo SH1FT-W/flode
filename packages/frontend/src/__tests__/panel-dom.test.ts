@@ -256,9 +256,30 @@ describe('panel in the DOM', () => {
     expect(overlapping.map((n) => n.id)).toEqual([]);
   });
 
+  it('tells which toolbar switches are on, and follows a click', async () => {
+    const panel = await mountPanel(draft('automation', [trigger], []));
+    const toggle = (label: string) =>
+      [...(panel.shadowRoot?.querySelectorAll('flode-toggle-button') ?? [])].find((button) =>
+        button.label.startsWith(label)
+      );
+    const minimap = toggle(t('en', 'minimap'));
+    if (!minimap) throw new Error('no minimap switch');
+    const before = panel.minimapVisible;
+    expect(minimap.pressed).toBe(before);
+    minimap.click();
+    await panel.updateComplete;
+    expect(panel.minimapVisible).toBe(!before);
+    expect(minimap.pressed).toBe(!before);
+    minimap.click();
+    await panel.updateComplete;
+    expect(minimap.pressed).toBe(before);
+    expect(toggle(t('en', 'haCardText'))?.pressed).toBe(panel.haCardText);
+    expect(toggle(t('en', 'showRuns'))?.disabled).toBe(true);
+  });
+
   it("keeps the browser's own save dialog away while a FLODE dialog is open", async () => {
     const panel = await mountPanel(draft('automation', [trigger], []));
-    panel['paletteOpen'] = true;
+    panel.paletteOpen = true;
     await panel.updateComplete;
     const save = new KeyboardEvent('keydown', {
       key: 's',

@@ -134,6 +134,9 @@
       "includes": ["packages/**/*.test.ts", "packages/**/*.test.tsx"],
       "linter": {
         "rules": {
+          "complexity": {
+            "useLiteralKeys": "off"
+          },
           "suspicious": {
             "noExplicitAny": "off"
           }

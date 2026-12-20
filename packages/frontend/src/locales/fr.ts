@@ -31,7 +31,6 @@ export const fr: Strings = {
   nodeConfig: 'Paramètres',
   inspectorEmpty: 'Sélectionnez un bloc sur le canevas.',
   editYaml: 'Modifier en YAML',
-  editUi: "Modifier dans l'éditeur visuel",
   addHint: 'Ouvre le sélecteur de Home Assistant',
   newAutomation: 'Nouvelle automatisation',
   ioMore: "Plus d'actions",

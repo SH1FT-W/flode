@@ -5,6 +5,7 @@
 //     step FLODE keeps verbatim warns on purpose and is listed in known.json with the reason)
 //   - every card has a title, none shows a code leftover ("undefined", "[object Object]", HA's describe error)
 //   - with "Card text like Home Assistant", HA's text arrives and no card is left empty
+//   - the card text switch tells screen readers whether it is on (aria-pressed on HA's inner button)
 import fs from 'node:fs';
 import {
   closeFlow,
@@ -35,8 +36,15 @@ function checkTitles(cards, where) {
   }
 }
 
-async function toggleCardText(page) {
-  await page.getByRole('button', { name: await label(page, 'haCardText') }).click();
+/** Switches the card text and checks that screen readers hear the new state (aria-pressed). */
+async function toggleCardText(page, on, where) {
+  const name = await label(page, 'haCardText');
+  await page.getByRole('button', { name }).click();
+  try {
+    await page.getByRole('button', { name, pressed: on }).waitFor({ timeout: 3000 });
+  } catch {
+    result.fail(`${where}: the card text switch doesn't say it is ${on ? 'on' : 'off'}`);
+  }
 }
 
 async function run(engine) {
@@ -61,7 +69,7 @@ async function run(engine) {
           const own = await readCards(page);
           checkTitles(own, `${where} [FLODE]`);
 
-          await toggleCardText(page);
+          await toggleCardText(page, true, where);
           let ha = own;
           for (let i = 0; i < 20; i++) {
             await page.waitForTimeout(150);
@@ -71,7 +79,7 @@ async function run(engine) {
           checkTitles(ha, `${where} [HA]`);
           if (own.length > 0 && ha.every((card, index) => card.title === own[index]?.title))
             result.fail(`${where} [HA]: no card got Home Assistant's text`);
-          await toggleCardText(page);
+          await toggleCardText(page, false, where);
           await closeFlow(page);
           for (const error of errors) result.fail(`${where}: ${error}`);
         },

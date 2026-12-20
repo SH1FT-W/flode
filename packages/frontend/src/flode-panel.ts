@@ -25,6 +25,7 @@ import './flode-runfrom';
 import './flode-shortcuts';
 import './flode-ha-list';
 import './flode-progress';
+import './flode-toggle-button';
 import { chooseAiTask, keepAiTask, mergeAutomations, randomId } from '@flode/ui-core';
 import {
   addFrame,
@@ -3388,20 +3389,18 @@ export class FlodePanel extends LitElement {
                 <ha-icon icon="mdi:auto-fix"></ha-icon>
               </ha-icon-button>
               ${this.renderDirectionMenu(flow)}
-              <ha-icon-button
-                class="minimap-toggle ${this.minimapVisible ? 'active' : ''}"
+              <flode-toggle-button
+                .pressed=${this.minimapVisible}
                 .label=${labelWithHint(t(language, 'minimap'), 'minimap')}
+                .icon=${'mdi:map-outline'}
                 @click=${() => this.toggleMinimap()}
-              >
-                <ha-icon icon="mdi:map-outline"></ha-icon>
-              </ha-icon-button>
-              <ha-icon-button
-                class=${this.haCardText ? 'active' : ''}
+              ></flode-toggle-button>
+              <flode-toggle-button
+                .pressed=${this.haCardText}
                 .label=${t(language, 'haCardText')}
+                .icon=${'mdi:home-assistant'}
                 @click=${() => this.toggleHaCardText()}
-              >
-                <ha-icon icon="mdi:home-assistant"></ha-icon>
-              </ha-icon-button>
+              ></flode-toggle-button>
             </div>
             <span class="tool-sep"></span>
             <div class="tool-group">
@@ -3442,22 +3441,23 @@ export class FlodePanel extends LitElement {
             </div>
             <span class="tool-sep"></span>
             <div class="tool-group">
-              <ha-icon-button
-                class=${this.debugOpen ? 'active' : ''}
+              <flode-toggle-button
+                .pressed=${this.debugOpen}
                 .label=${t(language, 'showRuns')}
+                .icon=${'mdi:timeline-clock-outline'}
                 .disabled=${flow.isNew}
                 @click=${() => {
+                  if (flow.isNew) return;
                   this.debugOpen = !this.debugOpen;
                   if (this.debugOpen) this.assistOpen = false;
                 }}
-              >
-                <ha-icon icon="mdi:timeline-clock-outline"></ha-icon>
-              </ha-icon-button>
+              ></flode-toggle-button>
               ${
                 this.aiEntityId
                   ? html`<button
                       class="tool-labeled ai ${this.assistOpen ? 'active' : ''}"
                       title=${t(language, 'assistButton')}
+                      aria-pressed=${this.assistOpen ? 'true' : 'false'}
                       @click=${() => {
                         this.assistOpen = !this.assistOpen;
                         if (this.assistOpen) this.debugOpen = false;
@@ -4355,9 +4355,6 @@ export class FlodePanel extends LitElement {
     .tool-labeled[disabled] {
       opacity: 0.45;
       cursor: default;
-    }
-    .tools ha-icon-button.active {
-      color: var(--primary-color);
     }
     flode-assist,
     flode-debug {

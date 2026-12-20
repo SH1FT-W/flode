@@ -48,6 +48,7 @@ output ends with one line per step and the totals (`102 tests in all: 101 ok, 1 
      keeps verbatim warns on purpose and is listed under `cards` in `known.json` with the reason),
    - every card has a title, none shows `undefined`, `[object Object]`, `NaN` or HA's describe error,
    - with "Card text like Home Assistant", HA's text arrives on the cards.
+   - the "Card text like Home Assistant" switch tells screen readers whether it is on.
 4. **roundtrip** (saving without loss): opens every flow (automations and scripts) and saves
    it twice, first **as it is** (nothing touched: the pure open → save path of the real
    editor), then after moving one card (layout only). After each save it compares what HA

@@ -31,7 +31,6 @@ export const pt: Strings = {
   nodeConfig: 'Configuração',
   inspectorEmpty: 'Selecione um bloco na tela.',
   editYaml: 'Editar em YAML',
-  editUi: 'Editar no editor visual',
   addHint: 'Abre o seletor do próprio HA',
   newAutomation: 'Nova automação',
   ioMore: 'Mais ações',
