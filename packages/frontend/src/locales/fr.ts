@@ -403,10 +403,13 @@ export const fr: Strings = {
   whatsNewTitle: 'Nouveau dans FLODE {version}',
   whatsNewAll: 'Tous les changements',
   continue: 'Continuer',
-  new261204LinkTitle: 'Directement vers un diagramme',
-  new261204LinkText:
+  new261205LinkTitle: 'Directement vers un diagramme',
+  new261205LinkText:
     'Un lien comme /flode?entity_id=automation.cuisine ouvre exactement cette automatisation ou ce script, par exemple depuis un bouton de tableau de bord, un tableau ou une notification.',
-  new261204ColorsTitle: 'Couleurs lues à voix haute',
-  new261204ColorsText:
+  new261205SwitchesTitle: 'Boutons lus à voix haute',
+  new261205SwitchesText:
+    'Les lecteurs d’écran indiquent désormais si la mini-carte, le texte des cartes comme dans Home Assistant, les exécutions, l’assistant IA et la vue YAML sont activés ou non. Avant, seule la couleur le montrait.',
+  new261205ColorsTitle: 'Couleurs lues à voix haute',
+  new261205ColorsText:
     'Les lecteurs d’écran nomment désormais les couleurs des notes, cadres et cartes dans ta langue et indiquent celle qui est choisie. L’ajout de FLODE parle aussi le chinois simplifié.',
 };

@@ -24,13 +24,18 @@ const WELCOME: Feature[] = [
 const WHATS_NEW: Feature[] = [
   {
     icon: 'mdi:link-variant',
-    title: 'new261204LinkTitle',
-    text: 'new261204LinkText',
+    title: 'new261205LinkTitle',
+    text: 'new261205LinkText',
   },
   {
     icon: 'mdi:palette-outline',
-    title: 'new261204ColorsTitle',
-    text: 'new261204ColorsText',
+    title: 'new261205ColorsTitle',
+    text: 'new261205ColorsText',
+  },
+  {
+    icon: 'mdi:toggle-switch-outline',
+    title: 'new261205SwitchesTitle',
+    text: 'new261205SwitchesText',
   },
 ];
 

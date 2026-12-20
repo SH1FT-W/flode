@@ -377,10 +377,13 @@ export const zh: Strings = {
   whatsNewTitle: 'FLODE {version} 新功能',
   whatsNewAll: '全部更改',
   continue: '继续',
-  new261204LinkTitle: '直达流程图',
-  new261204LinkText:
+  new261205LinkTitle: '直达流程图',
+  new261205LinkText:
     '像 /flode?entity_id=automation.kitchen 这样的链接会直接打开该自动化或脚本，例如从仪表盘按钮、表格或通知中打开。',
-  new261204ColorsTitle: '颜色可朗读',
-  new261204ColorsText:
+  new261205SwitchesTitle: '开关可朗读',
+  new261205SwitchesText:
+    '屏幕阅读器现在会说明缩略图、卡片文本（同 Home Assistant）、运行记录、AI 助手和 YAML 视图是开启还是关闭。以前只有颜色能看出来。',
+  new261205ColorsTitle: '颜色可朗读',
+  new261205ColorsText:
     '屏幕阅读器现在会用你的语言读出备注、框和卡片的颜色，并说明当前选中的颜色。添加 FLODE 的设置对话框现在也支持简体中文。',
 };

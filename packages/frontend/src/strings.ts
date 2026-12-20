@@ -409,11 +409,14 @@ const STRINGS = {
     whatsNewTitle: 'Neu in FLODE {version}',
     whatsNewAll: 'Alle Änderungen',
     continue: 'Weiter',
-    new261204LinkTitle: 'Direkt zum Diagramm',
-    new261204LinkText:
+    new261205LinkTitle: 'Direkt zum Diagramm',
+    new261205LinkText:
       'Ein Link wie /flode?entity_id=automation.kueche öffnet genau diese Automation oder dieses Skript, etwa aus einem Dashboard-Knopf, einer Tabelle oder einer Mitteilung.',
-    new261204ColorsTitle: 'Farben vorgelesen',
-    new261204ColorsText:
+    new261205SwitchesTitle: 'Schalter vorgelesen',
+    new261205SwitchesText:
+      'Bildschirmleser sagen jetzt, ob Minimap, Kartentext wie Home Assistant, Abläufe, KI-Assistent und YAML-Ansicht an oder aus sind. Bisher zeigte das nur die Farbe.',
+    new261205ColorsTitle: 'Farben vorgelesen',
+    new261205ColorsText:
       'Bildschirmleser nennen die Farben von Notizen, Rahmen und Karten jetzt in deiner Sprache und sagen, welche gerade gewählt ist. FLODE einrichten geht nun auch auf vereinfachtem Chinesisch.',
   },
   en: {
@@ -809,11 +812,14 @@ const STRINGS = {
     whatsNewTitle: 'New in FLODE {version}',
     whatsNewAll: 'All changes',
     continue: 'Continue',
-    new261204LinkTitle: 'Straight to a diagram',
-    new261204LinkText:
+    new261205LinkTitle: 'Straight to a diagram',
+    new261205LinkText:
       'A link like /flode?entity_id=automation.kitchen opens exactly that automation or script, for example from a dashboard button, a table or a notification.',
-    new261204ColorsTitle: 'Colours read aloud',
-    new261204ColorsText:
+    new261205SwitchesTitle: 'Switches read aloud',
+    new261205SwitchesText:
+      'Screen readers now say whether the minimap, Home Assistant card text, runs, AI assistant and YAML view are on or off. Before, only the colour showed it.',
+    new261205ColorsTitle: 'Colours read aloud',
+    new261205ColorsText:
       'Screen readers now name the colours of notes, frames and cards in your language and say which one is picked. Adding FLODE also speaks Simplified Chinese now.',
   },
 } as const;

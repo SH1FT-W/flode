@@ -8,6 +8,8 @@ After 3.4.1, releases use calendar versions `YY.M.N` (year, month, number of the
 
 ## Unreleased
 
+## [26.12.5] — 2026-12-20 — Switches read aloud
+
 ### Fixed
 - **Screen readers didn't hear whether a toolbar switch is on.** The minimap, Home Assistant card text, runs and AI switches, and the YAML switch in the sidebar, now say "pressed" or "not pressed"; before, only their colour showed it.
 

@@ -1,6 +1,6 @@
 {
   "name": "@flode/frontend",
-  "version": "26.12.4",
+  "version": "26.12.5",
   "private": true,
   "type": "module",
   "description": "FLODE's Home Assistant panel — Lit + Home Assistant's own components, canvas on @xyflow/system",

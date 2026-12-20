@@ -400,10 +400,13 @@ export const nl: Strings = {
   whatsNewTitle: 'Nieuw in FLODE {version}',
   whatsNewAll: 'Alle wijzigingen',
   continue: 'Doorgaan',
-  new261204LinkTitle: 'Direct naar een diagram',
-  new261204LinkText:
+  new261205LinkTitle: 'Direct naar een diagram',
+  new261205LinkText:
     'Een link zoals /flode?entity_id=automation.keuken opent precies die automatisering of dat script, bijvoorbeeld vanaf een dashboardknop, een tabel of een melding.',
-  new261204ColorsTitle: 'Kleuren voorgelezen',
-  new261204ColorsText:
+  new261205SwitchesTitle: 'Schakelaars voorgelezen',
+  new261205SwitchesText:
+    'Schermlezers zeggen nu of de minikaart, kaarttekst zoals Home Assistant, uitvoeringen, AI-assistent en YAML-weergave aan of uit staan. Eerder liet alleen de kleur dat zien.',
+  new261205ColorsTitle: 'Kleuren voorgelezen',
+  new261205ColorsText:
     'Schermlezers noemen de kleuren van notities, kaders en kaarten nu in jouw taal en zeggen welke gekozen is. FLODE toevoegen kan nu ook in het vereenvoudigd Chinees.',
 };
