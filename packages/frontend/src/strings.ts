@@ -103,6 +103,7 @@ const STRINGS = {
     duplicateCard: 'Karte duplizieren',
     toggleEnabledCard: 'Karte aktivieren/deaktivieren',
     deleteCard: 'Karte oder Verbindung löschen',
+    pickCard: 'Mit Tab erreichte Karte öffnen',
     cardCopied: 'Karte kopiert – {keys} fügt sie ein',
     ioCopyOf: 'Kopie von {name}',
     ioImported: 'Als Entwurf geöffnet – bitte prüfen und speichern',
@@ -409,14 +410,17 @@ const STRINGS = {
     whatsNewTitle: 'Neu in FLODE {version}',
     whatsNewAll: 'Alle Änderungen',
     continue: 'Weiter',
-    new261205LinkTitle: 'Direkt zum Diagramm',
-    new261205LinkText:
+    new261206KeyboardTitle: 'Karten per Tastatur',
+    new261206KeyboardText:
+      'Tab springt jetzt von Karte zu Karte, Enter öffnet sie im Editor, und Bildschirmleser lesen vor, was auf der Karte steht. Eine Karte außerhalb des Bildes rückt dabei ins Blickfeld.',
+    new261206LinkTitle: 'Direkt zum Diagramm',
+    new261206LinkText:
       'Ein Link wie /flode?entity_id=automation.kueche öffnet genau diese Automation oder dieses Skript, etwa aus einem Dashboard-Knopf, einer Tabelle oder einer Mitteilung.',
-    new261205SwitchesTitle: 'Schalter vorgelesen',
-    new261205SwitchesText:
+    new261206SwitchesTitle: 'Schalter vorgelesen',
+    new261206SwitchesText:
       'Bildschirmleser sagen jetzt, ob Minimap, Kartentext wie Home Assistant, Abläufe, KI-Assistent und YAML-Ansicht an oder aus sind. Bisher zeigte das nur die Farbe.',
-    new261205ColorsTitle: 'Farben vorgelesen',
-    new261205ColorsText:
+    new261206ColorsTitle: 'Farben vorgelesen',
+    new261206ColorsText:
       'Bildschirmleser nennen die Farben von Notizen, Rahmen und Karten jetzt in deiner Sprache und sagen, welche gerade gewählt ist. FLODE einrichten geht nun auch auf vereinfachtem Chinesisch.',
   },
   en: {
@@ -510,6 +514,7 @@ const STRINGS = {
     duplicateCard: 'Duplicate card',
     toggleEnabledCard: 'Enable/disable card',
     deleteCard: 'Delete card or connection',
+    pickCard: 'Open the card reached with Tab',
     cardCopied: 'Card copied – {keys} pastes it',
     ioCopyOf: 'Copy of {name}',
     ioImported: 'Opened as draft – review it, then save',
@@ -812,14 +817,17 @@ const STRINGS = {
     whatsNewTitle: 'New in FLODE {version}',
     whatsNewAll: 'All changes',
     continue: 'Continue',
-    new261205LinkTitle: 'Straight to a diagram',
-    new261205LinkText:
+    new261206KeyboardTitle: 'Cards by keyboard',
+    new261206KeyboardText:
+      'Tab now moves from card to card, Enter opens one in the editor, and screen readers read out what a card says. A card out of sight moves into view.',
+    new261206LinkTitle: 'Straight to a diagram',
+    new261206LinkText:
       'A link like /flode?entity_id=automation.kitchen opens exactly that automation or script, for example from a dashboard button, a table or a notification.',
-    new261205SwitchesTitle: 'Switches read aloud',
-    new261205SwitchesText:
+    new261206SwitchesTitle: 'Switches read aloud',
+    new261206SwitchesText:
       'Screen readers now say whether the minimap, Home Assistant card text, runs, AI assistant and YAML view are on or off. Before, only the colour showed it.',
-    new261205ColorsTitle: 'Colours read aloud',
-    new261205ColorsText:
+    new261206ColorsTitle: 'Colours read aloud',
+    new261206ColorsText:
       'Screen readers now name the colours of notes, frames and cards in your language and say which one is picked. Adding FLODE also speaks Simplified Chinese now.',
   },
 } as const;

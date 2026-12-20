@@ -188,6 +188,66 @@ describe('canvas in the DOM', () => {
     press(pane(canvas), 'Backspace');
     expect(reachedWindow).toBe(false);
   });
+
+  it('lets the keyboard reach every card: named, current one marked, Enter or Space picks it', async () => {
+    const canvas = await mountCanvas(small);
+    canvas.selectedId = 'trigger_1';
+    await canvas.updateComplete;
+    const card = (id: string) => canvas.shadowRoot?.querySelector(`.node[data-node-id="${id}"]`);
+    for (const id of ['trigger_1', 'action_1']) {
+      const el = card(id);
+      expect(el?.getAttribute('tabindex'), id).toBe('0');
+      expect(el?.getAttribute('role'), id).toBe('group');
+      // Named like its tooltip: what the card says, so a screen reader reads it out.
+      const title = el?.querySelector('.title')?.textContent?.trim() ?? '';
+      expect(title).not.toBe('');
+      expect(el?.getAttribute('aria-label'), id).toContain(title);
+    }
+    expect(card('trigger_1')?.getAttribute('aria-current')).toBe('true');
+    expect(card('action_1')?.hasAttribute('aria-current')).toBe(false);
+    const picked: (string | null)[] = [];
+    canvas.addEventListener('select', (e) => {
+      if (e instanceof CustomEvent) picked.push(e.detail.id);
+    });
+    const action = card('action_1');
+    if (!action) throw new Error('no card');
+    press(action, 'Enter');
+    press(action, ' ');
+    expect(picked).toEqual(['action_1', 'action_1']);
+  });
+
+  it('never deletes the picked card from another focused card', async () => {
+    const canvas = await mountCanvas(small);
+    canvas.selectedId = 'trigger_1';
+    await canvas.updateComplete;
+    const other = canvas.shadowRoot?.querySelector('.node[data-node-id="action_1"]');
+    if (!other) throw new Error('no card');
+    expect(nextGraph(canvas, () => press(other, 'Delete'))).toBeNull();
+    // On the picked card itself Delete works as on the canvas.
+    const own = canvas.shadowRoot?.querySelector('.node[data-node-id="trigger_1"]');
+    if (!own) throw new Error('no card');
+    expect(nextGraph(canvas, () => press(own, 'Delete'))?.nodes.map((n) => n.id)).toEqual([
+      'action_1',
+    ]);
+  });
+
+  it('pans a card reached by the keyboard into sight, but not one being dragged', async () => {
+    const canvas = await mountCanvas(small);
+    const revealed: string[] = [];
+    canvas.bringIntoView = (id: string) => {
+      revealed.push(id);
+    };
+    const card = canvas.shadowRoot?.querySelector('.node[data-node-id="action_1"]');
+    if (!(card instanceof HTMLElement)) throw new Error('no card');
+    card.dispatchEvent(new FocusEvent('focus'));
+    expect(revealed).toEqual(['action_1']);
+    // A click or drag focuses the card too; the canvas must not move under the pointer.
+    card.dispatchEvent(
+      new PointerEvent('pointerdown', { button: 0, pointerId: 7, bubbles: true, composed: true })
+    );
+    card.dispatchEvent(new FocusEvent('focus'));
+    expect(revealed).toEqual(['action_1']);
+  });
 });
 
 describe('palette in the DOM', () => {

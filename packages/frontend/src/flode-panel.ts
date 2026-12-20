@@ -2746,6 +2746,7 @@ export class FlodePanel extends LitElement {
       case 'minimap':
         return () => this.toggleMinimap();
       case 'delete':
+      case 'pickCard':
         return null;
     }
   }

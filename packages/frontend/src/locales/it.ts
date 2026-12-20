@@ -93,6 +93,7 @@ export const it: Strings = {
   duplicateCard: 'Duplica scheda',
   toggleEnabledCard: 'Abilita/disabilita scheda',
   deleteCard: 'Elimina scheda o collegamento',
+  pickCard: 'Apri la scheda raggiunta con Tab',
   cardCopied: 'Scheda copiata – {keys} la incolla',
   ioCopyOf: 'Copia di {name}',
   ioImported: 'Aperto come bozza – controllalo, poi salva',
@@ -397,13 +398,16 @@ export const it: Strings = {
   whatsNewTitle: 'Novità in FLODE {version}',
   whatsNewAll: 'Tutte le modifiche',
   continue: 'Continua',
-  new261205LinkTitle: 'Dritto al diagramma',
-  new261205LinkText:
+  new261206KeyboardTitle: 'Schede da tastiera',
+  new261206KeyboardText:
+    "Tab ora passa da una scheda all'altra, Invio la apre nell'editor e i lettori di schermo leggono cosa dice la scheda. Una scheda fuori vista torna sullo schermo.",
+  new261206LinkTitle: 'Dritto al diagramma',
+  new261206LinkText:
     'Un link come /flode?entity_id=automation.cucina apre proprio quell’automazione o quello script, ad esempio da un pulsante della dashboard, una tabella o una notifica.',
-  new261205SwitchesTitle: 'Interruttori letti ad alta voce',
-  new261205SwitchesText:
+  new261206SwitchesTitle: 'Interruttori letti ad alta voce',
+  new261206SwitchesText:
     'Gli screen reader ora dicono se minimappa, testo delle schede come in Home Assistant, esecuzioni, assistente IA e vista YAML sono attivi o no. Prima lo mostrava solo il colore.',
-  new261205ColorsTitle: 'Colori letti ad alta voce',
-  new261205ColorsText:
+  new261206ColorsTitle: 'Colori letti ad alta voce',
+  new261206ColorsText:
     'Gli screen reader ora nominano i colori di note, cornici e schede nella tua lingua e dicono quale è scelto. Anche l’aggiunta di FLODE ora parla cinese semplificato.',
 };

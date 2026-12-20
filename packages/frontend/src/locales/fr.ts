@@ -93,6 +93,7 @@ export const fr: Strings = {
   duplicateCard: 'Dupliquer la carte',
   toggleEnabledCard: 'Activer/désactiver la carte',
   deleteCard: 'Supprimer la carte ou la connexion',
+  pickCard: 'Ouvrir la carte atteinte avec Tab',
   cardCopied: 'Carte copiée – {keys} la colle',
   ioCopyOf: 'Copie de {name}',
   ioImported: 'Ouvert comme brouillon – vérifiez-le, puis enregistrez',
@@ -403,13 +404,16 @@ export const fr: Strings = {
   whatsNewTitle: 'Nouveau dans FLODE {version}',
   whatsNewAll: 'Tous les changements',
   continue: 'Continuer',
-  new261205LinkTitle: 'Directement vers un diagramme',
-  new261205LinkText:
+  new261206KeyboardTitle: 'Cartes au clavier',
+  new261206KeyboardText:
+    "Tab passe désormais d'une carte à l'autre, Entrée l'ouvre dans l'éditeur, et les lecteurs d'écran lisent ce qu'indique la carte. Une carte hors de vue revient à l'écran.",
+  new261206LinkTitle: 'Directement vers un diagramme',
+  new261206LinkText:
     'Un lien comme /flode?entity_id=automation.cuisine ouvre exactement cette automatisation ou ce script, par exemple depuis un bouton de tableau de bord, un tableau ou une notification.',
-  new261205SwitchesTitle: 'Boutons lus à voix haute',
-  new261205SwitchesText:
+  new261206SwitchesTitle: 'Boutons lus à voix haute',
+  new261206SwitchesText:
     'Les lecteurs d’écran indiquent désormais si la mini-carte, le texte des cartes comme dans Home Assistant, les exécutions, l’assistant IA et la vue YAML sont activés ou non. Avant, seule la couleur le montrait.',
-  new261205ColorsTitle: 'Couleurs lues à voix haute',
-  new261205ColorsText:
+  new261206ColorsTitle: 'Couleurs lues à voix haute',
+  new261206ColorsText:
     'Les lecteurs d’écran nomment désormais les couleurs des notes, cadres et cartes dans ta langue et indiquent celle qui est choisie. L’ajout de FLODE parle aussi le chinois simplifié.',
 };

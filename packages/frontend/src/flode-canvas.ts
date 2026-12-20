@@ -1273,6 +1273,29 @@ export class FlodeCanvas extends LitElement {
     else this.emitMulti(base.filter((picked) => picked !== id));
   }
 
+  /** Keyboard: Enter or Space on a focused card picks it, as a click does. */
+  private onNodeKeyDown(event: KeyboardEvent, node: FlowNode): void {
+    if (event.target !== event.currentTarget) return;
+    const picked = this.selectedId === node.id || this.multiIds.length > 0;
+    if ((event.key === 'Delete' || event.key === 'Backspace') && !picked) {
+      // Delete removes what is picked; on another card it would remove a card out of sight.
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    event.preventDefault();
+    // HA listens for single-key shortcuts on window.
+    event.stopPropagation();
+    this.emitSelect(node.id);
+  }
+
+  /** A card reached with Tab may lie outside the visible part: pan it into sight (never while dragging). */
+  private onNodeFocus(node: FlowNode): void {
+    if (this.drag) return;
+    this.bringIntoView(node.id);
+  }
+
   /** The browser took the pointer away (system gesture, lost capture …): the drag changes nothing. */
   private onNodePointerCancel(event: PointerEvent): void {
     const drag = this.drag;
@@ -1614,19 +1637,25 @@ export class FlodeCanvas extends LitElement {
     const off = 'enabled' in node.data && node.data.enabled === false;
     // A stop nothing follows: the run ends here, said in words under its edge (#38).
     const ends = endsRun(this.view, node);
+    const lines = [
+      nodeTypeLine(node, summary, language),
+      this.cardSummary(node, true).title,
+      summary.detail,
+      ...issues,
+    ].filter(Boolean);
     return html`
       <div
         class="node nopan ${branches ? 'branching' : ''} ${twoWay ? 'two-way' : ''} ${this.view.cards.has(node.id) ? 'branch-step' : ''} ${kindIsKey(node) ? 'kind-key' : ''} ${detailFirst ? 'detail-first' : ''} ${issues.length > 0 ? 'faulty' : ''} ${selected ? 'selected' : ''} ${off ? 'off' : ''} ${ends ? `ends ${ends}` : ''} ${this.drag?.id === node.id ? 'dragging' : ''} ${tint ? 'tinted' : ''} ${this.runClass(node.id)}"
         style="transform: translate(${node.position.x}px, ${node.position.y}px); height: ${height}px; --node-color: ${color}${tint ? `; --card-tint: ${tint}` : ''}"
         data-node-id=${node.id}
-        title=${[
-          nodeTypeLine(node, summary, language),
-          this.cardSummary(node, true).title,
-          summary.detail,
-          ...issues,
-        ]
-          .filter(Boolean)
-          .join('\n')}
+        title=${lines.join('\n')}
+        tabindex="0"
+        role="group"
+        aria-label=${lines.join('. ')}
+        aria-current=${selected ? 'true' : nothing}
+        @keydown=${(e: KeyboardEvent) => this.onNodeKeyDown(e, node)}
+        @focus=${() => this.onNodeFocus(node)}
+        @mousedown=${(e: MouseEvent) => e.preventDefault()}
         @pointerdown=${(e: PointerEvent) => this.onNodePointerDown(e, node)}
         @pointermove=${(e: PointerEvent) => this.onNodePointerMove(e)}
         @pointerup=${(e: PointerEvent) => this.onNodePointerUp(e)}
@@ -2034,6 +2063,10 @@ export class FlodeCanvas extends LitElement {
       left: 50%;
       top: calc(100% + 8px);
       transform: translateX(-50%);
+    }
+    .node:focus-visible {
+      outline: 2px solid var(--primary-color);
+      outline-offset: 3px;
     }
     .node.selected {
       border-color: var(--primary-color);

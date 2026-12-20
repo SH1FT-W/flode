@@ -23,19 +23,24 @@ const WELCOME: Feature[] = [
  */
 const WHATS_NEW: Feature[] = [
   {
+    icon: 'mdi:keyboard-outline',
+    title: 'new261206KeyboardTitle',
+    text: 'new261206KeyboardText',
+  },
+  {
     icon: 'mdi:link-variant',
-    title: 'new261205LinkTitle',
-    text: 'new261205LinkText',
+    title: 'new261206LinkTitle',
+    text: 'new261206LinkText',
   },
   {
     icon: 'mdi:palette-outline',
-    title: 'new261205ColorsTitle',
-    text: 'new261205ColorsText',
+    title: 'new261206ColorsTitle',
+    text: 'new261206ColorsText',
   },
   {
     icon: 'mdi:toggle-switch-outline',
-    title: 'new261205SwitchesTitle',
-    text: 'new261205SwitchesText',
+    title: 'new261206SwitchesTitle',
+    text: 'new261206SwitchesText',
   },
 ];
 

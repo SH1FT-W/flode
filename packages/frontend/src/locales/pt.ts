@@ -93,6 +93,7 @@ export const pt: Strings = {
   duplicateCard: 'Duplicar cartão',
   toggleEnabledCard: 'Habilitar/desabilitar cartão',
   deleteCard: 'Excluir cartão ou conexão',
+  pickCard: 'Abrir o cartão alcançado com Tab',
   cardCopied: 'Cartão copiado – {keys} cola',
   ioCopyOf: 'Cópia de {name}',
   ioImported: 'Aberto como rascunho – revise e depois salve',
@@ -399,13 +400,16 @@ export const pt: Strings = {
   whatsNewTitle: 'Novidades no FLODE {version}',
   whatsNewAll: 'Todas as alterações',
   continue: 'Continuar',
-  new261205LinkTitle: 'Direto para um diagrama',
-  new261205LinkText:
+  new261206KeyboardTitle: 'Cartões pelo teclado',
+  new261206KeyboardText:
+    'Tab agora passa de um cartão para outro, Enter o abre no editor e os leitores de tela leem o que o cartão diz. Um cartão fora da vista aparece na tela.',
+  new261206LinkTitle: 'Direto para um diagrama',
+  new261206LinkText:
     'Um link como /flode?entity_id=automation.cozinha abre exatamente essa automação ou esse script, por exemplo a partir de um botão do painel, de uma tabela ou de uma notificação.',
-  new261205SwitchesTitle: 'Botões lidos em voz alta',
-  new261205SwitchesText:
+  new261206SwitchesTitle: 'Botões lidos em voz alta',
+  new261206SwitchesText:
     'Os leitores de tela agora dizem se o minimapa, o texto dos cartões como no Home Assistant, as execuções, o assistente de IA e a vista YAML estão ligados ou desligados. Antes, só a cor mostrava isso.',
-  new261205ColorsTitle: 'Cores lidas em voz alta',
-  new261205ColorsText:
+  new261206ColorsTitle: 'Cores lidas em voz alta',
+  new261206ColorsText:
     'Os leitores de tela agora dizem as cores de notas, molduras e cartões no seu idioma e qual está escolhida. Adicionar o FLODE agora também está em chinês simplificado.',
 };

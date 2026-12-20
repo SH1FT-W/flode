@@ -92,6 +92,7 @@ export const zh: Strings = {
   duplicateCard: '复制卡片',
   toggleEnabledCard: '启用/禁用卡片',
   deleteCard: '删除卡片或连接',
+  pickCard: '打开用 Tab 键选中的卡片',
   cardCopied: '卡片已复制：按 {keys} 粘贴',
   ioCopyOf: '{name} 的副本',
   ioImported: '已作为草稿打开：请检查后再保存',
@@ -377,13 +378,16 @@ export const zh: Strings = {
   whatsNewTitle: 'FLODE {version} 新功能',
   whatsNewAll: '全部更改',
   continue: '继续',
-  new261205LinkTitle: '直达流程图',
-  new261205LinkText:
+  new261206KeyboardTitle: '用键盘操作卡片',
+  new261206KeyboardText:
+    '现在按 Tab 可在卡片之间切换，按 Enter 在编辑器中打开，屏幕阅读器会读出卡片内容。看不到的卡片会自动移入视野。',
+  new261206LinkTitle: '直达流程图',
+  new261206LinkText:
     '像 /flode?entity_id=automation.kitchen 这样的链接会直接打开该自动化或脚本，例如从仪表盘按钮、表格或通知中打开。',
-  new261205SwitchesTitle: '开关可朗读',
-  new261205SwitchesText:
+  new261206SwitchesTitle: '开关可朗读',
+  new261206SwitchesText:
     '屏幕阅读器现在会说明缩略图、卡片文本（同 Home Assistant）、运行记录、AI 助手和 YAML 视图是开启还是关闭。以前只有颜色能看出来。',
-  new261205ColorsTitle: '颜色可朗读',
-  new261205ColorsText:
+  new261206ColorsTitle: '颜色可朗读',
+  new261206ColorsText:
     '屏幕阅读器现在会用你的语言读出备注、框和卡片的颜色，并说明当前选中的颜色。添加 FLODE 的设置对话框现在也支持简体中文。',
 };

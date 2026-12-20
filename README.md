@@ -140,6 +140,7 @@ Optional. If you have set up an AI in Home Assistant (Anthropic, OpenAI, Google 
 
 - FLODE never overwrites anything it was not asked to save. Back up your automations before big edits anyway.
 - It warns when it cannot read part of an automation.
+- Keyboard: Tab moves from card to card, Enter opens one in the editor; ? lists every shortcut.
 - Link straight to a diagram with `/flode?entity_id=automation.kitchen_lights` (or `script.…`), for example from a dashboard button, a table or a notification.
 - FLODE follows the language and theme of your Home Assistant profile: English, German, Dutch, French, Spanish, Italian, Portuguese and Simplified Chinese. Any other language, Traditional Chinese included, shows English.
 - Versions are `YY.M.N`: year, month and the number of the release in that month, without a leading "v". They count as newer than every 3.x version.

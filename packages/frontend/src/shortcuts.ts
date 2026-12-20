@@ -20,6 +20,7 @@ export type ShortcutId =
   | 'duplicate'
   | 'toggleEnabled'
   | 'delete'
+  | 'pickCard'
   | 'tidy'
   | 'fit'
   | 'minimap';
@@ -72,6 +73,8 @@ export const SHORTCUTS: readonly Shortcut[] = [
     label: 'deleteCard',
     listOnly: true,
   },
+  // Tab moves between the cards on the canvas; the canvas handles the key itself.
+  { id: 'pickCard', group: 'edit', keys: ['enter'], label: 'pickCard', listOnly: true },
   { id: 'tidy', group: 'view', keys: ['mod+shift+f'], label: 'tidy', notInText: true },
   { id: 'fit', group: 'view', keys: ['shift+f'], label: 'fit', notInText: true },
   { id: 'minimap', group: 'view', keys: ['shift+m'], label: 'minimap', notInText: true },
@@ -167,6 +170,7 @@ const MAC_SYMBOLS: Record<string, string> = {
   alt: '⌥',
   backspace: '⌫',
   delete: '⌦',
+  enter: '↩',
 };
 const OTHER_NAMES: Record<string, string> = {
   mod: 'Ctrl',
@@ -174,6 +178,7 @@ const OTHER_NAMES: Record<string, string> = {
   alt: 'Alt',
   backspace: 'Backspace',
   delete: 'Del',
+  enter: 'Enter',
 };
 
 /** One combination for display: "⇧⌘Z" on a Mac, "Ctrl+Shift+Z" elsewhere. */

@@ -93,6 +93,7 @@ export const nl: Strings = {
   duplicateCard: 'Kaart dupliceren',
   toggleEnabledCard: 'Kaart in-/uitschakelen',
   deleteCard: 'Kaart of verbinding verwijderen',
+  pickCard: 'Met Tab bereikte kaart openen',
   cardCopied: 'Kaart gekopieerd – {keys} plakt hem',
   ioCopyOf: 'Kopie van {name}',
   ioImported: 'Geopend als concept – controleer het en sla het daarna op',
@@ -400,13 +401,16 @@ export const nl: Strings = {
   whatsNewTitle: 'Nieuw in FLODE {version}',
   whatsNewAll: 'Alle wijzigingen',
   continue: 'Doorgaan',
-  new261205LinkTitle: 'Direct naar een diagram',
-  new261205LinkText:
+  new261206KeyboardTitle: 'Kaarten met het toetsenbord',
+  new261206KeyboardText:
+    'Tab springt nu van kaart naar kaart, Enter opent er een in de editor, en schermlezers lezen voor wat er op een kaart staat. Een kaart buiten beeld schuift in beeld.',
+  new261206LinkTitle: 'Direct naar een diagram',
+  new261206LinkText:
     'Een link zoals /flode?entity_id=automation.keuken opent precies die automatisering of dat script, bijvoorbeeld vanaf een dashboardknop, een tabel of een melding.',
-  new261205SwitchesTitle: 'Schakelaars voorgelezen',
-  new261205SwitchesText:
+  new261206SwitchesTitle: 'Schakelaars voorgelezen',
+  new261206SwitchesText:
     'Schermlezers zeggen nu of de minikaart, kaarttekst zoals Home Assistant, uitvoeringen, AI-assistent en YAML-weergave aan of uit staan. Eerder liet alleen de kleur dat zien.',
-  new261205ColorsTitle: 'Kleuren voorgelezen',
-  new261205ColorsText:
+  new261206ColorsTitle: 'Kleuren voorgelezen',
+  new261206ColorsText:
     'Schermlezers noemen de kleuren van notities, kaders en kaarten nu in jouw taal en zeggen welke gekozen is. FLODE toevoegen kan nu ook in het vereenvoudigd Chinees.',
 };
