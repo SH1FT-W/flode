@@ -28,9 +28,9 @@ const WHATS_NEW: Feature[] = [
     text: 'new261204LinkText',
   },
   {
-    icon: 'mdi:graph-outline',
-    title: 'new261203NodeIdTitle',
-    text: 'new261203NodeIdText',
+    icon: 'mdi:palette-outline',
+    title: 'new261204ColorsTitle',
+    text: 'new261204ColorsText',
   },
 ];
 

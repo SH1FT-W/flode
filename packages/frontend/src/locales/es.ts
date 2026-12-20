@@ -404,7 +404,7 @@ export const es: Strings = {
   new261204LinkTitle: 'Directo a un diagrama',
   new261204LinkText:
     'Un enlace como /flode?entity_id=automation.cocina abre justo esa automatización o ese script, por ejemplo desde un botón del panel, una tabla o una notificación.',
-  new261203NodeIdTitle: 'Cualquier ID de nodo funciona',
-  new261203NodeIdText:
-    'Un nodo con un ID poco común como «__proto__» se perdía al convertir el flujo a YAML. Ahora se trata como cualquier otro.',
+  new261204ColorsTitle: 'Colores leídos en voz alta',
+  new261204ColorsText:
+    'Los lectores de pantalla nombran ahora los colores de notas, marcos y tarjetas en tu idioma y dicen cuál está elegido. Añadir FLODE también está ahora en chino simplificado.',
 };

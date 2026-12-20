@@ -413,9 +413,9 @@ const STRINGS = {
     new261204LinkTitle: 'Direkt zum Diagramm',
     new261204LinkText:
       'Ein Link wie /flode?entity_id=automation.kueche öffnet genau diese Automation oder dieses Skript, etwa aus einem Dashboard-Knopf, einer Tabelle oder einer Mitteilung.',
-    new261203NodeIdTitle: 'Jede Knoten-ID funktioniert',
-    new261203NodeIdText:
-      'Ein Knoten mit einer ungewöhnlichen ID wie „__proto__“ ging beim Umwandeln in YAML verloren. Jetzt wird er wie jeder andere behandelt.',
+    new261204ColorsTitle: 'Farben vorgelesen',
+    new261204ColorsText:
+      'Bildschirmleser nennen die Farben von Notizen, Rahmen und Karten jetzt in deiner Sprache und sagen, welche gerade gewählt ist. FLODE einrichten geht nun auch auf vereinfachtem Chinesisch.',
   },
   en: {
     title: 'FLODE',
@@ -814,9 +814,9 @@ const STRINGS = {
     new261204LinkTitle: 'Straight to a diagram',
     new261204LinkText:
       'A link like /flode?entity_id=automation.kitchen opens exactly that automation or script, for example from a dashboard button, a table or a notification.',
-    new261203NodeIdTitle: 'Every node id works',
-    new261203NodeIdText:
-      'A node with an unusual id like “__proto__” got lost when the flow was turned into YAML. It is now handled like any other.',
+    new261204ColorsTitle: 'Colours read aloud',
+    new261204ColorsText:
+      'Screen readers now name the colours of notes, frames and cards in your language and say which one is picked. Adding FLODE also speaks Simplified Chinese now.',
   },
 } as const;
 

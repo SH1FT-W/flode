@@ -381,7 +381,7 @@ export const zh: Strings = {
   new261204LinkTitle: '直达流程图',
   new261204LinkText:
     '像 /flode?entity_id=automation.kitchen 这样的链接会直接打开该自动化或脚本，例如从仪表盘按钮、表格或通知中打开。',
-  new261203NodeIdTitle: '任何节点 ID 都可用',
-  new261203NodeIdText:
-    '像“__proto__”这样不寻常 ID 的节点在转换为 YAML 时会丢失。现在它和其他节点一样处理。',
+  new261204ColorsTitle: '颜色可朗读',
+  new261204ColorsText:
+    '屏幕阅读器现在会用你的语言读出备注、框和卡片的颜色，并说明当前选中的颜色。添加 FLODE 的设置对话框现在也支持简体中文。',
 };

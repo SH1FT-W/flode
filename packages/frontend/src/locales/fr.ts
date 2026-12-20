@@ -407,7 +407,7 @@ export const fr: Strings = {
   new261204LinkTitle: 'Directement vers un diagramme',
   new261204LinkText:
     'Un lien comme /flode?entity_id=automation.cuisine ouvre exactement cette automatisation ou ce script, par exemple depuis un bouton de tableau de bord, un tableau ou une notification.',
-  new261203NodeIdTitle: 'Chaque identifiant de nœud fonctionne',
-  new261203NodeIdText:
-    'Un nœud avec un identifiant inhabituel comme « __proto__ » se perdait lors de la conversion en YAML. Il est désormais traité comme les autres.',
+  new261204ColorsTitle: 'Couleurs lues à voix haute',
+  new261204ColorsText:
+    'Les lecteurs d’écran nomment désormais les couleurs des notes, cadres et cartes dans ta langue et indiquent celle qui est choisie. L’ajout de FLODE parle aussi le chinois simplifié.',
 };
