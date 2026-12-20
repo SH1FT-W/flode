@@ -322,6 +322,7 @@ export const nl: Strings = {
   homeHint:
     'Bouw, test en begrijp automatiseringen en scripts als flows – opgeslagen als gewone Home Assistant-YAML.',
   loadFailed: 'Kon niet worden geladen',
+  linkNotFound: '“{entity}” is geen automatisering of script dat FLODE kan openen.',
   saveFailed: 'Opslaan mislukt',
   saveErrAtCard: '"{card}": {reason}',
   saveErrRequired: 'Verplicht veld "{field}" ontbreekt.',

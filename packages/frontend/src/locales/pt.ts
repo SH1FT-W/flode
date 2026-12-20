@@ -321,6 +321,7 @@ export const pt: Strings = {
   homeHint:
     'Crie, teste e entenda automações e scripts como fluxos – salvos como YAML simples do Home Assistant.',
   loadFailed: 'Não foi possível carregar',
+  linkNotFound: '«{entity}» não é uma automação nem um script que o FLODE possa abrir.',
   saveFailed: 'Falha ao salvar',
   saveErrAtCard: '"{card}": {reason}',
   saveErrRequired: 'O campo obrigatório "{field}" está faltando.',

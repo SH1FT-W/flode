@@ -322,6 +322,7 @@ export const es: Strings = {
   homeHint:
     'Crea, prueba y entiende automatizaciones y scripts como flujos, guardados como YAML normal de Home Assistant.',
   loadFailed: 'No se pudo cargar',
+  linkNotFound: '«{entity}» no es una automatización ni un script que FLODE pueda abrir.',
   saveFailed: 'Error al guardar',
   saveErrAtCard: '"{card}": {reason}',
   saveErrRequired: 'Falta el campo obligatorio "{field}".',

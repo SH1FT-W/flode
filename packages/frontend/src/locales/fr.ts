@@ -325,6 +325,7 @@ export const fr: Strings = {
   homeHint:
     'Créez, testez et comprenez vos automatisations et scripts sous forme de flux – enregistrés en YAML Home Assistant standard.',
   loadFailed: 'Impossible de charger',
+  linkNotFound: '« {entity} » n’est pas une automatisation ou un script que FLODE peut ouvrir.',
   saveFailed: "Échec de l'enregistrement",
   saveErrAtCard: '« {card} » : {reason}',
   saveErrRequired: 'Le champ obligatoire « {field} » est manquant.',

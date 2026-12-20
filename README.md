@@ -140,6 +140,7 @@ Optional. If you have set up an AI in Home Assistant (Anthropic, OpenAI, Google 
 
 - FLODE never overwrites anything it was not asked to save. Back up your automations before big edits anyway.
 - It warns when it cannot read part of an automation.
+- Link straight to a diagram with `/flode?entity_id=automation.kitchen_lights` (or `script.…`), for example from a dashboard button, a table or a notification.
 - FLODE follows the language and theme of your Home Assistant profile: English, German, Dutch, French, Spanish, Italian, Portuguese and Simplified Chinese. Any other language, Traditional Chinese included, shows English.
 - Versions are `YY.M.N`: year, month and the number of the release in that month, without a leading "v". They count as newer than every 3.x version.
 
@@ -161,7 +162,7 @@ FLODE gets better with every bug report and every idea. A big thank you to:
 - [**@jlpnea**](https://github.com/jlpnea): `choose` blocks that render all the way down and `script.stop`.
 - [**@wzr-china**](https://github.com/wzr-china): the Simplified Chinese translation.
 - [**@NullScope**](https://github.com/NullScope), [**@pkejval**](https://github.com/pkejval): parallel steps after `scene.create` and the vertical flow.
-- [**@Home-Wizz**](https://github.com/Home-Wizz), [**@JoHeyr**](https://github.com/JoHeyr), [**@oscarallo**](https://github.com/oscarallo), [**@HL-Apprentice**](https://github.com/HL-Apprentice), [**@DeKaN**](https://github.com/DeKaN), [**@Daniel-wendan**](https://github.com/Daniel-wendan), [**@bramcardon-alt**](https://github.com/bramcardon-alt), [**@dgarrison63**](https://github.com/dgarrison63): reports and ideas that made it into FLODE.
+- [**@Home-Wizz**](https://github.com/Home-Wizz), [**@JoHeyr**](https://github.com/JoHeyr), [**@oscarallo**](https://github.com/oscarallo), [**@HL-Apprentice**](https://github.com/HL-Apprentice), [**@DeKaN**](https://github.com/DeKaN), [**@Daniel-wendan**](https://github.com/Daniel-wendan), [**@bramcardon-alt**](https://github.com/bramcardon-alt), [**@dgarrison63**](https://github.com/dgarrison63), [**@genem2**](https://github.com/genem2): reports and ideas that made it into FLODE.
 
 Found something or missing a feature? [Open an issue](https://github.com/SH1FT-W/flode/issues/new/choose).
 

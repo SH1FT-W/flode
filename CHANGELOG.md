@@ -8,6 +8,9 @@ After 3.4.1, releases use calendar versions `YY.M.N` (year, month, number of the
 
 ## Unreleased
 
+### Added
+- **Direct links to a flow.** `/flode?entity_id=automation.kitchen_lights` or `/flode?entity_id=script.good_morning` opens that diagram straight away and selects the Automations or Scripts list on its own, from a dashboard button, a table, a notification or a bookmark. An entity FLODE can't open (unknown, or a YAML-only automation) gets a short note on the start page. Links with `search` keep working as before. Refs #47
+
 ## [26.12.3] — 2026-12-11 — Every node id works
 
 ### Fixed

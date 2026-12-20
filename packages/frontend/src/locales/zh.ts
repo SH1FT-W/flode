@@ -304,6 +304,7 @@ export const zh: Strings = {
   resize: '拖动以调整大小 · 双击 = 默认',
   homeHint: '像流程图一样创建、测试和理解决自动化与脚本，并保存为 Home Assistant 的标准 YAML。',
   loadFailed: '加载失败',
+  linkNotFound: '“{entity}”不是 FLODE 可以打开的自动化或脚本。',
   saveFailed: '保存失败',
   saveErrAtCard: '“{card}”：{reason}',
   saveErrRequired: '缺少必填字段 “{field}”。',

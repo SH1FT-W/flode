@@ -331,6 +331,7 @@ const STRINGS = {
     homeHint:
       'Automationen und Skripte als Flow bauen, testen und verstehen – gespeichert wird ganz normales Home-Assistant-YAML.',
     loadFailed: 'Konnte nicht geladen werden',
+    linkNotFound: '„{entity}“ gibt es nicht als Automation oder Skript, das FLODE öffnen kann.',
     saveFailed: 'Speichern fehlgeschlagen',
     saveErrAtCard: '„{card}“: {reason}',
     saveErrRequired: 'Pflichtfeld „{field}“ fehlt.',
@@ -725,6 +726,7 @@ const STRINGS = {
     homeHint:
       'Build, test and understand automations and scripts as flows – saved as plain Home Assistant YAML.',
     loadFailed: 'Could not be loaded',
+    linkNotFound: '“{entity}” is not an automation or script FLODE can open.',
     saveFailed: 'Saving failed',
     saveErrAtCard: '"{card}": {reason}',
     saveErrRequired: 'Required field "{field}" is missing.',

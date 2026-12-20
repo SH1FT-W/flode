@@ -57,6 +57,7 @@ import { downloadFlowJson, type ImportedFlow, pickFlowJson } from './flode-io';
 import type { PaletteEntry } from './flode-palette';
 import type { Progress } from './flode-progress';
 import { type WelcomeMode, welcomeMode } from './flode-welcome';
+import { flowLink, linkedItem, withoutLink } from './flow-link';
 import {
   addNode,
   applyProposal,
@@ -1574,6 +1575,7 @@ export class FlodePanel extends LitElement {
     window.addEventListener('pagehide', this.onPageHide);
     window.addEventListener('focus', this.onWindowFocus);
     document.addEventListener('visibilitychange', this.onVisibilityChange);
+    window.addEventListener('location-changed', this.onLocationChanged);
   }
 
   disconnectedCallback(): void {
@@ -1584,6 +1586,7 @@ export class FlodePanel extends LitElement {
     window.removeEventListener('pagehide', this.onPageHide);
     window.removeEventListener('focus', this.onWindowFocus);
     document.removeEventListener('visibilitychange', this.onVisibilityChange);
+    window.removeEventListener('location-changed', this.onLocationChanged);
     this.persistTabs();
   }
 
@@ -1596,6 +1599,7 @@ export class FlodePanel extends LitElement {
       if (!changed.get('hass') && this.activeTabId) void this.refreshFromHa(this.activeTabId);
       if (!changed.get('hass')) void this.loadAiChoice();
       if (!changed.get('hass')) void this.loadHaList();
+      if (!changed.get('hass')) void this.openLinked();
       void this.syncScripts(this.hass);
     }
   }
@@ -1603,6 +1607,30 @@ export class FlodePanel extends LitElement {
   /** Renamed scripts: their config ids come from HA's entity registry (see `syncScriptIds`). */
   private async syncScripts(hass: HomeAssistant): Promise<void> {
     if (await syncScriptIds(hass)) this.requestUpdate();
+  }
+
+  /** A link elsewhere in HA (dashboard, notification) to `/flode?entity_id=…`. */
+  private onLocationChanged = (): void => void this.openLinked();
+
+  /**
+   * Opens the flow `?entity_id=automation.…|script.…` points to and selects its
+   * list, then drops the parameter so a reload doesn't open it again (Refs #47).
+   */
+  private async openLinked(): Promise<void> {
+    const hass = this.hass;
+    const link = flowLink(window.location.search);
+    if (!hass || !link) return;
+    window.history.replaceState(window.history.state, '', withoutLink(window.location.href));
+    // A script's config id may differ from its entity id: read it first.
+    if (link.kind === 'script') await this.syncScripts(hass);
+    this.homeKind = link.kind;
+    const item = linkedItem(link, listFlows(hass, link.kind));
+    if (!item) {
+      this.showHome = true;
+      this.message = t(this.language, 'linkNotFound').replace('{entity}', link.entityId);
+      return;
+    }
+    await this.open(item);
   }
 
   /** The start screen is HA's own automation list — FLODE's cards stay the fallback. */
