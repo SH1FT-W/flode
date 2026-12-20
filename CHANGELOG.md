@@ -8,6 +8,8 @@ After 3.4.1, releases use calendar versions `YY.M.N` (year, month, number of the
 
 ## Unreleased
 
+## [26.12.6] — 2026-12-20 — Cards by keyboard
+
 ### Added
 - **Cards by keyboard.** Tab now moves from card to card on the canvas, Enter or Space opens the card in the editor, and a card outside the visible part moves into view. Screen readers read out what a card says and which one is picked. Delete on a card that isn't picked does nothing, so it can't remove a card out of sight. The shortcut overview (?) lists it.
 
