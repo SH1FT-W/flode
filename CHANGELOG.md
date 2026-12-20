@@ -8,6 +8,10 @@ After 3.4.1, releases use calendar versions `YY.M.N` (year, month, number of the
 
 ## Unreleased
 
+### Fixed
+- **Screen readers read the colour swatches in English.** The colours of notes, frames and tinted cards now have names in every FLODE language, the current one is announced as selected, and hovering a swatch shows its name.
+- **Adding FLODE in Simplified Chinese showed English**, and trying to add it a second time gave no text. The setup dialog now speaks Simplified Chinese and says that FLODE only needs to be added once.
+
 ## [26.12.4b1] — 2026-12-20 — Direct links to a flow
 
 ### Added

@@ -67,7 +67,7 @@ mode: restart
 
 </details>
 
-**New in 26.11:** Simplified Chinese, so FLODE now speaks eight languages. **New in 26.10:** parallel actions in lanes of their own, notes, frames and coloured cards and *Run this card*. Every change in the [changelog](CHANGELOG.md).
+**New in 26.12:** save any flow as a blueprint, change the inputs of blueprint automations and scripts, and link straight to a diagram. **New in 26.11:** Simplified Chinese, so FLODE now speaks eight languages. Every change in the [changelog](CHANGELOG.md).
 
 <a id="get-started"></a><a id="install"></a><a id="set-up"></a>
 ## Get started
