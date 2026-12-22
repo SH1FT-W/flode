@@ -20,6 +20,12 @@ export interface FakeFlow {
   yamlOnly?: boolean;
   /** Without entity (disabled in the registry). */
   noEntity?: boolean;
+  /** Its entity was renamed to this (without domain). */
+  entity?: string;
+  /** Switched off. */
+  off?: boolean;
+  /** What the integration says speaks against saving it. */
+  reason?: string;
   /** HA gave it an id in the file and still runs it without. */
   runsWithoutId?: boolean;
 }
@@ -64,6 +70,7 @@ export class FakeHa {
     this.log.push(`POST ${kind}/${id}`);
     const config = copy(body as Config);
     this.flows[kind][id] = { ...flow, config: kind === 'automation' ? { id, ...config } : config };
+    if (typeof config.initial_state === 'boolean') this.flows[kind][id].off = !config.initial_state;
     return { result: 'ok' };
   }
 
@@ -82,10 +89,23 @@ export class FakeHa {
     }
     if (type === 'automation/config' || type === 'script/config') {
       const [kind, id] = String(message.entity_id).split('.') as [FlowKind, string];
-      return { config: copy(this.flows[kind][id]?.config ?? null) };
+      return { config: copy(this.byEntity(kind, id)?.[1].config ?? null) };
+    }
+    if (type === 'config/entity_registry/get_entries') {
+      const entityIds = message.entity_ids as string[];
+      return Object.fromEntries(
+        entityIds.map((entityId) => {
+          const found = this.byEntity('script', entityId.slice('script.'.length));
+          return [entityId, found ? { unique_id: found[0] } : null];
+        })
+      );
     }
     if (type === 'config/entity_registry/get') return { entity_id: message.entity_id };
     throw { code: 'unknown_command', message: `not faked: ${type}` };
+  }
+
+  private byEntity(kind: FlowKind, name: string): [string, FakeFlow] | undefined {
+    return Object.entries(this.flows[kind]).find(([id, flow]) => (flow.entity ?? id) === name);
   }
 
   private blocks(): unknown {
@@ -97,12 +117,12 @@ export class FakeHa {
             (name) => name in ((config.variables as Config | undefined) ?? {})
           )
         )
-        .map(([id, { config }]) => ({
+        .map(([id, { config, reason }]) => ({
           kind,
           config_id: id,
           name: config.alias ?? id,
-          blueprint: 'use_blueprint' in config,
-          editable: true,
+          reason: 'use_blueprint' in config ? 'blueprint' : (reason ?? null),
+          ...('initial_state' in config ? { initial_state: config.initial_state } : {}),
         }))
     );
     return { flows, unreadable: this.unreadable };
@@ -113,10 +133,10 @@ export class FakeHa {
     for (const kind of ['automation', 'script'] as const) {
       for (const [id, flow] of Object.entries(this.flows[kind])) {
         if (flow.noEntity) continue;
-        const entity_id = `${kind}.${id}`;
+        const entity_id = `${kind}.${flow.entity ?? id}`;
         states[entity_id] = {
           entity_id,
-          state: kind === 'automation' || flow.running ? 'on' : 'off',
+          state: (kind === 'automation' ? !flow.off : flow.running) ? 'on' : 'off',
           attributes: {
             friendly_name: String(flow.config.alias ?? id),
             current: flow.running ?? 0,

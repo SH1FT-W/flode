@@ -9,9 +9,11 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { cachedBranchView } from '../branch-view';
 import { FlodePanel } from '../flode-panel';
 import { NODE_HEIGHT, NODE_WIDTH } from '../flow-model';
+import { loadStoredFlow } from '../layout-store';
 import { isMac, shortcutKeys } from '../shortcuts';
 import { t } from '../strings';
 import type { OpenFlow } from '../tabs';
+import { automation, FakeHa } from './fake-ha';
 
 const trigger: FlowNode = {
   id: 'trigger_1',
@@ -324,5 +326,46 @@ describe('right-click menu', () => {
     expect(dropdown()).not.toHaveProperty('open', true);
     await new Promise((resolve) => requestAnimationFrame(resolve));
     expect(dropdown()).toHaveProperty('open', true);
+  });
+});
+
+describe('saving', () => {
+  it('asks when the automation is changed in HA between comparing and writing', async () => {
+    const ha = new FakeHa();
+    ha.flows.automation.a = { config: automation('a') };
+    const { version } = await loadStoredFlow(ha.hass, 'automation', 'a');
+    const flow = draft(
+      'automation',
+      [trigger, action],
+      [{ id: 'e1', source: 'trigger_1', target: 'action_1' }]
+    );
+    const panel = await mountPanel({
+      ...flow,
+      isNew: false,
+      haVersion: version,
+      item: { ...flow.item, configId: 'a', entityId: 'automation.a' },
+    });
+    panel.hass = ha.hass;
+    // The first read finds the known version; right after it somebody else saves.
+    const changed = { ...automation('a'), alias: 'Changed in HA' };
+    let reads = 0;
+    ha.fault = (call, when) => {
+      if (call.startsWith('GET') && when === 'after' && ++reads === 1)
+        ha.flows.automation.a = { config: changed };
+      return undefined;
+    };
+    const saving = panel['writeFlow'](panel['activeTabId']);
+    await expect.poll(() => panel['conflict']).not.toBeNull();
+    expect(ha.yaml('automation', 'a')).toEqual(changed);
+    panel['closeConflict']('cancel');
+    await saving;
+    expect(ha.yaml('automation', 'a')).toEqual(changed);
+    expect(panel['saveState']).toBe('unsaved');
+
+    const again = panel['writeFlow'](panel['activeTabId']);
+    await expect.poll(() => panel['conflict']).not.toBeNull();
+    panel['closeConflict']('overwrite');
+    await again;
+    expect(ha.yaml('automation', 'a')).toMatchObject({ alias: 'Draft' });
   });
 });

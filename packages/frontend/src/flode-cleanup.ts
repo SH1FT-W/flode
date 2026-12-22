@@ -20,6 +20,9 @@ const STATUS: Record<CleanStatus, { icon: string; text: StringKey }> = {
   done: { icon: 'mdi:check-circle-outline', text: 'cleanupDone' },
   gone: { icon: 'mdi:check-circle-outline', text: 'cleanupGone' },
   running: { icon: 'mdi:play-circle-outline', text: 'cleanupRunning' },
+  turnsOn: { icon: 'mdi:power', text: 'cleanupTurnsOn' },
+  turnsOff: { icon: 'mdi:power', text: 'cleanupTurnsOff' },
+  stateUnclear: { icon: 'mdi:power', text: 'cleanupStateUnclear' },
   failed: { icon: 'mdi:alert-circle-outline', text: 'cleanupFailed' },
 };
 
@@ -27,6 +30,14 @@ const NOT_EDITABLE: Record<NotEditable, StringKey> = {
   yaml: 'cleanupYaml',
   blueprint: 'cleanupBlueprint',
   restart: 'cleanupNewId',
+  id: 'cleanupId',
+  include: 'cleanupInclude',
+  value: 'cleanupValue',
+  unreadable: 'cleanupNoRead',
+  entity: 'cleanupEntity',
+  turnsOn: 'cleanupTurnsOn',
+  turnsOff: 'cleanupTurnsOff',
+  stateUnclear: 'cleanupStateUnclear',
 };
 
 /**

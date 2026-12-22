@@ -136,16 +136,17 @@ export function isStoredVersion(known: string, stored: StoredFlow): boolean {
  * Saves a flow: its YAML without a trace of FLODE, its layout (the block in
  * `config`, as the transpiler writes it) into FLODE's file. The YAML goes
  * first and alone decides whether the flow is saved; a layout that couldn't
- * be stored comes back as `layoutError`.
+ * be stored comes back as `layoutError`. `check`: see `saveFlowConfig`.
  */
 export async function saveFlow(
   hass: HomeAssistant,
   kind: FlowKind,
   configId: string,
-  config: Record<string, unknown>
+  config: Record<string, unknown>,
+  check?: (stored: unknown) => void
 ): Promise<{ layoutError?: unknown }> {
   if (usesBlueprint(config)) {
-    await saveFlowConfig(hass, kind, configId, config);
+    await saveFlowConfig(hass, kind, configId, config, check);
     return {};
   }
   const file = await readFileLayout(hass, kind, configId);
@@ -155,11 +156,11 @@ export async function saveFlow(
     file.status === 'unsupported' ||
     (file.status === 'failed' && (await hasBlock(hass, kind, configId)))
   ) {
-    await saveFlowConfig(hass, kind, configId, config);
+    await saveFlowConfig(hass, kind, configId, config, check);
     return {};
   }
   const split = splitLayout(config);
-  await saveFlowConfig(hass, kind, configId, split.config);
+  await saveFlowConfig(hass, kind, configId, split.config, check);
   if (!split.layout) return {};
   try {
     await writeFileLayout(hass, kind, configId, split.layout);

@@ -93,6 +93,7 @@ import {
   blueprintInputs,
   blueprintPath,
   blueprintSaveConfig,
+  ChangedMeanwhileError,
   confirmUnsavedChanges,
   ensureAutomationEditors,
   errorMessage,
@@ -102,6 +103,7 @@ import {
   getRegistryEntry,
   getRunLogbook,
   type HomeAssistant,
+  isSameConfig,
   listFlows,
   loadSummaryTranslations,
   navigateInHa,
@@ -1912,14 +1914,6 @@ export class FlodePanel extends LitElement {
           saveState,
         }));
       }
-      if (!(await this.resolveConflict(tabId, current))) {
-        // Cancelled, or HA's version was loaded instead (that tab is saved then).
-        this.updateTab(tabId, (open, saveState) => ({
-          flow: open,
-          saveState: saveState === 'saving' ? 'unsaved' : saveState,
-        }));
-        return;
-      }
       // Offsets of steps no longer in their branch aren't saved.
       const graph = withoutStaleOffsets(current.graph);
       const result = blueprintConfig
@@ -1932,7 +1926,28 @@ export class FlodePanel extends LitElement {
             });
       if (!result.success || !result.config) throw new Error(result.errors?.join(', '));
       const configId = current.item.configId;
-      const { layoutError } = await saveFlow(hass, kind, configId, result.config);
+      let written: Awaited<ReturnType<typeof saveFlow>> | null = null;
+      while (!written) {
+        const conflict = await this.resolveConflict(tabId, current);
+        if (!conflict) {
+          // Cancelled, or HA's version was loaded instead (that tab is saved then).
+          this.updateTab(tabId, (open, saveState) => ({
+            flow: open,
+            saveState: saveState === 'saving' ? 'unsaved' : saveState,
+          }));
+          return;
+        }
+        try {
+          written = await saveFlow(hass, kind, configId, result.config, (stored) => {
+            if (conflict.seen !== undefined && !isSameConfig(stored, conflict.seen))
+              throw new ChangedMeanwhileError();
+          });
+        } catch (error) {
+          // Changed in HA since it was compared: compare (and ask) again.
+          if (!(error instanceof ChangedMeanwhileError)) throw error;
+        }
+      }
+      const { layoutError } = written;
       // It's in HA now — whatever comes next (another save, closing) must not create it again.
       this.updateTab(tabId, (open, saveState) => ({
         flow: open.item.configId === configId ? { ...open, isNew: false } : open,
@@ -1982,27 +1997,32 @@ export class FlodePanel extends LitElement {
   /**
    * Before overwriting a flow in HA: was it changed there since FLODE read
    * it? Then the user picks — overwrite, or load HA's version (theirs stays
-   * one undo step back). Resolves `true` to go on saving.
+   * one undo step back). Resolves `null` to stop, else with the config it was
+   * decided on (`seen`, if any): only that one may be written over.
    */
-  private async resolveConflict(tabId: string | null, flow: OpenFlow): Promise<boolean> {
+  private async resolveConflict(
+    tabId: string | null,
+    flow: OpenFlow
+  ): Promise<{ seen?: Record<string, unknown> } | null> {
     const hass = this.hass;
-    if (!hass || flow.isNew || !flow.haVersion) return true;
+    if (!hass || flow.isNew || !flow.haVersion) return {};
     let stored: StoredFlow;
     try {
       stored = await loadStoredFlow(hass, flow.item.kind, flow.item.configId);
     } catch {
-      return true; // Gone from HA — saving creates it again.
+      return {}; // Gone from HA — saving creates it again.
     }
-    if (isStoredVersion(flow.haVersion, stored)) return true;
+    const seen = stored.config;
+    if (isStoredVersion(flow.haVersion, stored)) return { seen };
     const choice = await this.askConflict(flow.graph.name, !usesBlueprint(stored.config));
-    if (choice !== 'reload') return choice === 'overwrite';
+    if (choice !== 'reload') return choice === 'overwrite' ? { seen } : null;
     try {
       const fresh = await this.loadFlow(hass, this.currentItem(flow.item), undefined, stored);
       if (tabId) this.adoptFromHa(tabId, fresh);
     } catch (error) {
       this.message = `${t(this.language, 'loadFailed')}: ${errorMessage(error)}`;
     }
-    return false;
+    return null;
   }
 
   /** The tab's bar: why saving failed (with a way to its card and HA's own words), or a message. */

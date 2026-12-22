@@ -397,21 +397,34 @@ export const it: Strings = {
   cleanupIntro:
     'Le versioni precedenti scrivevano le posizioni delle schede, le note e i colori nelle tue automazioni e nei tuoi script, come variabile "_flode_metadata". FLODE li sposta in un proprio file e rimuove solo quel blocco. I tuoi passaggi e le tue variabili restano come sono.',
   cleanupBackup:
-    'Meglio fare prima un backup. Home Assistant riscrive automations.yaml e scripts.yaml, come a ogni salvataggio nel suo editor; i commenti al loro interno vanno persi.',
+    'Meglio fare prima un backup. Home Assistant riscrive automations.yaml e scripts.yaml, come a ogni salvataggio nel suo editor; i commenti al loro interno vanno persi. Se un trigger sta aspettando che passi un tempo ("per 10 minuti"), l\'attesa ricomincia.',
   cleanupBackupOpen: 'Backup',
   cleanupFound: 'Da ripulire ({n})',
   cleanupByHand: 'Resta per ora ({n})',
   cleanupYaml:
-    'Non è in automations.yaml o scripts.yaml, oppure è senza un proprio "id" come testo. Rimuovi lì il blocco da solo.',
+    'Non è in automations.yaml o scripts.yaml, ma in un altro file. Rimuovi lì il blocco da solo.',
+  cleanupId:
+    'Non ha un "id", ha solo un numero come "id" oppure l\'"id" è doppio. Rimuovi da solo il blocco nel file.',
+  cleanupInclude:
+    'Nello stesso file c\'è "!include" o "!env_var". Salvando, Home Assistant lo sostituirebbe con il contenuto. Rimuovi lì il blocco da solo.',
+  cleanupValue:
+    'Contiene un valore che cambierebbe al salvataggio, per esempio un numero molto lungo. Rimuovi da solo il blocco nel file.',
+  cleanupNoRead:
+    'Home Assistant non riesce a leggere il file, per esempio per via di "!secret". Rimuovi lì il blocco da solo.',
+  cleanupEntity:
+    'Home Assistant non ha risposto, quindi non è chiaro se lo script sia in esecuzione. Cerca di nuovo più tardi.',
+  cleanupTurnsOn: 'È disattivata, ma il salvataggio la attiverebbe (initial_state).',
+  cleanupTurnsOff: 'È attivata, ma il salvataggio la disattiverebbe (initial_state).',
+  cleanupStateUnclear:
+    'Non è chiaro se il salvataggio la attiverebbe o disattiverebbe (initial_state).',
   cleanupBlueprint:
     'Creato da un blueprint. Il blocco è nel blueprint o in questa automazione, rimuovilo lì da solo.',
   cleanupNewId: 'Ha appena ricevuto un "id". Riavvia Home Assistant e ripulisci di nuovo.',
   cleanupUnreadable:
     'Home Assistant non riesce a leggere {files}. Potrebbero esserci ancora resti.',
-  cleanupNothing:
-    'Nessun resto trovato. Nelle tue automazioni e nei tuoi script non c’è nulla di FLODE.',
+  cleanupNothing: 'Nessun resto trovato.',
   cleanupUninstall:
-    'Ora FLODE si può rimuovere senza lasciare tracce, in Impostazioni > Dispositivi e servizi.',
+    'Ora FLODE si può rimuovere senza lasciare tracce, in Impostazioni > Dispositivi e servizi. Note, riquadri, colori e posizioni delle schede vanno così persi.',
   cleanupStart: 'Ripulisci ({n})',
   cleanupStop: 'Ferma',
   cleanupProgress: '{n} di {total} completati',

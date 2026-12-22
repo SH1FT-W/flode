@@ -7,8 +7,9 @@ import {
   cleanFlows,
   findLeftovers,
   type Leftover,
+  switchedBySaving,
 } from '../layout-cleanup';
-import { automation, connectionLost, FakeHa, layoutAt } from './fake-ha';
+import { automation, connectionLost, type FakeFlow, FakeHa, layoutAt } from './fake-ha';
 
 const item = (configId: string, kind: 'automation' | 'script' = 'automation'): Leftover => ({
   kind,
@@ -66,6 +67,63 @@ describe('finding leftovers', () => {
     ha.flows.automation.new = { config, runsWithoutId: true };
     const { flows } = await findLeftovers(() => ha.hass);
     expect(flows.map((flow) => flow.notEditable)).toEqual(['restart']);
+  });
+
+  it('gives the reason the integration names, and none it does not know as cleanable', async () => {
+    const ha = new FakeHa();
+    for (const reason of ['include', 'id', 'value', 'something new'])
+      ha.flows.automation[reason] = {
+        config: automation(reason, { _flode_metadata: layoutAt(1) }),
+        reason,
+      };
+    const { flows } = await findLeftovers(() => ha.hass);
+    const reasons = Object.fromEntries(flows.map((flow) => [flow.configId, flow.notEditable]));
+    expect(reasons).toEqual({
+      include: 'include',
+      id: 'id',
+      value: 'value',
+      'something new': 'yaml',
+    });
+  });
+
+  it('says that the file cannot be read, not that the automation is elsewhere', async () => {
+    const ha = new FakeHa();
+    ha.unreadable = ['automations.yaml'];
+    ha.flows.automation.a = {
+      config: automation('a', { _flode_metadata: layoutAt(1) }),
+      yamlOnly: true,
+    };
+    ha.flows.script.s = { config: script({ _flode_metadata: layoutAt(1) }), yamlOnly: true };
+    const { flows } = await findLeftovers(() => ha.hass);
+    expect(flows.map((flow) => [flow.configId, flow.notEditable])).toEqual([
+      ['a', 'unreadable'],
+      ['s', 'yaml'],
+    ]);
+  });
+
+  it('knows that a renamed script is running', async () => {
+    const ha = new FakeHa();
+    const config = script({ _flode_metadata: layoutAt(1) });
+    ha.flows.script.long = { config, entity: 'renamed', running: 1 };
+    expect((await findLeftovers(() => ha.hass)).flows[0]?.entityId).toBe('script.renamed');
+    expect((await cleanAll(ha)).map(({ status }) => status)).toEqual(['running']);
+    expect(ha.yaml('script', 'long')).toEqual(config);
+  });
+
+  it('leaves scripts out while HA does not say which entity is which, then asks again', async () => {
+    const ha = new FakeHa();
+    ha.flows.script.long = { config: script({ _flode_metadata: 1 }), entity: 'other', running: 1 };
+    ha.flows.automation.a = { config: automation('a', { _flode_metadata: 1 }) };
+    ha.fault = (call) => (call.startsWith('config/entity_registry') ? connectionLost : undefined);
+    const { flows } = await findLeftovers(() => ha.hass);
+    expect(flows.map((flow) => [flow.configId, flow.notEditable])).toEqual([
+      ['a', undefined],
+      ['long', 'entity'],
+    ]);
+    ha.fault = () => undefined;
+    const again = (await findLeftovers(() => ha.hass)).flows.find((flow) => flow.kind === 'script');
+    expect(again?.notEditable).toBeUndefined();
+    expect(again?.entityId).toBe('script.other');
   });
 
   it('asks for a restart when the running integration is older', async () => {
@@ -192,6 +250,102 @@ describe('cleaning up', () => {
       ha.flows.automation[id] = { config: automation(id, { _flode_metadata: layoutAt(1) }) };
     expect(await cleanAll(ha, 1)).toHaveLength(1);
     expect((await findLeftovers(() => ha.hass)).flows).toHaveLength(2);
+  });
+});
+
+describe('`initial_state`: saving must not switch anything', () => {
+  const withBlock = (id: string, initial_state: unknown) => ({
+    ...automation(id, { _flode_metadata: layoutAt(1) }),
+    initial_state,
+  });
+
+  it('leaves out and names what saving would switch', async () => {
+    const ha = new FakeHa();
+    ha.flows.automation.a = { config: withBlock('a', true), off: true };
+    ha.flows.automation.b = { config: withBlock('b', 'off') };
+    ha.flows.automation.c = { config: withBlock('c', '{{ true }}') };
+    ha.flows.automation.d = { config: withBlock('d', false), off: true };
+    ha.flows.automation.e = { config: withBlock('e', 'on') };
+    ha.flows.automation.f = { config: withBlock('f', true), noEntity: true };
+    const { flows } = await findLeftovers(() => ha.hass);
+    const reasons = Object.fromEntries(flows.map((flow) => [flow.configId, flow.notEditable]));
+    expect(reasons).toEqual({
+      a: 'turnsOn',
+      b: 'turnsOff',
+      c: 'stateUnclear',
+      d: undefined,
+      e: undefined,
+      f: 'stateUnclear',
+    });
+    expect((await cleanAll(ha)).map(({ status }) => status)).toEqual(['done', 'done']);
+    expect(ha.flows.automation.d.off).toBe(true);
+  });
+
+  it('checks again before saving, also what is switched while the layout is stored', async () => {
+    for (const moment of ['before the start', 'flode/layout/set', 'GET']) {
+      const ha = new FakeHa();
+      const config = withBlock('a', true);
+      ha.flows.automation.a = { config, off: moment === 'before the start' };
+      ha.fault = (call, when) => {
+        const stored = ha.log.length > 0;
+        if (stored && when === 'after' && call.startsWith(moment))
+          ha.flows.automation.a = { config, off: true };
+        return undefined;
+      };
+      expect((await cleanFlow(() => ha.hass, item('a'))).status, moment).toBe('turnsOn');
+      expect(ha.yaml('automation', 'a')).toEqual(config);
+      expect(ha.flows.automation.a.off).toBe(true);
+    }
+  });
+
+  it('reads the value like HA', () => {
+    const ha = new FakeHa();
+    ha.flows.automation.a = { config: automation('a') };
+    const check = (initial_state: unknown) =>
+      switchedBySaving(ha.hass, item('a'), { initial_state });
+    for (const value of [true, 'True', ' YES ', 'on', '1', 'enable', 1, 2, 0.5])
+      expect(check(value), String(value)).toBeNull();
+    for (const value of [false, 'False', 'no', 'OFF', '0', 'disable', 0])
+      expect(check(value), String(value)).toBe('turnsOff');
+    for (const value of [null, '', 'maybe', '{{ true }}', [], {}, [true]])
+      expect(check(value), JSON.stringify(value)).toBe('stateUnclear');
+    expect(switchedBySaving(ha.hass, item('a'), {})).toBeNull();
+    expect(switchedBySaving(ha.hass, item('a', 'script'), { initial_state: false })).toBeNull();
+  });
+});
+
+describe('the last moment before saving', () => {
+  it('never saves over a run or a change that came with any of the reads', async () => {
+    const config = automation('a', { _flode_metadata: layoutAt(1) });
+    const changed = { ...config, mode: 'queued' };
+    /** Cleans while `what` happens right after read number `at` (0: never). */
+    const run = async (at: number, what: FakeFlow) => {
+      const ha = new FakeHa();
+      ha.flows.automation.a = { config };
+      let reads = 0;
+      ha.fault = (call, when) => {
+        const written = ha.log.some((entry) => entry.startsWith('POST'));
+        if (!written && call.startsWith('GET') && when === 'after' && ++reads === at)
+          ha.flows.automation.a = what;
+        return undefined;
+      };
+      const { status } = await cleanFlow(() => ha.hass, item('a'));
+      return { ha, status, reads };
+    };
+    const { reads } = await run(0, { config });
+    for (let at = 1; at <= reads; at++) {
+      const started = await run(at, { config, running: 1 });
+      expect(started.status, `read ${at}`).toBe('running');
+      expect(started.ha.yaml('automation', 'a')).toEqual(config);
+      // HA's config API can't save "only if unchanged": after the last read nobody can tell.
+      if (at === reads) continue;
+      const other = await run(at, { config: changed });
+      expect(other.ha.yaml('automation', 'a'), `read ${at}`).toEqual({
+        ...automation('a'),
+        mode: 'queued',
+      });
+    }
+    expect(reads).toBeGreaterThan(1);
   });
 });
 

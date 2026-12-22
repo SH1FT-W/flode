@@ -1,8 +1,11 @@
 import { isPlainObject, splitLayout } from '@flode/shared';
 import {
+  ChangedMeanwhileError,
   configFingerprint,
   type FlowKind,
   type HomeAssistant,
+  isSameConfig,
+  refreshScriptIds,
   StoredConfigUnreadableError,
   saveFlowConfig,
   scriptConfigId,
@@ -20,7 +23,7 @@ import { isUnknownCommand, readFileLayout, writeFileLayout } from './layout-stor
 
 /** Why FLODE leaves a block where it is. */
 export type NotEditable =
-  /** Not in automations.yaml / scripts.yaml (a package, a file of its own), or HA can't tell it by its `id:`. */
+  /** Not in automations.yaml / scripts.yaml: a package, a file of its own. */
   | 'yaml'
   /** Made from a blueprint; the block may be in the blueprint. */
   | 'blueprint'
@@ -28,7 +31,24 @@ export type NotEditable =
    * Its id is new and HA still runs it without one: saving would start it a
    * second time next to the running one. A restart sorts it out.
    */
-  | 'restart';
+  | 'restart'
+  /** No id, a number as id, or an id used twice: HA's editor can't save that one alone. */
+  | 'id'
+  /** Its file has `!include…` or `!env_var` in it, which HA replaces with any save. */
+  | 'include'
+  /** A value that would not come back from the browser as it is, like a huge whole number. */
+  | 'value'
+  /** HA's editor can't read its file (`!secret` in it …), so it can't save either. */
+  | 'unreadable'
+  /** HA didn't tell which script is which entity, so nobody knows whether it runs. */
+  | 'entity'
+  | Switches;
+
+/**
+ * HA sets an automation with `initial_state:` to that state with every save.
+ * One that is in the other state now would be switched.
+ */
+export type Switches = 'turnsOn' | 'turnsOff' | 'stateUnclear';
 
 export interface Leftover {
   kind: FlowKind;
@@ -51,6 +71,7 @@ export type CleanStatus =
   /** No block any more: somebody was faster, or the flow is gone. */
   | 'gone'
   | 'running'
+  | Switches
   | 'failed';
 
 export interface CleanResult {
@@ -94,6 +115,36 @@ function isFlowKind(value: unknown): value is FlowKind {
   return value === 'automation' || value === 'script';
 }
 
+/** The reasons `flode/layout/blocks` gives. */
+const FILE_REASONS = ['blueprint', 'include', 'id', 'value'] as const;
+
+const FILES: Record<FlowKind, string> = { automation: 'automations.yaml', script: 'scripts.yaml' };
+
+/** `initial_state` as HA reads it (`cv.boolean`); `null` when that is not certain. */
+function asHaBoolean(value: unknown): boolean | null {
+  if (typeof value === 'boolean') return value;
+  if (typeof value === 'number') return value !== 0;
+  if (typeof value !== 'string') return null;
+  const text = value.trim().toLowerCase();
+  if (['1', 'true', 'yes', 'on', 'enable'].includes(text)) return true;
+  if (['0', 'false', 'no', 'off', 'disable'].includes(text)) return false;
+  return null;
+}
+
+/** Whether saving would switch the automation on or off (`initial_state` against its state now). */
+export function switchedBySaving(
+  hass: HomeAssistant,
+  item: Pick<Leftover, 'kind' | 'entityId'>,
+  config: Record<string, unknown>
+): Switches | null {
+  if (item.kind !== 'automation' || !('initial_state' in config)) return null;
+  const wanted = asHaBoolean(config.initial_state);
+  const state = hass.states[item.entityId]?.state;
+  if (wanted === null || (state !== 'on' && state !== 'off')) return 'stateUnclear';
+  if (wanted === (state === 'on')) return null;
+  return wanted ? 'turnsOn' : 'turnsOff';
+}
+
 const PARALLEL = 8;
 
 /** Every automation and script with a layout block, cleanable ones first. */
@@ -112,6 +163,8 @@ export async function findLeftovers(
   const inFiles = isPlainObject(answer) && Array.isArray(answer.flows) ? answer.flows : [];
   const unreadable =
     isPlainObject(answer) && Array.isArray(answer.unreadable) ? answer.unreadable : [];
+  // Which script an entity belongs to: without it a renamed one would seem not to run.
+  const scriptsKnown = await refreshScriptIds(hass);
   const entities = (['automation', 'script'] as const).flatMap((kind) =>
     flowEntities(hass, kind).map((state) => ({
       kind,
@@ -129,37 +182,42 @@ export async function findLeftovers(
     const name = entity?.name ?? String(found.name);
     const runsWithoutId =
       !entity && entities.some((one) => one.kind === kind && !one.configId && one.name === name);
+    const reason = (): NotEditable | null => {
+      if (found.reason !== null) return FILE_REASONS.find((one) => one === found.reason) ?? 'yaml';
+      if (runsWithoutId) return 'restart';
+      if (kind === 'script' && !scriptsKnown) return 'entity';
+      return switchedBySaving(hass, { kind, entityId: entity?.entityId ?? '' }, found);
+    };
+    const notEditable = reason();
     flows.push({
       kind,
       configId,
       entityId: entity?.entityId ?? '',
       name,
-      ...(found.blueprint === true
-        ? { notEditable: 'blueprint' as const }
-        : found.editable !== true
-          ? { notEditable: 'yaml' as const }
-          : runsWithoutId
-            ? { notEditable: 'restart' as const }
-            : {}),
+      ...(notEditable ? { notEditable } : {}),
     });
   }
   // What HA runs but its editor's files don't have: packages, own files, no id.
   // One without an id is told by its name: HA gives it an id with any save, but runs it
   // without until the next restart. A second one of that name shows up with the next search.
+  // The same while the ids of scripts are only guessed.
+  const byName = (one: { kind: FlowKind; configId: string }) =>
+    one.configId === '' || (one.kind === 'script' && !scriptsKnown);
   const rest = entities.filter(
     (one) =>
       !flows.some(
         (flow) =>
           flow.kind === one.kind &&
-          (one.configId === '' ? flow.name === one.name : flow.configId === one.configId)
+          (byName(one) ? flow.name === one.name : flow.configId === one.configId)
       )
   );
   let next = 0;
   let done = 0;
   const worker = async () => {
     for (let one = rest[next++]; one; one = rest[next++]) {
-      const reason = await blockOutsideFiles(hass, one);
-      if (reason) flows.push({ ...one, notEditable: reason });
+      const reason = await blockOutsideFiles(hass, one, unreadable.includes(FILES[one.kind]));
+      const guessed = one.kind === 'script' && !scriptsKnown;
+      if (reason) flows.push({ ...one, notEditable: guessed ? 'entity' : reason });
       report(++done, rest.length);
     }
   };
@@ -172,10 +230,12 @@ export async function findLeftovers(
 /** A block HA runs with that is in neither automations.yaml nor scripts.yaml: why it can't be edited. */
 async function blockOutsideFiles(
   hass: HomeAssistant,
-  item: { kind: FlowKind; entityId: string; configId: string }
+  item: { kind: FlowKind; entityId: string; configId: string },
+  unreadable: boolean
 ): Promise<NotEditable | null> {
   const config = await runningConfig(hass, item.kind, item.entityId).catch(() => null);
   if (!config || !splitLayout(config).hadBlock) return null;
+  if (unreadable) return 'unreadable';
   if (item.configId === '') return 'yaml';
   const stored = await storedConfigBeforeWrite(hass, item.kind, item.configId).catch(() => null);
   if (!isPlainObject(stored)) return 'yaml';
@@ -218,6 +278,13 @@ export async function cleanFlow(getHass: GetHass, item: Leftover): Promise<Clean
   }
 }
 
+/** Something speaks against saving at the last moment; nothing was written. */
+class HindranceError extends Error {
+  constructor(readonly status: 'running' | Switches) {
+    super(status);
+  }
+}
+
 async function cleanOnce(getHass: GetHass, item: Leftover): Promise<CleanStatus | 'changed'> {
   const { kind, configId } = item;
   const read = () => storedConfigBeforeWrite(currentHass(getHass), kind, configId);
@@ -226,7 +293,12 @@ async function cleanOnce(getHass: GetHass, item: Leftover): Promise<CleanStatus 
   const { config, hadBlock, layout } = splitLayout(before);
   if (!hadBlock) return 'gone';
   if (usesBlueprint(before)) throw new Error('Made from a blueprint');
-  if (isRunning(currentHass(getHass), item)) return 'running';
+  const hindrance = () => {
+    const hass = currentHass(getHass);
+    return isRunning(hass, item) ? 'running' : switchedBySaving(hass, item, before);
+  };
+  const reason = hindrance();
+  if (reason) return reason;
   if (layout) {
     await writeFileLayout(currentHass(getHass), kind, configId, layout);
     const file = await readFileLayout(currentHass(getHass), kind, configId);
@@ -235,17 +307,20 @@ async function cleanOnce(getHass: GetHass, item: Leftover): Promise<CleanStatus 
       throw file.status === 'failed' ? file.error : new Error('The layout was not stored');
     }
   }
-  // Right before writing: still the same, and not started meanwhile?
-  const now = await read();
-  if (!isPlainObject(now) || configFingerprint(now) !== configFingerprint(before)) return 'changed';
-  if (isRunning(currentHass(getHass), item)) return 'running';
   const isClean = async () => {
     const after = await read();
     return isPlainObject(after) && configFingerprint(after) === configFingerprint(config);
   };
   try {
-    await saveFlowConfig(currentHass(getHass), kind, configId, config);
+    // Right before writing: still the same, not started and not switched meanwhile?
+    await saveFlowConfig(currentHass(getHass), kind, configId, config, (stored) => {
+      if (!isSameConfig(stored, before)) throw new ChangedMeanwhileError();
+      const late = hindrance();
+      if (late) throw new HindranceError(late);
+    });
   } catch (error) {
+    if (error instanceof ChangedMeanwhileError) return 'changed';
+    if (error instanceof HindranceError) return error.status;
     // The answer may have got lost, not the change.
     if (await isClean().catch(() => false)) return 'done';
     throw error;

@@ -400,21 +400,34 @@ export const nl: Strings = {
   cleanupIntro:
     'Eerdere versies schreven kaartposities, notities en kleuren in je automatiseringen en scripts, als variabele "_flode_metadata". FLODE verplaatst ze naar een eigen bestand en verwijdert alleen dat blok. Je stappen en je eigen variabelen blijven zoals ze zijn.',
   cleanupBackup:
-    'Maak liefst eerst een back-up. Home Assistant schrijft automations.yaml en scripts.yaml opnieuw, zoals bij elke keer opslaan in de eigen editor; opmerkingen daarin gaan verloren.',
+    'Maak liefst eerst een back-up. Home Assistant schrijft automations.yaml en scripts.yaml opnieuw, zoals bij elke keer opslaan in de eigen editor; opmerkingen daarin gaan verloren. Wacht een trigger net een tijd af ("gedurende 10 minuten"), dan begint die opnieuw.',
   cleanupBackupOpen: 'Back-ups',
   cleanupFound: 'Wordt opgeruimd ({n})',
   cleanupByHand: 'Blijft voorlopig staan ({n})',
   cleanupYaml:
-    'Staat niet in automations.yaml of scripts.yaml, of heeft geen eigen "id" als tekst. Verwijder het blok daar zelf.',
+    'Staat niet in automations.yaml of scripts.yaml, maar in een ander bestand. Verwijder het blok daar zelf.',
+  cleanupId:
+    'Heeft geen "id", alleen een getal als "id", of de "id" komt dubbel voor. Verwijder het blok zelf in het bestand.',
+  cleanupInclude:
+    'In hetzelfde bestand staat "!include" of "!env_var". Home Assistant zou dat bij het opslaan door de inhoud vervangen. Verwijder het blok daar zelf.',
+  cleanupValue:
+    'Bevat een waarde die bij het opslaan zou veranderen, bijvoorbeeld een heel lang getal. Verwijder het blok zelf in het bestand.',
+  cleanupNoRead:
+    'Home Assistant kan het bestand niet lezen, bijvoorbeeld door "!secret". Verwijder het blok daar zelf.',
+  cleanupEntity:
+    'Het is onduidelijk of het script nu loopt, omdat Home Assistant niet antwoordde. Zoek later opnieuw.',
+  cleanupTurnsOn: 'Is uitgeschakeld, maar zou bij het opslaan worden ingeschakeld (initial_state).',
+  cleanupTurnsOff:
+    'Is ingeschakeld, maar zou bij het opslaan worden uitgeschakeld (initial_state).',
+  cleanupStateUnclear: 'Het is onduidelijk of opslaan deze in- of uitschakelt (initial_state).',
   cleanupBlueprint:
     'Gemaakt van een blueprint. Het blok staat in de blueprint of in deze automatisering, verwijder het daar zelf.',
   cleanupNewId:
     'Heeft net pas een "id" gekregen. Herstart Home Assistant en ruim daarna nog een keer op.',
   cleanupUnreadable: 'Home Assistant kan {files} niet lezen. Er kunnen nog resten in staan.',
-  cleanupNothing:
-    'Geen resten gevonden. Er staat niets van FLODE in je automatiseringen en scripts.',
+  cleanupNothing: 'Geen resten gevonden.',
   cleanupUninstall:
-    'FLODE kan nu zonder resten worden verwijderd, onder Instellingen > Apparaten & diensten.',
+    'FLODE kan nu zonder resten worden verwijderd, onder Instellingen > Apparaten & diensten. Notities, kaders, kleuren en kaartposities gaan daarbij verloren.',
   cleanupStart: 'Opruimen ({n})',
   cleanupStop: 'Stoppen',
   cleanupProgress: '{n} van {total} klaar',

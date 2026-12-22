@@ -379,17 +379,27 @@ export const zh: Strings = {
   cleanupIntro:
     '早期版本会把卡片位置、备注和颜色作为变量“_flode_metadata”写入你的自动化和脚本。FLODE 会将它们移到自己的文件中，并且只移除这个区块。你的步骤和自定义变量保持不变。',
   cleanupBackup:
-    '建议先创建备份。Home Assistant 会重新写入 automations.yaml 和 scripts.yaml，与在其编辑器中每次保存时一样；其中的注释会丢失。',
+    '建议先创建备份。Home Assistant 会重新写入 automations.yaml 和 scripts.yaml，与在其编辑器中每次保存时一样；其中的注释会丢失。如果触发器正在等待一段时间（“持续 10 分钟”），将重新开始计时。',
   cleanupBackupOpen: '备份',
   cleanupFound: '将被清理（{n}）',
   cleanupByHand: '暂时保留（{n}）',
   cleanupYaml:
-    '不在 automations.yaml 或 scripts.yaml 中，或没有自己的文本“id”。请自行在那里移除该区块。',
+    '不在 automations.yaml 或 scripts.yaml 中，而在另一个文件中。请自行在那里移除该区块。',
+  cleanupId: '没有“id”、“id”只是数字，或“id”重复。请自行在文件中移除该区块。',
+  cleanupInclude:
+    '同一文件中有“!include”或“!env_var”。保存时 Home Assistant 会用其内容替换它们。请自行在那里移除该区块。',
+  cleanupValue: '包含保存时会改变的值，例如很长的数字。请自行在文件中移除该区块。',
+  cleanupNoRead: 'Home Assistant 无法读取该文件，例如因为“!secret”。请自行在那里移除该区块。',
+  cleanupEntity: 'Home Assistant 没有响应，因此不清楚该脚本是否正在运行。请稍后重新查找。',
+  cleanupTurnsOn: '当前已停用，但保存会将其启用（initial_state）。',
+  cleanupTurnsOff: '当前已启用，但保存会将其停用（initial_state）。',
+  cleanupStateUnclear: '不清楚保存会将其启用还是停用（initial_state）。',
   cleanupBlueprint: '基于蓝图创建。该区块在蓝图或此自动化中，请自行在那里移除。',
   cleanupNewId: '刚刚获得“id”。请重启 Home Assistant，然后再次清理。',
   cleanupUnreadable: 'Home Assistant 无法读取 {files}，其中可能仍有残留。',
-  cleanupNothing: '未发现残留。你的自动化和脚本中没有 FLODE 的任何内容。',
-  cleanupUninstall: '现在可以在“设置 > 设备与服务”中移除 FLODE，不会留下任何痕迹。',
+  cleanupNothing: '未发现残留。',
+  cleanupUninstall:
+    '现在可以在“设置 > 设备与服务”中移除 FLODE，不会留下任何痕迹。备注、框架、颜色和卡片位置也会随之丢失。',
   cleanupStart: '清理（{n}）',
   cleanupStop: '停止',
   cleanupProgress: '已完成 {n} / {total}',

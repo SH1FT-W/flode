@@ -403,20 +403,33 @@ export const fr: Strings = {
   cleanupIntro:
     "Les versions précédentes écrivaient les positions des cartes, les notes et les couleurs dans vos automatisations et scripts, sous forme d'une variable « _flode_metadata ». FLODE les déplace dans son propre fichier et ne supprime que ce bloc. Vos étapes et vos propres variables restent telles quelles.",
   cleanupBackup:
-    "Faites de préférence une sauvegarde avant. Home Assistant réécrit automations.yaml et scripts.yaml, comme à chaque enregistrement dans son éditeur ; les commentaires qu'ils contiennent sont perdus.",
+    "Faites de préférence une sauvegarde avant. Home Assistant réécrit automations.yaml et scripts.yaml, comme à chaque enregistrement dans son éditeur ; les commentaires qu'ils contiennent sont perdus. Si un déclencheur attend qu'une durée s'écoule (« pendant 10 minutes »), l'attente recommence.",
   cleanupBackupOpen: 'Sauvegardes',
   cleanupFound: 'À nettoyer ({n})',
   cleanupByHand: 'Reste en place pour l’instant ({n})',
   cleanupYaml:
-    'Pas dans automations.yaml ou scripts.yaml, ou sans « id » propre sous forme de texte. Supprimez-y le bloc vous-même.',
+    'Pas dans automations.yaml ou scripts.yaml, mais dans un autre fichier. Supprimez-y le bloc vous-même.',
+  cleanupId:
+    "N'a pas d'« id », seulement un nombre comme « id », ou l'« id » existe en double. Supprimez vous-même le bloc dans le fichier.",
+  cleanupInclude:
+    'Le même fichier contient « !include » ou « !env_var ». En enregistrant, Home Assistant le remplacerait par son contenu. Supprimez-y le bloc vous-même.',
+  cleanupValue:
+    "Contient une valeur qui changerait à l'enregistrement, par exemple un très long nombre. Supprimez vous-même le bloc dans le fichier.",
+  cleanupNoRead:
+    'Home Assistant ne peut pas lire le fichier, par exemple à cause de « !secret ». Supprimez-y le bloc vous-même.',
+  cleanupEntity:
+    "Home Assistant n'a pas répondu, on ne sait donc pas si le script est en cours. Cherchez à nouveau plus tard.",
+  cleanupTurnsOn: "Est désactivée, mais l'enregistrement l'activerait (initial_state).",
+  cleanupTurnsOff: "Est activée, mais l'enregistrement la désactiverait (initial_state).",
+  cleanupStateUnclear:
+    "On ne sait pas si l'enregistrement l'activerait ou la désactiverait (initial_state).",
   cleanupBlueprint:
     "Créé à partir d'un blueprint. Le bloc se trouve dans le blueprint ou dans cette automatisation, supprimez-le vous-même.",
   cleanupNewId: 'Vient de recevoir un « id ». Redémarrez Home Assistant, puis nettoyez à nouveau.',
   cleanupUnreadable: 'Home Assistant ne peut pas lire {files}. Il peut y rester des traces.',
-  cleanupNothing:
-    'Aucun reste trouvé. Vos automatisations et scripts ne contiennent rien de FLODE.',
+  cleanupNothing: 'Aucun reste trouvé.',
   cleanupUninstall:
-    'FLODE peut maintenant être supprimé sans laisser de traces, sous Paramètres > Appareils et services.',
+    'FLODE peut maintenant être supprimé sans laisser de traces, sous Paramètres > Appareils et services. Les notes, cadres, couleurs et positions des cartes sont alors perdus.',
   cleanupStart: 'Nettoyer ({n})',
   cleanupStop: 'Arrêter',
   cleanupProgress: '{n} sur {total} terminés',

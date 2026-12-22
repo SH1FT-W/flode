@@ -137,25 +137,32 @@ export function scriptConfigId(entityId: string): string {
   return scriptConfigIds.get(entityId) ?? entityId.slice(SCRIPT_PREFIX.length);
 }
 
+/** Asks HA for the config ids of these scripts; `true` when one is new to FLODE. */
 async function readScriptIds(hass: HomeAssistant, entityIds: string[]): Promise<boolean> {
+  const entries = await hass.callWS<unknown>({
+    type: 'config/entity_registry/get_entries',
+    entity_ids: entityIds,
+  });
+  let changed = false;
+  for (const entityId of entityIds) {
+    const entry = isPlainObject(entries) ? entries[entityId] : undefined;
+    const uniqueId =
+      isPlainObject(entry) && typeof entry.unique_id === 'string' ? entry.unique_id : null;
+    const configId = uniqueId ?? entityId.slice(SCRIPT_PREFIX.length);
+    if (configId !== scriptConfigId(entityId)) changed = true;
+    scriptConfigIds.set(entityId, configId);
+  }
+  return changed;
+}
+
+/** Asks again for every script, so that nothing is guessed; `false` when HA doesn't answer. */
+export async function refreshScriptIds(hass: HomeAssistant): Promise<boolean> {
+  const entityIds = scriptEntityIds(hass);
+  if (entityIds.length === 0) return true;
   try {
-    const entries = await hass.callWS<unknown>({
-      type: 'config/entity_registry/get_entries',
-      entity_ids: entityIds,
-    });
-    let changed = false;
-    for (const entityId of entityIds) {
-      const entry = isPlainObject(entries) ? entries[entityId] : undefined;
-      const uniqueId =
-        isPlainObject(entry) && typeof entry.unique_id === 'string' ? entry.unique_id : null;
-      const configId = uniqueId ?? entityId.slice(SCRIPT_PREFIX.length);
-      if (configId !== scriptConfigId(entityId)) changed = true;
-      scriptConfigIds.set(entityId, configId);
-    }
-    return changed;
+    await readScriptIds(hass, entityIds);
+    return true;
   } catch {
-    // Unknown ones keep their object id and are asked for again a minute later.
-    scriptIdRetryAt = Date.now() + SCRIPT_ID_RETRY_MS;
     return false;
   }
 }
@@ -169,7 +176,11 @@ export async function syncScriptIds(hass: HomeAssistant): Promise<boolean> {
   while (scriptIdSync) await scriptIdSync;
   const missing = scriptEntityIds(hass).filter((id) => !scriptConfigIds.has(id));
   if (missing.length === 0 || Date.now() < scriptIdRetryAt) return false;
-  scriptIdSync = readScriptIds(hass, missing);
+  scriptIdSync = readScriptIds(hass, missing).catch(() => {
+    // Unknown ones keep their object id and are asked for again a minute later.
+    scriptIdRetryAt = Date.now() + SCRIPT_ID_RETRY_MS;
+    return false;
+  });
   try {
     return await scriptIdSync;
   } finally {
@@ -310,6 +321,16 @@ export function configFingerprint(config: Record<string, unknown>): string {
   return `${text.length.toString(36)}-${hash.toString(36)}`;
 }
 
+/** Whether two configs HA answered with are the same (`null`: it has none). */
+export function isSameConfig(one: unknown, other: unknown): boolean {
+  return isPlainObject(one) && isPlainObject(other)
+    ? configFingerprint(one) === configFingerprint(other)
+    : isPlainObject(one) === isPlainObject(other);
+}
+
+/** The flow was changed in HA between comparing and writing: nothing was written. */
+export class ChangedMeanwhileError extends Error {}
+
 /** Made from a blueprint — its steps live in the blueprint, only its inputs in the config. */
 export function usesBlueprint(config: Record<string, unknown>): boolean {
   return 'use_blueprint' in config;
@@ -410,13 +431,16 @@ export async function saveBlueprint(
 /**
  * Writes a flow's config. Never steps over a flow made from a blueprint, nor
  * a blueprint's inputs over steps (HA's version is read right before writing,
- * whatever the open tab believes) — the other one would be lost.
+ * whatever the open tab believes) — the other one would be lost. `check` gets
+ * that last version (`null`: HA has none) and may throw to stop; nothing is
+ * read or waited for between it and writing.
  */
 export async function saveFlowConfig(
   hass: HomeAssistant,
   kind: FlowKind,
   configId: string,
-  config: Record<string, unknown>
+  config: Record<string, unknown>,
+  check: (stored: unknown) => void = () => undefined
 ): Promise<void> {
   const stored = await storedConfigBeforeWrite(hass, kind, configId);
   if (isPlainObject(stored) && usesBlueprint(stored) !== usesBlueprint(config)) {
@@ -426,6 +450,7 @@ export async function saveFlowConfig(
         : `${kind} ${configId} is no longer made from a blueprint – not overwritten`
     );
   }
+  check(stored);
   await hass.callApi('POST', `config/${kind}/config/${configId}`, config);
 }
 
