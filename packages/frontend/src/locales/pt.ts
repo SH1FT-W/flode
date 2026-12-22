@@ -276,6 +276,8 @@ export const pt: Strings = {
   run_failed_conditions: 'Condição não atendida',
   run_error: 'Erro',
   run_aborted: 'Abortado',
+  run_failed_single: 'Já em execução',
+  run_failed_max_runs: 'Demais ao mesmo tempo',
   run_other: 'Interrompido',
   runNotLive:
     'Esta visualização não acompanha mais a execução. «Recarregar» mostra o estado atual.',

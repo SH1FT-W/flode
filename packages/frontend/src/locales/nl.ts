@@ -277,6 +277,8 @@ export const nl: Strings = {
   run_failed_conditions: 'Voorwaarde niet voldaan',
   run_error: 'Fout',
   run_aborted: 'Afgebroken',
+  run_failed_single: 'Liep al',
+  run_failed_max_runs: 'Te veel tegelijk',
   run_other: 'Gestopt',
   runNotLive:
     'Deze weergave volgt de uitvoering niet meer. ‘Opnieuw laden’ toont de huidige stand.',

@@ -260,6 +260,8 @@ export const zh: Strings = {
   run_failed_conditions: '条件未满足',
   run_error: '错误',
   run_aborted: '已中止',
+  run_failed_single: '已在运行',
+  run_failed_max_runs: '同时运行过多',
   run_other: '已停止',
   runNotLive: '此视图不再跟随运行。点击“重新加载”查看当前状态。',
   resRan: '已运行',

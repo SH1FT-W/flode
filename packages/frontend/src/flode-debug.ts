@@ -61,6 +61,8 @@ type RunResultKey =
   | 'run_failed_conditions'
   | 'run_error'
   | 'run_aborted'
+  | 'run_failed_single'
+  | 'run_failed_max_runs'
   | 'run_other';
 
 function runResultKey(run: TraceListItem): RunResultKey {
@@ -72,6 +74,11 @@ function runResultKey(run: TraceListItem): RunResultKey {
       return 'run_failed_conditions';
     case 'error':
       return 'run_error';
+    // HA refused to start it: it was still running (and its mode allows no more).
+    case 'failed_single':
+      return 'run_failed_single';
+    case 'failed_max_runs':
+      return 'run_failed_max_runs';
     case 'aborted':
     case 'cancelled':
       return 'run_aborted';

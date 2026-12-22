@@ -274,6 +274,8 @@ export const it: Strings = {
   run_failed_conditions: 'Condizione non soddisfatta',
   run_error: 'Errore',
   run_aborted: 'Interrotta',
+  run_failed_single: 'Già in esecuzione',
+  run_failed_max_runs: 'Troppe insieme',
   run_other: 'Fermata',
   runNotLive: 'Questa vista non segue più l’esecuzione. «Ricarica» mostra lo stato attuale.',
   resRan: 'Eseguito',

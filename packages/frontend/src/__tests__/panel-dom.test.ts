@@ -435,6 +435,27 @@ describe('running the saved flow', () => {
     expect(panel.runResults?.get('action_1')?.durationMs).toBe(8000);
   });
 
+  it('says why HA refused to start a run, and only where it says so', async () => {
+    const flow = draft('automation', [trigger, action], []);
+    const panel = await mountPanel({ ...flow, isNew: false });
+    panel.debugOpen = true;
+    await panel.updateComplete;
+    const debug = panel.shadowRoot?.querySelector('flode-debug');
+    if (!debug) throw new Error('no runs');
+    debug.runs = ['failed_single', 'failed_max_runs', 'something_new'].map((script_execution) => ({
+      ...runTrace('stopped', []),
+      run_id: script_execution,
+      script_execution,
+    }));
+    await debug.updateComplete;
+    const words = [...(debug.shadowRoot?.querySelectorAll('.run .result') ?? [])];
+    expect(words.map((el) => el.textContent)).toEqual([
+      t('en', 'run_failed_single'),
+      t('en', 'run_failed_max_runs'),
+      t('en', 'run_other'),
+    ]);
+  });
+
   it('stops waiting for a run HA refused to start', async () => {
     const flow = draft('automation', [trigger, action], []);
     const item = { ...flow.item, entityId: 'automation.hall' };

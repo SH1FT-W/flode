@@ -280,6 +280,8 @@ export const fr: Strings = {
   run_failed_conditions: 'Condition non remplie',
   run_error: 'Erreur',
   run_aborted: 'Interrompu',
+  run_failed_single: 'Déjà en cours',
+  run_failed_max_runs: 'Trop à la fois',
   run_other: 'Arrêté',
   runNotLive: 'Cette vue ne suit plus l’exécution. « Actualiser » affiche l’état actuel.',
   resRan: 'Exécutée',

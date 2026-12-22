@@ -277,6 +277,8 @@ export const es: Strings = {
   run_failed_conditions: 'Condición no cumplida',
   run_error: 'Error',
   run_aborted: 'Abortado',
+  run_failed_single: 'Ya en ejecución',
+  run_failed_max_runs: 'Demasiadas a la vez',
   run_other: 'Detenido',
   runNotLive: 'Esta vista ya no sigue la ejecución. «Recargar» muestra el estado actual.',
   resRan: 'Ejecutado',

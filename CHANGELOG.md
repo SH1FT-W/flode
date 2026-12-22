@@ -14,6 +14,7 @@ After 3.4.1, releases use calendar versions `YY.M.N` (year, month, number of the
 - **See where a connection can go.** While you drag a line, cards that take it show their input and the others step back. Over a card that doesn't, FLODE says why, for example that triggers have no input.
 
 ### Changed
+- **"Runs" says why a run didn't start.** When Home Assistant refuses one because the automation or script is still running, the list says so instead of just "Stopped".
 - **A step's own name is the card's title.** A step you named in Home Assistant shows that name first, what it does stands below. Cards keep their size, steps without a name look as before, and "Card text like Home Assistant" is unchanged. Refs #46
 - **The flow's name gets its own line in the toolbar.** In windows up to 1450 pixels, "Unsaved" and the last run now stand below the name instead of squeezing it to a few letters, and the buttons beside a card's name in the sidebar no longer cover it.
 
