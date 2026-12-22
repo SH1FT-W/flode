@@ -886,6 +886,9 @@ export function errorMessage(error: unknown): string {
     if (isPlainObject(body) && typeof body.message === 'string') return body.message;
     if (typeof error.message === 'string') return error.message;
     if (typeof error.error === 'string') return error.error;
+    // A lost connection: `{ error: { code, message } }`.
+    if (isPlainObject(error.error) && typeof error.error.message === 'string')
+      return error.error.message;
   }
   return error instanceof Error ? error.message : String(error);
 }

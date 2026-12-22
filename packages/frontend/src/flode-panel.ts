@@ -2106,7 +2106,9 @@ export class FlodePanel extends LitElement {
       try {
         await runAutomation(hass, entityId);
       } catch (error) {
-        this.notify(`${t(this.language, 'runFromFailed')} ${errorMessage(error)}`);
+        // HA answers after the run. Started, then the connection lost (a phone locked): it goes on.
+        if (lastTriggered(this.hass, entityId) === expected.before)
+          this.notify(`${t(this.language, 'runFromFailed')} ${errorMessage(error)}`);
       }
       // Over, but HA never started it (it still runs and its mode allows one run):
       // a later run isn't the user's. The list has the refused one.

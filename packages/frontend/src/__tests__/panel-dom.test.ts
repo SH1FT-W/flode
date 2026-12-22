@@ -351,7 +351,13 @@ describe('running the saved flow', () => {
     timestamp: { start: `2026-12-22T${at}Z`, finish: `2026-12-22T${at}Z` },
   });
 
-  it('starts an automation past its conditions, finds its run and follows it to the end', async () => {
+  // What HA's connection rejects a waiting call with when it is lost.
+  const cut = { type: 'result', success: false, error: { code: 3, message: 'Connection lost' } };
+
+  it.each([
+    ['', null],
+    [', also over a lost connection', cut],
+  ])('starts an automation past its conditions, finds its run and follows it to the end%s', async (_, lost) => {
     const flow = draft(
       'automation',
       [trigger, action],
@@ -361,8 +367,8 @@ describe('running the saved flow', () => {
     const panel = await mountPanel({ ...flow, isNew: false, item: { ...flow.item, entityId } });
     let state = 'running';
     let finish: () => void = () => undefined;
-    const over = new Promise<void>((resolve) => {
-      finish = resolve;
+    const over = new Promise<void>((resolve, reject) => {
+      finish = () => (lost ? reject(lost) : resolve());
     });
     const calls: Record<string, unknown>[] = [];
     const callWS = async <T>(message: Record<string, unknown> & { type: string }): Promise<T> => {
@@ -391,6 +397,7 @@ describe('running the saved flow', () => {
       callWS,
     });
     panel.hass = hassAt('2026-12-22T19:50:00Z');
+    const messages = toasts(panel);
     await panel.updateComplete;
     const run = panel['runSaved']();
     await panel.updateComplete;
@@ -405,9 +412,11 @@ describe('running the saved flow', () => {
     expect(calls.some((call) => call.type === 'trace/get')).toBe(false);
     panel.hass = hassAt('2026-12-22T20:00:01Z');
     await expect.poll(() => panel.runResults?.get('action_1')?.status).toBe('running');
-    state = 'stopped';
     finish();
     await run;
+    // The run goes on without the connection: nothing failed.
+    expect(messages).toEqual([]);
+    state = 'stopped';
     await expect
       .poll(() => panel.runResults?.get('action_1')?.status, { timeout: 4000 })
       .toBe('done');
@@ -427,11 +436,11 @@ describe('running the saved flow', () => {
       themes: { darkMode: false },
       localize: (key) => key,
       callApi: () => Promise.reject(new Error('no REST')),
-      callWS: () => Promise.reject(new Error('gone')),
+      callWS: () => Promise.reject(cut),
     };
     const messages = toasts(panel);
     await panel['runSaved']();
     expect(panel.expectedRun).toBeNull();
-    expect(messages.join()).toContain('gone');
+    expect(messages.join()).toContain('Connection lost');
   });
 });
