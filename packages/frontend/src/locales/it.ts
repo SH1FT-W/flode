@@ -478,12 +478,15 @@ export const it: Strings = {
   whatsNewTitle: 'Novità in FLODE {version}',
   whatsNewAll: 'Tutte le modifiche',
   continue: 'Continua',
-  new261207FindTitle: 'Trova una scheda',
-  new261207FindText:
-    '⌘K o Ctrl+K ora cerca anche nell’automazione aperta, compresi i rami e i nomi dati ai passaggi.',
-  new261207ArrowsTitle: 'Frecce per muoversi nel flusso',
-  new261207ArrowsText:
-    'Le frecce passano da una scheda all’altra, Invio la apre, Esc torna indietro.',
-  new261207LosslessTitle: 'Non si perde nulla',
-  new261207LosslessText: 'Note, valori vuoti e modelli restano esattamente come sono quando salvi.',
+  new261208ResultTitle: 'Il risultato sulla scheda',
+  new261208ResultText:
+    'Durata, errore o il valore che ha fatto fallire una condizione: in "Esecuzioni", direttamente sul passaggio.',
+  new261208WatchTitle: 'Guarda mentre viene eseguita',
+  new261208WatchText: 'Avvia l’automazione in "Esecuzioni" e vedi sulle schede a che punto è.',
+  new261208ConnectTitle: 'Collegamenti che rispondono',
+  new261208ConnectText:
+    'Mentre trascini una linea vedi quali schede la accettano e perché le altre no.',
+  new261208LayoutTitle: 'Automazioni senza resti di FLODE',
+  new261208LayoutText:
+    'Posizioni delle schede, note e colori sono ora in un file a parte. Rimuovi i vecchi resti nella pagina iniziale, sotto ⋮.',
 };

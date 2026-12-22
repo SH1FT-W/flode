@@ -479,12 +479,15 @@ export const es: Strings = {
   whatsNewTitle: 'Novedades en FLODE {version}',
   whatsNewAll: 'Todos los cambios',
   continue: 'Continuar',
-  new261207FindTitle: 'Encontrar una tarjeta',
-  new261207FindText:
-    '⌘K o Ctrl+K ahora también busca en la automatización abierta, incluidas sus ramas y los nombres que diste a tus pasos.',
-  new261207ArrowsTitle: 'Flechas para recorrer el flujo',
-  new261207ArrowsText: 'Las flechas cambian de tarjeta, Intro la abre y Esc vuelve atrás.',
-  new261207LosslessTitle: 'No se pierde nada',
-  new261207LosslessText:
-    'Las notas, los valores vacíos y las plantillas se conservan tal cual al guardar.',
+  new261208ResultTitle: 'El resultado en la tarjeta',
+  new261208ResultText:
+    'Duración, error o el valor por el que falló una condición: en «Ejecuciones», directamente en el paso.',
+  new261208WatchTitle: 'Mira cómo se ejecuta',
+  new261208WatchText:
+    'Inicia la automatización en «Ejecuciones» y ve en las tarjetas por dónde va.',
+  new261208ConnectTitle: 'Conexiones que responden',
+  new261208ConnectText: 'Al arrastrar una línea ves qué tarjetas la aceptan y por qué otras no.',
+  new261208LayoutTitle: 'Automatizaciones sin restos de FLODE',
+  new261208LayoutText:
+    'Las posiciones de las tarjetas, las notas y los colores están ahora en un archivo propio. Quita los restos antiguos en la página de inicio, en ⋮.',
 };

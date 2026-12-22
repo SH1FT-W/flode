@@ -479,11 +479,15 @@ export const pt: Strings = {
   whatsNewTitle: 'Novidades no FLODE {version}',
   whatsNewAll: 'Todas as alterações',
   continue: 'Continuar',
-  new261207FindTitle: 'Encontrar um cartão',
-  new261207FindText:
-    '⌘K ou Ctrl+K agora também procura na automação aberta, incluindo os ramos e os nomes que deu aos passos.',
-  new261207ArrowsTitle: 'Setas para percorrer o fluxo',
-  new261207ArrowsText: 'As setas mudam de cartão, Enter abre-o e Esc volta atrás.',
-  new261207LosslessTitle: 'Nada se perde',
-  new261207LosslessText: 'Notas, valores vazios e modelos ficam exatamente como estão ao guardar.',
+  new261208ResultTitle: 'O resultado no cartão',
+  new261208ResultText:
+    'Duração, erro ou o valor em que uma condição falhou: em "Execuções", diretamente no passo.',
+  new261208WatchTitle: 'Veja a execução',
+  new261208WatchText: 'Inicie a automação em "Execuções" e veja nos cartões onde ela está.',
+  new261208ConnectTitle: 'Ligações que respondem',
+  new261208ConnectText:
+    'Ao arrastar uma linha vê que cartões a aceitam e porque é que os outros não.',
+  new261208LayoutTitle: 'Automações sem restos do FLODE',
+  new261208LayoutText:
+    'As posições dos cartões, as notas e as cores ficam agora num ficheiro próprio. Remova os restos antigos na página inicial, em ⋮.',
 };

@@ -483,13 +483,16 @@ export const fr: Strings = {
   whatsNewTitle: 'Nouveau dans FLODE {version}',
   whatsNewAll: 'Tous les changements',
   continue: 'Continuer',
-  new261207FindTitle: 'Trouver une carte',
-  new261207FindText:
-    '⌘K ou Ctrl+K cherche désormais aussi dans l’automatisation ouverte, y compris ses branches et les noms donnés à vos étapes.',
-  new261207ArrowsTitle: 'Les flèches pour parcourir le flux',
-  new261207ArrowsText:
-    'Les flèches passent d’une carte à l’autre, Entrée ouvre la carte, Échap revient en arrière.',
-  new261207LosslessTitle: 'Rien ne se perd',
-  new261207LosslessText:
-    'Les notes, les valeurs vides et les modèles restent tels quels à l’enregistrement.',
+  new261208ResultTitle: 'Le résultat sur la carte',
+  new261208ResultText:
+    'Durée, erreur ou valeur qui a fait échouer une condition : sous « Exécutions », directement sur l’étape.',
+  new261208WatchTitle: 'Suivre l’exécution',
+  new261208WatchText:
+    'Lancez l’automatisation sous « Exécutions » et voyez sur les cartes où elle en est.',
+  new261208ConnectTitle: 'Des liaisons qui répondent',
+  new261208ConnectText:
+    'En tirant une ligne, vous voyez quelles cartes l’acceptent et pourquoi les autres non.',
+  new261208LayoutTitle: 'Des automatisations sans restes de FLODE',
+  new261208LayoutText:
+    'Positions des cartes, notes et couleurs sont désormais dans un fichier à part. Supprimez les anciens restes sur la page d’accueil, sous ⋮.',
 };

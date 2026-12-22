@@ -23,19 +23,24 @@ const WELCOME: Feature[] = [
  */
 const WHATS_NEW: Feature[] = [
   {
-    icon: 'mdi:magnify',
-    title: 'new261207FindTitle',
-    text: 'new261207FindText',
+    icon: 'mdi:check-decagram-outline',
+    title: 'new261208ResultTitle',
+    text: 'new261208ResultText',
   },
   {
-    icon: 'mdi:arrow-all',
-    title: 'new261207ArrowsTitle',
-    text: 'new261207ArrowsText',
+    icon: 'mdi:play-circle-outline',
+    title: 'new261208WatchTitle',
+    text: 'new261208WatchText',
   },
   {
-    icon: 'mdi:content-save-check-outline',
-    title: 'new261207LosslessTitle',
-    text: 'new261207LosslessText',
+    icon: 'mdi:vector-line',
+    title: 'new261208ConnectTitle',
+    text: 'new261208ConnectText',
+  },
+  {
+    icon: 'mdi:broom',
+    title: 'new261208LayoutTitle',
+    text: 'new261208LayoutText',
   },
 ];
 

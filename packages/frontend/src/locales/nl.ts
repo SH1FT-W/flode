@@ -482,13 +482,16 @@ export const nl: Strings = {
   whatsNewTitle: 'Nieuw in FLODE {version}',
   whatsNewAll: 'Alle wijzigingen',
   continue: 'Doorgaan',
-  new261207FindTitle: 'Een kaart vinden',
-  new261207FindText:
-    '⌘K of Ctrl+K zoekt nu ook in de geopende automatisering, ook in vertakkingen en op de namen die je stappen hebt gegeven.',
-  new261207ArrowsTitle: 'Met pijltjes door de flow',
-  new261207ArrowsText:
-    'Pijltjestoetsen gaan van kaart naar kaart, Enter opent een kaart, Esc gaat terug.',
-  new261207LosslessTitle: 'Er gaat niets verloren',
-  new261207LosslessText:
-    'Notities, lege waarden en sjablonen blijven bij het opslaan precies zoals ze zijn.',
+  new261208ResultTitle: 'Het resultaat bij de kaart',
+  new261208ResultText:
+    'Duur, fout of de waarde waarop een voorwaarde strandde: onder "Uitvoeringen" direct bij de stap.',
+  new261208WatchTitle: 'Kijk hoe het loopt',
+  new261208WatchText:
+    'Start de automatisering onder "Uitvoeringen" en zie op de kaarten waar ze is.',
+  new261208ConnectTitle: 'Verbinden met uitleg',
+  new261208ConnectText:
+    'Tijdens het slepen van een lijn zie je welke kaarten hem aannemen en waarom andere niet.',
+  new261208LayoutTitle: 'Automatiseringen zonder FLODE-resten',
+  new261208LayoutText:
+    'Kaartposities, notities en kleuren staan nu in een eigen bestand. Oude resten verwijder je op de startpagina onder ⋮.',
 };

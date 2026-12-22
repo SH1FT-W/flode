@@ -21,6 +21,8 @@
 <meta name="twitter:image" content="https://raw.githubusercontent.com/SH1FT-W/flode/main/docs/images/flode-editor-dark.png">
 <link rel="icon" type="image/svg+xml" href="images/flode.svg">
 <!-- Shared SH1FT-W design, version 2 (tokens, Archivo, navigation, light/dark, DE/EN, the lanes) -->
+<link rel="preload" as="font" type="font/woff2" href="https://sh1ft-w.github.io/theme/v2/fonts/archivo-latin-wdth-italic.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="https://sh1ft-w.github.io/theme/v2/fonts/archivo-latin-wdth-normal.woff2" crossorigin>
 <link rel="stylesheet" href="https://sh1ft-w.github.io/theme/v2/theme.css">
 <script src="https://sh1ft-w.github.io/theme/v2/theme.js"></script>
 <style>
@@ -29,8 +31,8 @@
   --accent: var(--sky); --font: var(--body); --nav-gap: 16px;
   --bg: #f5f8fb; --bg-2: #eaf0f6; --card: #ffffff; --card-2: #eef3f8;
   --ink: #0f1a2a; --ink-2: #5a6879; --ink-3: rgba(15,26,42,0.52);
-  --sky: #4cc9fb; --sky-text: #0284c7; --sky-tint: rgba(14,165,233,0.12); --on-sky: #0b1220;
-  --violet: #7c5cf0; --violet-tint: rgba(124,92,240,0.12);
+  --sky: #4cc9fb; --sky-text: #0271ab; --sky-tint: rgba(14,165,233,0.12); --on-sky: #0b1220;
+  --violet: #6e4bee; --violet-tint: rgba(124,92,240,0.12);
   --trigger: #e6a800; --condition: #2196f3; --action: #43a047;
   --line: rgba(15,26,42,0.1); --chip: rgba(15,26,42,0.06);
   --glass: rgba(255,255,255,0.68); --glass-line: rgba(255,255,255,0.7);
@@ -149,6 +151,7 @@ figcaption strong { color: var(--ink); font-weight: 600; }
 .b.wide .pic { flex: 1 1 48%; }
 .b .ico { width: 44px; height: 44px; border-radius: 10px; background: var(--sky-tint); color: var(--sky-text); display: grid; place-items: center; margin-bottom: 18px; }
 .b .ico svg { width: 22px; height: 22px; }
+.b p code { font-family: var(--mono); font-size: .9em; overflow-wrap: anywhere; }
 .b.s4 { grid-column: span 4; } .b.s6 { grid-column: span 6; } .b.s8 { grid-column: span 8; } .b.s12 { grid-column: span 12; }
 .miniflow .card { fill: var(--card); stroke: var(--line); }
 .miniflow .t { fill: var(--trigger); } .miniflow .c { fill: var(--condition); } .miniflow .a { fill: var(--action); }
@@ -282,7 +285,7 @@ footer .fine { flex-basis: 100%; }
 
 <div class="navwrap">
   <nav class="nav" aria-label="Site">
-    <a class="brand" href="#top"><img src="images/icon.png" alt="">FLODE</a>
+    <a class="brand" href="#top"><img src="images/logo-128.png" alt="" width="128" height="128">FLODE</a>
     <div class="nav-links">
       <a href="#new"><span class="en">New</span><span class="de">Neu</span></a>
       <a href="#native"><span class="en">How it works</span><span class="de">So funktioniert's</span></a>
@@ -304,7 +307,7 @@ footer .fine { flex-basis: 100%; }
   <div class="wrap">
     <div class="hero-top">
       <div>
-        <img class="mark" src="images/icon.png" alt="" width="64" height="64">
+        <img class="mark" src="images/logo-128.png" alt="" width="64" height="64">
         <h1><span class="en">See your automations.</span><span class="de">Sieh deine Automationen.</span></h1>
         <p class="lead reveal d2"><span class="en">FLODE shows <strong>Home Assistant automations and scripts as a flow</strong> you can read, test and understand. Edited with Home Assistant's own editors, saved as plain Home Assistant YAML. No server, no lock-in.</span><span class="de">FLODE zeigt <strong>Home-Assistant-Automationen und -Skripte als Ablauf</strong>, den du lesen, testen und verstehen kannst. Bearbeitet mit den Editoren von Home Assistant, gespeichert als ganz normales Home-Assistant-YAML. Kein Server, keine Abhängigkeit.</span></p>
         <div class="cta reveal d3">
@@ -312,7 +315,7 @@ footer .fine { flex-basis: 100%; }
           <a class="btn ghost" href="https://github.com/SH1FT-W/flode"><span class="en">View on GitHub</span><span class="de">Auf GitHub ansehen</span></a>
         </div>
         <p class="meta reveal d3">
-          <span class="pill"><i></i><span id="flode-version">Version 26.12.7</span></span>
+          <span class="pill"><i></i><span id="flode-version">Version 26.12.8</span></span>
           <span class="en">Home Assistant 2026.3 or newer &middot; Free and open source</span><span class="de">Home Assistant 2026.3 oder neuer &middot; Kostenlos und Open Source</span>
         </p>
       </div>
@@ -342,32 +345,56 @@ footer .fine { flex-basis: 100%; }
   <div class="wrap">
     <div class="head center reveal">
       <p class="eyebrow"><span class="en">Just arrived</span><span class="de">Gerade neu</span></p>
-      <h2><span class="en">Parallel lanes.<br>Notes on the canvas.</span><span class="de">Parallele Bahnen.<br>Notizen auf der Fläche.</span></h2>
-      <p class="lead"><span class="en">The biggest changes of October 2026. FLODE now speaks eight languages: besides English and German also Dutch, French, Spanish, Italian, Portuguese and, since November, Simplified Chinese.</span><span class="de">Die größten Neuerungen im Oktober 2026. FLODE spricht jetzt acht Sprachen: neben Deutsch und Englisch auch Niederländisch, Französisch, Spanisch, Italienisch, Portugiesisch und seit November vereinfachtes Chinesisch.</span></p>
+      <h2><span class="en">Watch it run.<br>Clean YAML.</span><span class="de">Zusehen, wie es läuft.<br>Sauberes YAML.</span></h2>
+      <p class="lead"><span class="en">The biggest changes of December 2026.</span><span class="de">Die größten Neuerungen im Dezember 2026.</span></p>
     </div>
     <div class="bento">
       <div class="b s4 reveal">
         <div class="txt">
-          <span class="k">26.10.17</span>
-          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4v16M12 4v16M18 4v16"/></svg></div>
-          <h3><span class="en">Parallel actions in lanes</span><span class="de">Parallele Aktionen in Bahnen</span></h3>
-          <p><span class="en">A <code>parallel</code> block draws each action as its own card in its own lane, and the lanes meet again at the next step. The saved YAML is still a plain parallel.</span><span class="de">Ein <code>parallel</code>-Block zeichnet jede Aktion als eigene Karte in einer eigenen Bahn, und die Bahnen treffen sich beim nächsten Schritt wieder. Gespeichert wird weiter ein normales parallel.</span></p>
+          <span class="k">26.12.8</span>
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/></svg></div>
+          <h3><span class="en">Run it and watch</span><span class="de">Ausführen und zusehen</span></h3>
+          <p><span class="en">Start an automation under Runs and the cards light up as it goes. Afterwards each card says how long it took, what failed and which value a condition compared.</span><span class="de">Starte eine Automation unter Abläufe, und die Karten leuchten auf, während sie läuft. Danach steht an jeder Karte, wie lange sie brauchte, was scheiterte und welchen Wert eine Bedingung verglich.</span></p>
         </div>
       </div>
       <div class="b s4 reveal d1">
         <div class="txt">
-          <span class="k">26.10.17</span>
-          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 8h10M7 12h10M7 16h6"/></svg></div>
-          <h3><span class="en">Notes, frames and colours</span><span class="de">Notizen, Rahmen und Farben</span></h3>
-          <p><span class="en">Right-click the empty canvas for a note or a titled frame that takes its cards along. Tint cards in a colour, and lay lines yourself with a bend.</span><span class="de">Rechtsklick auf die leere Fläche für eine Notiz oder einen Rahmen mit Titel, der seine Karten mitnimmt. Karten einfärben und Linien mit einem Knick selbst legen.</span></p>
+          <span class="k">26.12.8</span>
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M9 15l2 2 4-4"/></svg></div>
+          <h3><span class="en">No layout in your YAML</span><span class="de">Kein Layout im YAML</span></h3>
+          <p><span class="en">Card positions, notes and colours live in FLODE's own file. The ⋮ menu removes what earlier versions left in your automations.</span><span class="de">Kartenpositionen, Notizen und Farben liegen in einer eigenen Datei von FLODE. Das ⋮-Menü entfernt, was frühere Versionen in deinen Automationen hinterlassen haben.</span></p>
         </div>
       </div>
       <div class="b s4 reveal d2">
         <div class="txt">
-          <span class="k">26.10.15</span>
-          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/></svg></div>
-          <h3><span class="en">Run this card</span><span class="de">Diese Karte ausführen</span></h3>
-          <p><span class="en">Runs one step for real in Home Assistant, without everything after it. Inside an If-then or Choose branch too.</span><span class="de">Führt einen Schritt echt in Home Assistant aus, ohne alles danach. Auch in einem Zweig von Wenn-dann oder Auswählen.</span></p>
+          <span class="k">26.12.8</span>
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="12" r="2.5"/><path d="M7.5 12h9"/></svg></div>
+          <h3><span class="en">Connections that answer</span><span class="de">Verbinden mit Rückmeldung</span></h3>
+          <p><span class="en">While you drag a line, the cards that take it stand out. Over one that does not, FLODE says why.</span><span class="de">Beim Ziehen einer Linie treten die Karten hervor, die sie annehmen. Über einer, die das nicht tut, sagt FLODE, warum.</span></p>
+        </div>
+      </div>
+      <div class="b s4 reveal">
+        <div class="txt">
+          <span class="k">26.12.7</span>
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></div>
+          <h3><span class="en">Find a card</span><span class="de">Karten finden</span></h3>
+          <p><span class="en">Cmd+K or Ctrl+K also searches the cards of the open flow, and the arrow keys move between them.</span><span class="de">Cmd+K oder Strg+K durchsucht auch die Karten des offenen Ablaufs, und die Pfeiltasten gehen von Karte zu Karte.</span></p>
+        </div>
+      </div>
+      <div class="b s4 reveal d1">
+        <div class="txt">
+          <span class="k">26.12.4</span>
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.7-5.7l-1.6 1.6"/><path d="M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.7 5.7l1.6-1.6"/></svg></div>
+          <h3><span class="en">Direct links to a flow</span><span class="de">Direkte Links</span></h3>
+          <p><span class="en"><code>/flode?entity_id=automation.kitchen</code> opens that diagram straight away, from a dashboard button or a notification.</span><span class="de"><code>/flode?entity_id=automation.kitchen</code> öffnet genau dieses Diagramm, aus einem Dashboard-Knopf oder einer Benachrichtigung.</span></p>
+        </div>
+      </div>
+      <div class="b s4 reveal d2">
+        <div class="txt">
+          <span class="k">26.12.1</span>
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><path d="M4 10h16M10 10v10"/></svg></div>
+          <h3><span class="en">Save as blueprint</span><span class="de">Als Blueprint speichern</span></h3>
+          <p><span class="en">FLODE lists the values of a flow. Tick what should be adjustable, and Home Assistant gets a blueprint.</span><span class="de">FLODE listet die Werte eines Ablaufs auf. Du hakst an, was einstellbar sein soll, und Home Assistant bekommt einen Blueprint.</span></p>
         </div>
       </div>
     </div>
@@ -506,6 +533,21 @@ footer .fine { flex-basis: 100%; }
         <h3><span class="en">Readable zoomed out</span><span class="de">Lesbar auch von weit weg</span></h3>
         <p><span class="en">Below 60 percent the cards show only icon, title and one line in large type; below 35 percent just a large icon. Long entity names are shortened in the middle, so the comparison stays visible.</span><span class="de">Unter 60 Prozent zeigen die Karten nur Symbol, Titel und eine Zeile in großer Schrift, unter 35 Prozent nur ein großes Symbol. Lange Entitätsnamen werden in der Mitte gekürzt, damit der Vergleich sichtbar bleibt.</span></p>
       </div>
+      <div class="tile reveal d1">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 8h10M7 12h10M7 16h6"/></svg></div>
+        <h3><span class="en">Notes, frames and colours</span><span class="de">Notizen, Rahmen und Farben</span></h3>
+        <p><span class="en">Right-click the empty canvas for a note or a titled frame that takes its cards along. Tint cards in a colour, and lay lines yourself with a bend.</span><span class="de">Rechtsklick auf die leere Fläche für eine Notiz oder einen Rahmen mit Titel, der seine Karten mitnimmt. Karten einfärben und Linien mit einem Knick selbst legen.</span></p>
+      </div>
+      <div class="tile reveal d2">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/></svg></div>
+        <h3><span class="en">Run this card</span><span class="de">Diese Karte ausführen</span></h3>
+        <p><span class="en">Runs one step for real in Home Assistant, without everything after it. Inside an If-then or Choose branch too.</span><span class="de">Führt einen Schritt echt in Home Assistant aus, ohne alles danach. Auch in einem Zweig von Wenn-dann oder Auswählen.</span></p>
+      </div>
+      <div class="tile reveal d3">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></div>
+        <h3><span class="en">Eight languages</span><span class="de">Acht Sprachen</span></h3>
+        <p><span class="en">English, German, Dutch, French, Spanish, Italian, Portuguese and Simplified Chinese, following your Home Assistant profile.</span><span class="de">Deutsch, Englisch, Niederländisch, Französisch, Spanisch, Italienisch, Portugiesisch und vereinfachtes Chinesisch, passend zu deinem Home-Assistant-Profil.</span></p>
+      </div>
     </div>
     <div class="duo" style="margin-top: 24px">
       <figure class="reveal">
@@ -639,7 +681,7 @@ footer .fine { flex-basis: 100%; }
 
 <footer>
   <div class="wrap">
-    <span class="brand"><img src="images/icon.png" alt="">FLODE</span>
+    <span class="brand"><img src="images/logo-128.png" alt="" width="128" height="128">FLODE</span>
     <nav>
       <a href="https://github.com/SH1FT-W/flode">GitHub</a>
       <a href="https://github.com/SH1FT-W/flode/blob/main/CHANGELOG.md">Changelog</a>
@@ -673,7 +715,7 @@ footer .fine { flex-basis: 100%; }
     function show(v) { if (v && el) el.textContent = 'Version ' + v; }
     fetch('https://raw.githubusercontent.com/SH1FT-W/flode/main/custom_components/flode/manifest.json', { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (j) { if (j && j.version) show(String(j.version)); else throw 0; })
+      .then(function (j) { if (j && /^\d+\.\d+\.\d+$/.test(j.version)) show(String(j.version)); else throw 0; })
       .catch(function () {
         fetch('https://api.github.com/repos/SH1FT-W/flode/releases/latest')
           .then(function (r) { return r.ok ? r.json() : null; })

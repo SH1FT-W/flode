@@ -491,14 +491,18 @@ const STRINGS = {
     whatsNewTitle: 'Neu in FLODE {version}',
     whatsNewAll: 'Alle Änderungen',
     continue: 'Weiter',
-    new261207FindTitle: 'Karten finden',
-    new261207FindText:
-      '⌘K oder Strg+K sucht jetzt auch in der offenen Automation, auch in Zweigen und nach deinem eigenen Schrittnamen.',
-    new261207ArrowsTitle: 'Mit Pfeiltasten durch den Flow',
-    new261207ArrowsText: 'Pfeiltasten wechseln die Karte, Enter öffnet sie, Esc geht zurück.',
-    new261207LosslessTitle: 'Nichts geht verloren',
-    new261207LosslessText:
-      'Notizen, leere Werte und Vorlagen bleiben beim Speichern genau so stehen.',
+    new261208ResultTitle: 'Ergebnis an der Karte',
+    new261208ResultText:
+      'Dauer, Fehler und der Wert, an dem eine Bedingung scheiterte, stehen unter „Abläufe“ direkt am Schritt.',
+    new261208WatchTitle: 'Zusehen, wie sie läuft',
+    new261208WatchText:
+      'Unter „Abläufe“ startest du die Automation und siehst an den Karten, wo sie gerade ist.',
+    new261208ConnectTitle: 'Verbinden mit Rückmeldung',
+    new261208ConnectText:
+      'Beim Ziehen einer Linie siehst du, welche Karten sie annehmen und warum andere nicht.',
+    new261208LayoutTitle: 'Automationen ohne FLODE-Reste',
+    new261208LayoutText:
+      'Kartenpositionen, Notizen und Farben liegen jetzt in einer eigenen Datei. Alte Reste entfernst du auf der Startseite unter ⋮.',
   },
   en: {
     title: 'FLODE',
@@ -972,14 +976,17 @@ const STRINGS = {
     whatsNewTitle: 'New in FLODE {version}',
     whatsNewAll: 'All changes',
     continue: 'Continue',
-    new261207FindTitle: 'Find a card',
-    new261207FindText:
-      '⌘K or Ctrl+K now also searches the open automation, including its branches and the names you gave your steps.',
-    new261207ArrowsTitle: 'Arrow keys through the flow',
-    new261207ArrowsText: 'Arrow keys move between cards, Enter opens one, Esc goes back.',
-    new261207LosslessTitle: 'Nothing gets lost',
-    new261207LosslessText:
-      'Notes, empty values and templates stay exactly as they are when you save.',
+    new261208ResultTitle: 'The result at the card',
+    new261208ResultText:
+      'How long a step took, its error or the value a condition failed on: under "Runs", right at the step.',
+    new261208WatchTitle: 'Watch it run',
+    new261208WatchText: 'Start the automation under "Runs" and see on the cards where it is.',
+    new261208ConnectTitle: 'Connections that answer',
+    new261208ConnectText:
+      'While you drag a line you see which cards take it, and why others do not.',
+    new261208LayoutTitle: 'Automations without FLODE leftovers',
+    new261208LayoutText:
+      'Card positions, notes and colors now live in a file of their own. Remove old leftovers under ⋮ on the start page.',
   },
 } as const;
 
