@@ -236,12 +236,22 @@ describe('canvas in the DOM', () => {
     expect(canvas.shadowRoot?.activeElement).toBe(card('trigger_1'));
   });
 
-  it("reads out a step's own name (alias) with its card", async () => {
+  it("shows a step's own name (alias) as the card's title, what it does below, in the same size", async () => {
     const named = { ...action, data: { ...action.data, alias: 'Welcome light' } };
     const canvas = await mountCanvas(graphOf([trigger, named], small.edges));
-    const card = canvas.shadowRoot?.querySelector('.node[data-node-id="action_1"]');
-    expect(card?.getAttribute('aria-label')).toContain('Welcome light');
-    expect(card?.getAttribute('title')).toContain('Welcome light');
+    const cardIn = (el: FlodeCanvas) => {
+      const card = el.shadowRoot?.querySelector('.node[data-node-id="action_1"]');
+      if (!(card instanceof HTMLElement)) throw new Error('no card');
+      return card;
+    };
+    const card = cardIn(canvas);
+    const plain = cardIn(await mountCanvas(small));
+    const text = (el: Element, part: string) => el.querySelector(part)?.textContent ?? '';
+    expect(text(card, '.title')).toBe('Welcome light');
+    expect(text(card, '.detail')).toContain(text(plain, '.title'));
+    expect(card.style.height).toBe(plain.style.height);
+    expect(card.getAttribute('aria-label')).toContain('Welcome light');
+    expect(card.getAttribute('title')).toContain(text(plain, '.title'));
   });
 
   it('never deletes the picked card from another focused card', async () => {

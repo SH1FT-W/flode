@@ -228,6 +228,24 @@ const lightCard: FlowNode = {
   data: { action: 'light.turn_on', target: { entity_id: 'light.hall' } },
 };
 
+describe("a step's own name (alias, #46)", () => {
+  it('is the title, with the whole sentence for the step as the detail', () => {
+    const ha = hass({ 'light.hall': light('Hall') });
+    const plain = summarize(lightCard, ha);
+    const own = summarize({ ...lightCard, data: { ...lightCard.data, alias: ' Welcome ' } }, ha);
+    expect(own.title).toBe('Welcome');
+    expect(own.detail).toBe([plain.title, plain.detail].filter(Boolean).join(' · '));
+    expect(own.kind).toBe(plain.kind);
+  });
+
+  it('leaves cards without a name, or named like their own text, as they are', () => {
+    const ha = hass({ 'light.hall': light('Hall') });
+    const plain = summarize(lightCard, ha);
+    for (const alias of ['', '  ', plain.title])
+      expect(summarize({ ...lightCard, data: { ...lightCard.data, alias } }, ha)).toEqual(plain);
+  });
+});
+
 describe('caches across HA state changes', () => {
   it('keeps card texts while only other entities change, and reads a renamed one again', () => {
     const first = hass({ 'light.hall': light('Hall') });

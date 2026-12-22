@@ -302,7 +302,7 @@ describe('⌘K in an open flow', () => {
     const cards = panel['paletteEntries']().filter((entry) => entry.group === 'cards');
     expect(cards.map((entry) => entry.id)).toEqual(['card-trigger_1', 'card-action_1']);
     const [, light] = cards;
-    expect(light?.keywords).toContain('Welcome light');
+    expect(light?.label).toBe('Welcome light');
     expect(light?.keywords).toContain('light.kitchen');
     light?.run();
     expect(panel.selectedId).toBe('action_1');

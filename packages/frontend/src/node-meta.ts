@@ -92,9 +92,17 @@ export function typeLabel(type: NodeType, language: string): string {
   return t(language, `type_${type}`);
 }
 
+/** A step the user named: that name leads, FLODE's sentence for the step follows as the detail (#46). */
+function named(summary: NodeSummary, alias: string | undefined): NodeSummary {
+  if (!alias || alias === summary.title) return summary;
+  const sentence = [summary.title, summary.detail].filter(Boolean).join(' · ');
+  return { ...summary, title: alias, detail: sentence };
+}
+
 /**
  * Plain-language card text ("Movement Backyard changes to Detected") — the
- * `@flode/ui-core` summaries, with HA's own translations.
+ * `@flode/ui-core` summaries, with HA's own translations; a step's own name
+ * (`alias`) goes above it as the title.
  */
 export function summarize(
   node: FlowNode,
@@ -103,7 +111,7 @@ export function summarize(
 ): NodeSummary {
   const data: Record<string, unknown> = isPlainObject(node.data) ? node.data : {};
   const ctx = summaryContext(hass, fullNames);
-  if (!ctx) return { title: typeLabel(node.type, hass?.language ?? 'en') };
+  if (!ctx) return named({ title: typeLabel(node.type, 'en') }, nodeAlias(node));
   let known = summaries.get(ctx);
   if (!known) {
     known = new WeakMap();
@@ -111,9 +119,12 @@ export function summarize(
   }
   const cached = known.get(data);
   if (cached?.type === node.type) return cached.summary;
-  const summary = summarizeNode(node.type, data, ctx) ?? {
-    title: typeLabel(node.type, hass?.language ?? 'en'),
-  };
+  const summary = named(
+    summarizeNode(node.type, data, ctx) ?? {
+      title: typeLabel(node.type, hass?.language ?? 'en'),
+    },
+    nodeAlias(node)
+  );
   known.set(data, { type: node.type, summary });
   return summary;
 }
@@ -127,7 +138,7 @@ const summaries = new WeakMap<
 /** The name the user gave the step (HA's `alias`). */
 export function nodeAlias(node: FlowNode): string | undefined {
   const { alias } = node.data;
-  return typeof alias === 'string' && alias.trim() !== '' ? alias : undefined;
+  return typeof alias === 'string' && alias.trim() !== '' ? alias.trim() : undefined;
 }
 
 /** The name on the frame around a loop's steps (#44): "Für jedes Element · {{ all_devices }}". */

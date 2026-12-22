@@ -131,15 +131,7 @@ import { InFlight, Serial } from './in-flight';
 import { withLineBends } from './line-bends';
 import { LOGBOOK_POLL_MS, type ManualRun } from './manual-runs';
 import { mergeWarningsHeading, mergeWarningText } from './merge-warnings';
-import {
-  NODE_META,
-  nodeAlias,
-  nodeEyebrow,
-  nodeIcon,
-  nodeTitle,
-  summarize,
-  typeLabel,
-} from './node-meta';
+import { NODE_META, nodeEyebrow, nodeIcon, nodeTitle, summarize, typeLabel } from './node-meta';
 import { copyToClipboard, notify } from './notify';
 import {
   describeFlowCheckErrors,
@@ -1285,7 +1277,6 @@ export class FlodePanel extends LitElement {
     const view = cachedBranchView(flow.graph);
     return visibleGraph(view.graph).nodes.map((node) => {
       const summary = summarize(node, this.hass);
-      const alias = nodeAlias(node);
       // A block's entities are its branch cards', which are listed themselves.
       const entities = view.branches.has(node.id)
         ? []
@@ -1295,8 +1286,8 @@ export class FlodePanel extends LitElement {
         group: 'cards',
         label: summary.title,
         icon: nodeIcon(node),
-        hint: alias ?? summary.detail ?? nodeEyebrow(node, summary, this.language),
-        keywords: [alias, summary.kind, summary.detail, ...entities].join(' '),
+        hint: summary.detail ?? nodeEyebrow(node, summary, this.language),
+        keywords: [summary.kind, summary.detail, ...entities].join(' '),
         run: () => {
           this.multiIds = [];
           this.selectAndShow(node.id);

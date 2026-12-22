@@ -108,6 +108,9 @@ function detailText(detail: string): string {
   return detail.replace(/(\d) /g, '$1\u00a0').replaceAll(' · ', '\u00a0· ');
 }
 
+/** Letters of a step's own name that surely fit on one line of a card. */
+const ONE_LINE_NAME = 20;
+
 const MIN_ZOOM = 0.2;
 const MAX_ZOOM = 1.6;
 
@@ -1647,7 +1650,14 @@ export class FlodeCanvas extends LitElement {
     const summary = this.cardSummary(node);
     // Top to bottom there is room for three lines. An action's title mostly names what kind of step it
     // is, so its detail gets two of them; triggers, conditions and if blocks say what matters in the title.
-    const detailFirst = node.type === 'action' && !branches && !twoWay && Boolean(summary.detail);
+    // The step's own name is a title that matters too: it only gives up its second line when it fits on one.
+    const alias = nodeAlias(node);
+    const detailFirst =
+      node.type === 'action' &&
+      !branches &&
+      !twoWay &&
+      Boolean(summary.detail) &&
+      (!alias || alias.length <= ONE_LINE_NAME);
     const issues = [
       ...issueLines(this.issues.get(node.id) ?? [], language),
       ...(this.saveIssue?.nodeId === node.id ? [this.saveIssue.text] : []),
@@ -1656,14 +1666,11 @@ export class FlodeCanvas extends LitElement {
     const off = 'enabled' in node.data && node.data.enabled === false;
     // A stop nothing follows: the run ends here, said in words under its edge (#38).
     const ends = endsRun(this.view, node);
-    const title = this.cardSummary(node, true).title;
-    const alias = nodeAlias(node);
+    const full = this.cardSummary(node, true);
     const lines = [
       nodeTypeLine(node, summary, language),
-      // The step's own name; in HA's wording the title already is that name.
-      alias === title ? undefined : alias,
-      title,
-      summary.detail,
+      full.title,
+      full.detail,
       ...issues,
     ].filter(Boolean);
     return html`

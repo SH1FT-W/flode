@@ -70,14 +70,17 @@ async function run(engine) {
           checkTitles(own, `${where} [FLODE]`);
 
           await toggleCardText(page, true, where);
+          // HA's text has no eyebrow; a step with a name of its own keeps it as the title in both.
+          const changed = (card, index) =>
+            card.title !== own[index]?.title || card.type !== own[index]?.type;
           let ha = own;
           for (let i = 0; i < 20; i++) {
             await page.waitForTimeout(150);
             ha = await readCards(page);
-            if (ha.some((card, index) => card.title !== own[index]?.title)) break;
+            if (ha.some(changed)) break;
           }
           checkTitles(ha, `${where} [HA]`);
-          if (own.length > 0 && ha.every((card, index) => card.title === own[index]?.title))
+          if (own.length > 0 && !ha.some(changed))
             result.fail(`${where} [HA]: no card got Home Assistant's text`);
           await toggleCardText(page, false, where);
           await closeFlow(page);
