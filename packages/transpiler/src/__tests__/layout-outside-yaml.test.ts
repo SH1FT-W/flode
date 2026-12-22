@@ -3,36 +3,16 @@
  * (none, its own, one of another version of it or of another automation), the
  * steps must come back unchanged: a layout only decides where the cards are.
  */
-import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { isPlainObject, splitLayout } from '@flode/shared';
 import { describe, expect, it } from 'vitest';
 import { FlowTranspiler } from '../FlowTranspiler';
 import { firstDifference, internalKeysIn, normalizeHaConfig } from '../ha-equal';
 import { buildAutomationSaveConfig } from '../save-config';
 import { parseScript, transpileScript } from '../script';
-import { dumpHaYaml, loadHaYaml } from '../yaml';
+import { dumpHaYaml } from '../yaml';
+import { FLOWS, type Flow } from './all-flows';
 
-const REPO = join(__dirname, '../../../..');
 const transpiler = new FlowTranspiler();
-
-interface Flow {
-  name: string;
-  config: Record<string, unknown>;
-  kind: 'automation' | 'script';
-}
-
-const FLOWS: Flow[] = ['__tests__/yaml-automation-fixtures', 'dev/gate/flows'].flatMap((dir) =>
-  readdirSync(join(REPO, dir))
-    .filter((name) => name.endsWith('.yaml'))
-    .sort()
-    .map((name) => {
-      const loaded = loadHaYaml(readFileSync(join(REPO, dir, name), 'utf8'));
-      const config = Array.isArray(loaded) ? loaded[0] : loaded;
-      if (!isPlainObject(config)) throw new Error(`${name}: not a mapping`);
-      return { name, config, kind: 'sequence' in config ? 'script' : 'automation' };
-    })
-);
 
 async function open(flow: Pick<Flow, 'config' | 'kind'>, layout?: unknown) {
   // Placeholder positions instead of the slow import layout: this is about the steps.

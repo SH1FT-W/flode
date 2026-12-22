@@ -192,7 +192,7 @@ Two optional lists hold the drawings that are no steps: `notes` (`{id, x, y, wid
 
 If the layout is missing (an automation written by hand or in HA's editor) or does not cover every node (changed in HA's editor since), positions are recomputed, see 5.4.
 
-The user's own variables are preserved in `userVariables`. The transpiler still writes the layout as a block next to them: a FLODE file needs it, and so does an integration that has no file yet. `splitLayout` takes it out.
+The user's own variables are preserved in `userVariables`. The transpiler still writes the layout as a block next to them, and `splitLayout` takes it out again; that way the panel can save as before to an integration that has no layout file yet.
 
 ### 3.6 Legacy: expanded blocks
 
@@ -650,7 +650,7 @@ Since October 2026 FLODE uses calendar versions `YY.M.N` (year, month, number of
 | **Native strategy** | Writes nested HA YAML: `conditions:`, `if/then/else`, `parallel`, `repeat`. Used for tree-shaped flows, which is nearly all of them. |
 | **State machine strategy** | Writes a `repeat` with a `choose` dispatcher and a `current_node` variable. Used for shapes HA's nesting cannot express. |
 | **Trigger-id routing** | `condition: trigger` nodes after the triggers that pick a path by which trigger fired; written as sequential `if` blocks. |
-| **Layout, layout block** | Positions, branch offsets, direction, notes, frames, graph id, strategy, kept in `.storage/flode.layouts`. As a block (`_flode_metadata` in `variables:`) up to 26.12.7 and in FLODE files. |
+| **Layout, layout block** | Positions, branch offsets, direction, notes, frames, graph id, strategy, kept in `.storage/flode.layouts`. As a block (`_flode_metadata` in `variables:`) up to 26.12.7. |
 | **Manual start, script start** | The hidden entry node of a script or of an automation without triggers. |
 | **Trace, step path** | HA's record of a run, keyed by paths such as `action/0/then/1`. |
 | **Run from here** | Executes a card and everything after it through HA's `execute_script`. |
