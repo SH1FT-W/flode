@@ -292,3 +292,21 @@ describe('panel in the DOM', () => {
     expect(save.defaultPrevented).toBe(true);
   });
 });
+
+describe('right-click menu', () => {
+  it("opens after its first render, so HA's dropdown takes the keyboard", async () => {
+    const panel = await mountPanel(draft('automation', [trigger], []));
+    panel.canvasMenu = {
+      nodeId: 'trigger_1',
+      clientX: 5,
+      clientY: 5,
+      position: { x: 0, y: 0 },
+    };
+    await panel.updateComplete;
+    const dropdown = () => panel.shadowRoot?.querySelector('.menu-anchor')?.parentElement;
+    expect(dropdown()).toBeTruthy();
+    expect(dropdown()).not.toHaveProperty('open', true);
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    expect(dropdown()).toHaveProperty('open', true);
+  });
+});

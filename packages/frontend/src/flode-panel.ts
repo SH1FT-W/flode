@@ -834,12 +834,11 @@ export class FlodePanel extends LitElement {
     trigger: unknown = html`<ha-icon-button slot="trigger" .label=${t(this.language, 'ioMore')}>
       <ha-icon icon="mdi:dots-vertical"></ha-icon>
     </ha-icon-button>`,
-    options: { open?: boolean; placement?: string; onHide?: () => void } = {}
+    options: { placement?: string; onHide?: () => void } = {}
   ) {
     const items = entries.filter((entry): entry is MenuItem => entry !== 'divider');
     return html`<ha-dropdown
       placement=${options.placement ?? 'bottom-end'}
-      .open=${options.open ?? false}
       @wa-select=${(event: CustomEvent<{ item: { value: string } }>) =>
         items.find((item) => item.id === event.detail.item.value)?.run()}
       @wa-after-hide=${() => options.onHide?.()}
@@ -1169,13 +1168,23 @@ export class FlodePanel extends LitElement {
         style="left: ${menu.clientX}px; top: ${menu.clientY}px"
       ></span>`,
       {
-        open: true,
         placement: 'bottom-start',
         onHide: () => {
           this.canvasMenu = null;
         },
       }
     );
+  }
+
+  /**
+   * Opens the right-click menu once it is drawn: HA's dropdown takes the keyboard (focus on
+   * its first entry, ↑↓, Tab) only when it opens after its first render.
+   */
+  private openCanvasMenu(): void {
+    requestAnimationFrame(() => {
+      const dropdown = this.renderRoot.querySelector('.menu-anchor')?.parentElement;
+      if (dropdown) Object.assign(dropdown, { open: true });
+    });
   }
 
   /** A new note or frame at `position`, picked and ready for its text. */
@@ -1661,6 +1670,7 @@ export class FlodePanel extends LitElement {
 
   protected updated(changed: PropertyValues<this>): void {
     this.watchTools();
+    if (changed.has('canvasMenu') && this.canvasMenu) this.openCanvasMenu();
     // ⌘B / "+": the keyboard goes into the menu (↑↓, Enter, Esc).
     if (changed.has('addOpen') && this.addOpen) this.addMenuButtons()[0]?.focus();
     if (changed.has('selectedId') && this.selectedId && isNarrow()) {
