@@ -148,7 +148,7 @@ Optional. If you have set up an AI in Home Assistant (Anthropic, OpenAI, Google 
 <a id="uninstall"></a>
 ## Uninstall
 
-Your automations and scripts keep working without FLODE, whatever you do here. Two steps leave nothing of it in them:
+Your automations and scripts keep working without FLODE, whatever you do here. Two steps remove what FLODE left behind:
 
 1. **Clean up** (only if you used FLODE 26.12.7 or older, or C.A.F.E.). Those versions wrote card positions into the YAML, as a variable named `_flode_metadata` or `_cafe_metadata`. On FLODE's start page choose **⋮ > Remove FLODE leftovers from YAML**. FLODE lists what it found, moves the positions into its own file and removes only that block, one automation after another. Make a backup first: Home Assistant rewrites `automations.yaml` and `scripts.yaml` as on every save, so comments in them are lost, and an automation without an `id:` gets one. A trigger that is just waiting for its `for:` time starts waiting anew.
 2. **Remove it.** Under **Settings > Devices & services > FLODE** choose **Delete**; this also deletes FLODE's file with card positions, notes, frames and colors (`.storage/flode.layouts`). Then remove FLODE in the Marketplace and restart Home Assistant.
