@@ -61,7 +61,8 @@ output ends with one line per step and the totals (`102 tests in all: 101 ok, 1 
    put back after each flow.
 5. **actions** (Chromium + WebKit, each on its own copy of `flows/scratch.yaml`): select a
    card (HA's editor opens), duplicate, undo, redo, disable (⌘E) and undo, tidy up, minimap,
-   branch cards of "Choose", add a step through HA's add dialog and save (HA must store it),
+   branch cards of "Choose", find a card with ⌘K and go on by keyboard, the right-click menu,
+   add a step through HA's add dialog and save (HA must store it),
    the runs view, a phone-sized window and the "What's new" sheet.
 6. **visual**: screenshots of a few typical automations in both browsers and both card texts,
    compared with the baseline of the last release. Differences never fail the gate; they are

@@ -186,6 +186,20 @@ export class FlodeInspector extends LitElement {
     if (editor) void expandIfConditions(editor);
   }
 
+  /** Puts the keyboard at the top of the editor: the card is read out, Tab goes on to its fields. */
+  async focusHead(): Promise<void> {
+    await this.updateComplete;
+    this.renderRoot.querySelector<HTMLElement>('.head')?.focus({ preventScroll: true });
+  }
+
+  /** Esc at the top of the editor: back to the card on the canvas. */
+  private onHeadKeyDown = (event: KeyboardEvent): void => {
+    if (event.key !== 'Escape' || !this.node) return;
+    event.preventDefault();
+    event.stopPropagation();
+    this.emit('back-to-card', { id: this.node.id });
+  };
+
   private optionsFor(triggers: readonly unknown[]): TriggerIdOption[] {
     const cached = this.triggerOptions;
     if (
@@ -286,7 +300,7 @@ export class FlodeInspector extends LitElement {
   }
 
   private emit(
-    name: 'data-change' | 'step-change' | 'nodes-change' | 'delete' | 'run-from',
+    name: 'data-change' | 'step-change' | 'nodes-change' | 'delete' | 'back-to-card' | 'run-from',
     detail: Record<string, unknown> = {}
   ): void {
     this.dispatchEvent(new CustomEvent(name, { detail, bubbles: true, composed: true }));
@@ -407,7 +421,14 @@ export class FlodeInspector extends LitElement {
     }
     const summary = summarize(node, this.hass);
     return html`
-      <div class="head" style="--node-color: ${nodeColor(node)}">
+      <div
+        class="head"
+        tabindex="-1"
+        role="group"
+        aria-label=${`${nodeTitle(node, this.hass)}: ${this.context ?? summary.title}`}
+        style="--node-color: ${nodeColor(node)}"
+        @keydown=${this.onHeadKeyDown}
+      >
         <span class="icon">${nodeIconTemplate(node, summary, this.hass)}</span>
         <div class="titles">
           <span class="type">${nodeTitle(node, this.hass)}</span>
@@ -501,6 +522,14 @@ export class FlodeInspector extends LitElement {
       display: flex;
       align-items: center;
       gap: 12px;
+    }
+    .head:focus {
+      outline: none;
+    }
+    .head:focus-visible {
+      outline: 2px solid var(--primary-color);
+      outline-offset: 4px;
+      border-radius: 12px;
     }
     .icon {
       display: grid;

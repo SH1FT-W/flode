@@ -8,7 +8,7 @@ import { getRawStep, SCRIPT_START_TRIGGER } from '@flode/shared';
 import { afterEach, describe, expect, it } from 'vitest';
 import { branchCardId, branchView } from '../branch-view';
 import { FlodeCanvas } from '../flode-canvas';
-import { FlodePalette } from '../flode-palette';
+import { FlodePalette, type PaletteEntry } from '../flode-palette';
 import { t } from '../strings';
 
 const trigger: FlowNode = {
@@ -216,6 +216,34 @@ describe('canvas in the DOM', () => {
     expect(picked).toEqual(['action_1', 'action_1']);
   });
 
+  it('Enter goes on into the editor, Space only picks; the arrow keys lead to the next card', async () => {
+    const canvas = await mountCanvas(small);
+    const edits: string[] = [];
+    canvas.addEventListener('edit-card', () => edits.push('edit'));
+    const card = (id: string) => {
+      const el = canvas.shadowRoot?.querySelector(`.node[data-node-id="${id}"]`);
+      if (!(el instanceof HTMLElement)) throw new Error('no card');
+      return el;
+    };
+    press(card('action_1'), ' ');
+    expect(edits).toEqual([]);
+    press(card('action_1'), 'Enter');
+    expect(edits).toEqual(['edit']);
+    card('trigger_1').focus();
+    press(card('trigger_1'), 'ArrowRight');
+    expect(canvas.shadowRoot?.activeElement).toBe(card('action_1'));
+    press(card('action_1'), 'ArrowLeft');
+    expect(canvas.shadowRoot?.activeElement).toBe(card('trigger_1'));
+  });
+
+  it("reads out a step's own name (alias) with its card", async () => {
+    const named = { ...action, data: { ...action.data, alias: 'Welcome light' } };
+    const canvas = await mountCanvas(graphOf([trigger, named], small.edges));
+    const card = canvas.shadowRoot?.querySelector('.node[data-node-id="action_1"]');
+    expect(card?.getAttribute('aria-label')).toContain('Welcome light');
+    expect(card?.getAttribute('title')).toContain('Welcome light');
+  });
+
   it('never deletes the picked card from another focused card', async () => {
     const canvas = await mountCanvas(small);
     canvas.selectedId = 'trigger_1';
@@ -251,6 +279,55 @@ describe('canvas in the DOM', () => {
 });
 
 describe('palette in the DOM', () => {
+  const entry = (id: string, group: PaletteEntry['group'], keywords = ''): PaletteEntry => ({
+    id,
+    group,
+    icon: 'mdi:broom',
+    label: id,
+    keywords,
+    run: () => undefined,
+  });
+
+  async function mountPalette(entries: PaletteEntry[]): Promise<FlodePalette> {
+    const palette = new FlodePalette();
+    palette.entries = entries;
+    palette.open = true;
+    document.body.appendChild(palette);
+    await palette.updateComplete;
+    return palette;
+  }
+
+  it('keeps the marked row in sight and names it to screen readers', async () => {
+    const palette = await mountPalette(
+      Array.from({ length: 30 }, (_, i) => entry(`c${i}`, 'commands'))
+    );
+    const shown: string[] = [];
+    for (const row of palette.shadowRoot?.querySelectorAll('.row') ?? [])
+      row.scrollIntoView = () => {
+        shown.push(row.id);
+      };
+    const body = palette.shadowRoot?.querySelector('.body');
+    if (!body) throw new Error('palette has no body');
+    press(body, 'ArrowDown');
+    await palette.updateComplete;
+    expect(shown).toEqual(['row-1']);
+    const input = palette.shadowRoot?.querySelector('input');
+    expect(input?.getAttribute('aria-activedescendant')).toBe('row-1');
+  });
+
+  it("lists the flow's cards only for a search", async () => {
+    const palette = await mountPalette([
+      entry('Kitchen', 'cards', 'Welcome light light.kitchen'),
+      entry('Tidy', 'commands'),
+    ]);
+    const rows = () =>
+      [...(palette.shadowRoot?.querySelectorAll('.row .label') ?? [])].map((el) => el.textContent);
+    expect(rows()).toEqual(['Tidy']);
+    palette.query = 'welcome';
+    await palette.updateComplete;
+    expect(rows()).toEqual(['Kitchen']);
+  });
+
   it('closes on Escape and tells the panel', async () => {
     const palette = new FlodePalette();
     palette.entries = [

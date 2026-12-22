@@ -1,6 +1,6 @@
 // Step "actions": uses the editor like a user, on the gate's scratch flow, in each browser:
 // select a card (HA's editor opens), duplicate, undo, redo, disable, tidy, minimap,
-// open a branch card, add a step through HA's own dialog, save (HA must store the
+// find a card with ⌘K, move on by keyboard, the right-click menu, open a branch card, add a step through HA's own dialog, save (HA must store the
 // added step), the runs view, the phone layout and the "What's new" sheet.
 // The scratch flow is put back afterwards.
 
@@ -21,6 +21,7 @@ import {
   report,
   rest,
   seededFlows,
+  waitForPanel,
 } from './lib.mjs';
 
 const result = report('actions');
@@ -212,6 +213,57 @@ async function run(engine) {
           .getByRole('button', { name: await label(page, 'minimap') })
           .first()
           .click();
+      },
+      page
+    );
+
+    await step(
+      where,
+      '⌘K finds a card in a branch, arrow keys and Enter go on from it',
+      async () => {
+        await page.keyboard.press('Meta+k');
+        await page.locator('flode-palette input').fill('ceiling');
+        await page.locator('flode-palette .row').first().waitFor({ timeout: 5000 });
+        await page.keyboard.press('Enter');
+        const onCard = () =>
+          inPanel(page, (panel) => panel.canvas.renderRoot.activeElement?.dataset.nodeId ?? null);
+        await waitForPanel(page, (panel) =>
+          panel.canvas.renderRoot.activeElement?.dataset.nodeId?.includes('::')
+        );
+        const found = await onCard();
+        expect(found?.includes('::'), `the focus is on ${found}`);
+        await page.keyboard.press('ArrowLeft');
+        const left = await onCard();
+        expect(left && left !== found, 'ArrowLeft stayed on the card');
+        await page.keyboard.press('Enter');
+        await waitForPanel(page, (panel) =>
+          Boolean(panel.renderRoot.querySelector('flode-inspector')?.renderRoot.activeElement)
+        );
+        await page.keyboard.press('Escape');
+        expect((await onCard()) === left, 'Esc did not go back to the card');
+      },
+      page
+    );
+
+    await step(
+      where,
+      'right-click menu by keyboard',
+      async () => {
+        await page.locator('flode-canvas .node').nth(1).click({ button: 'right' });
+        const entry = () =>
+          inPanel(page, (panel) => {
+            const items = [...panel.renderRoot.querySelectorAll('ha-dropdown-item')];
+            return items.indexOf(panel.renderRoot.activeElement);
+          });
+        await waitForPanel(
+          page,
+          (panel) => panel.renderRoot.activeElement?.localName === 'ha-dropdown-item'
+        );
+        const first = await entry();
+        await page.keyboard.press('ArrowDown');
+        expect((await entry()) === first + 1, 'ArrowDown did not reach the next entry');
+        await page.keyboard.press('Escape');
+        await waitForPanel(page, (panel) => panel.canvasMenu === null);
       },
       page
     );

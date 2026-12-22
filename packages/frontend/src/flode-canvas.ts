@@ -39,6 +39,7 @@ import {
   tintCards,
   viewCardRows,
 } from './branch-view';
+import { cardTowards } from './card-nav';
 import { defineElement } from './define-element';
 import { bendSlots, laidRoute, lineKey, roundedPath, withLineBends } from './line-bends';
 import { idsInBox, moveSelection, positionsOf, type Rect, snapToGrid } from './selection';
@@ -85,6 +86,7 @@ import { HA_ICON_ELEMENTS, nodeIconTemplate } from './node-icon';
 import {
   issueLines,
   loopLabel,
+  nodeAlias,
   nodeColor,
   nodeEyebrow,
   nodeIssues,
@@ -1273,7 +1275,10 @@ export class FlodeCanvas extends LitElement {
     else this.emitMulti(base.filter((picked) => picked !== id));
   }
 
-  /** Keyboard: Enter or Space on a focused card picks it, as a click does. */
+  /**
+   * Keyboard: Enter or Space on a focused card picks it, as a click does; Enter goes on into
+   * its editor. The arrow keys lead to the nearest card that way.
+   */
   private onNodeKeyDown(event: KeyboardEvent, node: FlowNode): void {
     if (event.target !== event.currentTarget) return;
     const picked = this.selectedId === node.id || this.multiIds.length > 0;
@@ -1283,11 +1288,25 @@ export class FlodeCanvas extends LitElement {
       event.stopPropagation();
       return;
     }
-    if (event.key !== 'Enter' && event.key !== ' ') return;
+    const plain = !(event.metaKey || event.ctrlKey || event.altKey || event.shiftKey);
+    const next = plain ? cardTowards(this.shownGraph().nodes, node.id, event.key) : undefined;
+    if (next === undefined && event.key !== 'Enter' && event.key !== ' ') return;
     event.preventDefault();
     // HA listens for single-key shortcuts on window.
     event.stopPropagation();
+    if (next !== undefined) {
+      this.focusCard(next);
+      return;
+    }
     this.emitSelect(node.id);
+    if (event.key === 'Enter') this.dispatchEvent(new CustomEvent('edit-card'));
+  }
+
+  /** Puts the keyboard on a card (it pans into sight, see `onNodeFocus`). */
+  focusCard(id: string): void {
+    this.renderRoot
+      .querySelector<HTMLElement>(`.node[data-node-id="${CSS.escape(id)}"]`)
+      ?.focus({ preventScroll: true });
   }
 
   /** A card reached with Tab may lie outside the visible part: pan it into sight (never while dragging). */
@@ -1637,9 +1656,13 @@ export class FlodeCanvas extends LitElement {
     const off = 'enabled' in node.data && node.data.enabled === false;
     // A stop nothing follows: the run ends here, said in words under its edge (#38).
     const ends = endsRun(this.view, node);
+    const title = this.cardSummary(node, true).title;
+    const alias = nodeAlias(node);
     const lines = [
       nodeTypeLine(node, summary, language),
-      this.cardSummary(node, true).title,
+      // The step's own name; in HA's wording the title already is that name.
+      alias === title ? undefined : alias,
+      title,
       summary.detail,
       ...issues,
     ].filter(Boolean);

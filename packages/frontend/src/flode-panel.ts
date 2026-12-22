@@ -131,7 +131,15 @@ import { InFlight, Serial } from './in-flight';
 import { withLineBends } from './line-bends';
 import { LOGBOOK_POLL_MS, type ManualRun } from './manual-runs';
 import { mergeWarningsHeading, mergeWarningText } from './merge-warnings';
-import { NODE_META, nodeTitle, summarize, typeLabel } from './node-meta';
+import {
+  NODE_META,
+  nodeAlias,
+  nodeEyebrow,
+  nodeIcon,
+  nodeTitle,
+  summarize,
+  typeLabel,
+} from './node-meta';
 import { copyToClipboard, notify } from './notify';
 import {
   describeFlowCheckErrors,
@@ -443,6 +451,8 @@ export class FlodePanel extends LitElement {
   private copiedNode: FlowNode | null = null;
   /** Several cards copied together (with the connections between them) — pasted instead of `copiedNode`. */
   private copiedSelection: SelectionSnapshot | null = null;
+  /** The card found with ⌘K — it gets the focus once the palette is gone. */
+  private focusAfterPalette: string | null = null;
   declare templatesOpen: boolean;
   /** The block "run from here" was chosen for (its confirmation is open). */
   declare runFromId: string | null;
@@ -1270,6 +1280,33 @@ export class FlodePanel extends LitElement {
   }
 
   /** Everything ⌘K offers right now: commands, adding blocks (editor), opening flows. */
+  /** ⌘K finds the open flow's cards: by what they say, their own name (alias) or an entity in them. */
+  private cardEntries(flow: OpenFlow): PaletteEntry[] {
+    const view = cachedBranchView(flow.graph);
+    return visibleGraph(view.graph).nodes.map((node) => {
+      const summary = summarize(node, this.hass);
+      const alias = nodeAlias(node);
+      // A block's entities are its branch cards', which are listed themselves.
+      const entities = view.branches.has(node.id)
+        ? []
+        : (JSON.stringify(node.data).match(/[a-z_]+\.[a-z0-9_]+/g) ?? []);
+      return {
+        id: `card-${node.id}`,
+        group: 'cards',
+        label: summary.title,
+        icon: nodeIcon(node),
+        hint: alias ?? summary.detail ?? nodeEyebrow(node, summary, this.language),
+        keywords: [alias, summary.kind, summary.detail, ...entities].join(' '),
+        run: () => {
+          this.multiIds = [];
+          this.selectAndShow(node.id);
+          // The arrow keys and Enter go on from the card that was found.
+          this.focusAfterPalette = node.id;
+        },
+      };
+    });
+  }
+
   private paletteEntries(): PaletteEntry[] {
     const language = this.language;
     const hass = this.hass;
@@ -1351,6 +1388,7 @@ export class FlodePanel extends LitElement {
           run: () => void this.openAddDialog(kind),
         });
       }
+      entries.push(...this.cardEntries(flow));
     }
     command('importYaml', t(language, 'ioImportYaml'), 'mdi:code-braces-box', () => {
       this.yamlImportOpen = true;
@@ -1947,7 +1985,8 @@ export class FlodePanel extends LitElement {
   private renderSaveProblem() {
     const problem = this.saveProblem;
     const language = this.language;
-    if (!problem) return this.message ? html`<p class="message">${this.message}</p>` : nothing;
+    if (!problem)
+      return this.message ? html`<p class="message" role="alert">${this.message}</p>` : nothing;
     return html`<div class="message save-problem" role="alert">
       <div class="save-problem-line">
         <span><strong>${t(language, 'saveFailed')}:</strong> ${problem.text}</span>
@@ -2491,7 +2530,7 @@ export class FlodePanel extends LitElement {
     if (branch) {
       const inserted = insertBranchStep(flow.graph, branch, added);
       this.commit(inserted.graph);
-      this.selectNewCard(inserted.id);
+      this.selectAndShow(inserted.id);
       return;
     }
     const { type, data } = stepToNode(kind, added);
@@ -2515,7 +2554,7 @@ export class FlodePanel extends LitElement {
     const { graph, id } = addNode(flow.graph, type, drawnAt, undefined, data);
     if (at?.between && source) {
       this.commit(insertBetween(graph, source.id, at.sourceHandle ?? null, id));
-      this.selectNewCard(id);
+      this.selectAndShow(id);
       return;
     }
     const connected =
@@ -2525,7 +2564,7 @@ export class FlodePanel extends LitElement {
     // A card after an expanded block is drawn further on — store it so it appears where it was put.
     const placed = storedPosition(cachedBranchView(connected), id, drawnAt);
     this.commit(moveNode(connected, id, placed.x, placed.y));
-    this.selectNewCard(id);
+    this.selectAndShow(id);
   }
 
   private addMenuButtons(): HTMLButtonElement[] {
@@ -2543,8 +2582,8 @@ export class FlodePanel extends LitElement {
     event.stopPropagation();
   };
 
-  /** A new card is selected and panned into sight (phones: `updated` reveals it above the sheet). */
-  private selectNewCard(id: string): void {
+  /** A card (a new one, or one found with ⌘K) is selected and panned into sight (phones: `updated` reveals it above the sheet). */
+  private selectAndShow(id: string): void {
     this.selectedId = id;
     if (!isNarrow()) void this.updateComplete.then(() => this.canvas?.bringIntoView(id));
   }
@@ -2757,6 +2796,7 @@ export class FlodePanel extends LitElement {
         return () => this.toggleMinimap();
       case 'delete':
       case 'pickCard':
+      case 'moveCard':
         return null;
     }
   }
@@ -2969,7 +3009,7 @@ export class FlodePanel extends LitElement {
     if (graph === flow.graph) return;
     const placed = storedPosition(cachedBranchView(graph), id, drawn);
     this.commit(moveNode(graph, id, placed.x, placed.y));
-    this.selectNewCard(id);
+    this.selectAndShow(id);
   }
 
   /**
@@ -2989,7 +3029,7 @@ export class FlodePanel extends LitElement {
     const { graph, id } = copyNode(flow.graph, node, at);
     if (graph === flow.graph) return;
     this.commit(graph);
-    this.selectNewCard(id);
+    this.selectAndShow(id);
   }
 
   /** A copy of `node` as the next step of branch card `card` (triggers can't go into a branch). */
@@ -3003,7 +3043,7 @@ export class FlodePanel extends LitElement {
     );
     if (inserted.graph === flow.graph) return false;
     this.commit(inserted.graph);
-    this.selectNewCard(inserted.id);
+    this.selectAndShow(inserted.id);
     return true;
   }
 
@@ -3276,7 +3316,7 @@ export class FlodePanel extends LitElement {
           </div>
         </div>
         ${haTable ? nothing : this.renderSearch()}
-        ${this.message ? html`<p class="message">${this.message}</p>` : nothing}
+        ${this.message ? html`<p class="message" role="alert">${this.message}</p>` : nothing}
         ${
           this.mergeMode && view === 'automation'
             ? html`<div class="merge-bar">
@@ -3486,6 +3526,17 @@ export class FlodePanel extends LitElement {
             </button>
             ${this.renderMenu([
               {
+                // Also the way there without a keyboard (phones have no ⌘K).
+                id: 'palette',
+                icon: 'mdi:magnify',
+                label: t(language, 'paletteMenu'),
+                run: () => {
+                  this.paletteOpen = true;
+                },
+                hint: shortcutHint('palette'),
+              },
+              'divider',
+              {
                 id: 'copy',
                 icon: 'mdi:content-duplicate',
                 label: t(language, 'ioSaveCopy'),
@@ -3565,6 +3616,11 @@ export class FlodePanel extends LitElement {
               this.multiIds = [];
               this.selectedId = e.detail.id;
               this.inspectorError = null;
+            }}
+            @edit-card=${() => {
+              void this.updateComplete.then(() =>
+                this.renderRoot.querySelector('flode-inspector')?.focusHead()
+              );
             }}
           >
             ${
@@ -3655,6 +3711,7 @@ export class FlodePanel extends LitElement {
             @run-from=${(e: CustomEvent<{ id: string; scope?: SequenceScope }>) =>
               this.startRun(e.detail.id, e.detail.scope ?? 'from')}
               @delete=${this.onDelete}
+              @back-to-card=${(e: CustomEvent<{ id: string }>) => this.canvas?.focusCard(e.detail.id)}
             ></flode-inspector>`
           }
           </div>
@@ -3782,6 +3839,10 @@ export class FlodePanel extends LitElement {
         .hass=${this.hass}
         .entries=${this.paletteOpen ? this.paletteEntries() : []}
         .open=${this.paletteOpen}
+        @hidden=${() => {
+          if (this.focusAfterPalette) this.canvas?.focusCard(this.focusAfterPalette);
+          this.focusAfterPalette = null;
+        }}
         @closed=${() => {
           this.paletteOpen = false;
         }}

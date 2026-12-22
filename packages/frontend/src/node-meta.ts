@@ -124,6 +124,12 @@ const summaries = new WeakMap<
   WeakMap<object, { type: NodeType; summary: NodeSummary }>
 >();
 
+/** The name the user gave the step (HA's `alias`). */
+export function nodeAlias(node: FlowNode): string | undefined {
+  const { alias } = node.data;
+  return typeof alias === 'string' && alias.trim() !== '' ? alias : undefined;
+}
+
 /** The name on the frame around a loop's steps (#44): "Für jedes Element · {{ all_devices }}". */
 export function loopLabel(node: FlowNode, hass: HomeAssistant | undefined): string {
   const step = getRawStep(node.data);

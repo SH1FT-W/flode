@@ -4,7 +4,7 @@ import { focusFirstField } from './focus';
 import type { HomeAssistant } from './ha';
 import { t } from './strings';
 
-export type PaletteGroup = 'commands' | 'add' | 'open';
+export type PaletteGroup = 'commands' | 'cards' | 'add' | 'open';
 
 export interface PaletteEntry {
   id: string;
@@ -18,14 +18,17 @@ export interface PaletteEntry {
   run: () => void;
 }
 
-const GROUP_ORDER: readonly PaletteGroup[] = ['commands', 'add', 'open'];
+const GROUP_ORDER: readonly PaletteGroup[] = ['commands', 'cards', 'add', 'open'];
 const GROUP_LABEL = {
   commands: 'paletteCommands',
+  cards: 'paletteCards',
   add: 'paletteAdd',
   open: 'paletteOpen',
 } as const;
 /** Without a query, only this many automations/scripts are listed. */
 const OPEN_WITHOUT_QUERY = 8;
+/** … and none of the open flow's cards: on the canvas anyway, a search finds them. */
+const WITHOUT_QUERY: Partial<Record<PaletteGroup, number>> = { open: OPEN_WITHOUT_QUERY, cards: 0 };
 
 /**
  * ⌘K: commands, adding blocks and opening automations/scripts in one
@@ -64,6 +67,9 @@ export class FlodePalette extends LitElement {
       this.index = 0;
       focusFirstField(this.renderRoot);
     }
+    // ↑↓ past the edge of the list: the marked row stays in sight.
+    if (changed.has('index'))
+      this.renderRoot.querySelector('.row.active')?.scrollIntoView({ block: 'nearest' });
   }
 
   /** Matching entries, grouped in display order. */
@@ -75,9 +81,7 @@ export class FlodePalette extends LitElement {
     };
     return GROUP_ORDER.flatMap((group) => {
       const inGroup = this.entries.filter((entry) => entry.group === group && matches(entry));
-      return group === 'open' && words.length === 0
-        ? inGroup.slice(0, OPEN_WITHOUT_QUERY)
-        : inGroup;
+      return words.length === 0 ? inGroup.slice(0, WITHOUT_QUERY[group]) : inGroup;
     });
   }
 
@@ -118,13 +122,23 @@ export class FlodePalette extends LitElement {
       .open=${this.open}
       .headerTitle=${t(language, 'paletteTitle')}
       width="medium"
-      @closed=${() => this.close()}
+      @closed=${() => {
+        this.close();
+        // The dialog gives the focus back to where it was in a timeout; `hidden` comes after that.
+        window.setTimeout(() => this.dispatchEvent(new CustomEvent('hidden')), 0);
+      }}
     >
       <div class="body" @keydown=${this.onKeyDown}>
         <label class="search">
           <ha-icon icon="mdi:magnify"></ha-icon>
           <input
             .value=${this.query}
+            role="combobox"
+            aria-label=${t(language, 'palettePlaceholder')}
+            aria-expanded="true"
+            aria-autocomplete="list"
+            aria-controls="list"
+            aria-activedescendant=${visible.length > 0 ? `row-${this.index}` : nothing}
             placeholder=${t(language, 'palettePlaceholder')}
             @input=${(event: InputEvent) => {
               if (event.target instanceof HTMLInputElement) {
@@ -134,17 +148,19 @@ export class FlodePalette extends LitElement {
             }}
           />
         </label>
-        <div class="list" role="listbox">
+        <div class="list" id="list" role="listbox" aria-label=${t(language, 'paletteTitle')}>
           ${
             visible.length === 0
               ? html`<p class="empty">${t(language, 'paletteNothing')}</p>`
               : visible.map((entry, i) => {
                   const header =
                     entry.group !== previous
-                      ? html`<div class="group">${t(language, GROUP_LABEL[entry.group])}</div>`
+                      ? html`<div class="group" role="presentation">${t(language, GROUP_LABEL[entry.group])}</div>`
                       : nothing;
                   previous = entry.group;
                   return html`${header}<button
+                      id="row-${i}"
+                      tabindex="-1"
                       class="row ${i === this.index ? 'active' : ''}"
                       role="option"
                       aria-selected=${i === this.index ? 'true' : 'false'}
@@ -237,6 +253,11 @@ export class FlodePalette extends LitElement {
       text-overflow: ellipsis;
     }
     .hint {
+      flex: 0 1 auto;
+      max-width: 45%;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
       font-size: 12px;
       color: var(--secondary-text-color);
     }

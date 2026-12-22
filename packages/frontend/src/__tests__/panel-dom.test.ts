@@ -293,6 +293,22 @@ describe('panel in the DOM', () => {
   });
 });
 
+describe('⌘K in an open flow', () => {
+  it('finds a card by its alias or entity and picks it', async () => {
+    const named = { ...action, data: { ...action.data, alias: 'Welcome light' } };
+    const panel = await mountPanel(
+      draft('automation', [trigger, named], [{ id: 'e1', source: 'trigger_1', target: 'action_1' }])
+    );
+    const cards = panel['paletteEntries']().filter((entry) => entry.group === 'cards');
+    expect(cards.map((entry) => entry.id)).toEqual(['card-trigger_1', 'card-action_1']);
+    const [, light] = cards;
+    expect(light?.keywords).toContain('Welcome light');
+    expect(light?.keywords).toContain('light.kitchen');
+    light?.run();
+    expect(panel.selectedId).toBe('action_1');
+  });
+});
+
 describe('right-click menu', () => {
   it("opens after its first render, so HA's dropdown takes the keyboard", async () => {
     const panel = await mountPanel(draft('automation', [trigger], []));
