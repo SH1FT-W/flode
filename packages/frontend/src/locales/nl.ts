@@ -404,16 +404,13 @@ export const nl: Strings = {
   whatsNewTitle: 'Nieuw in FLODE {version}',
   whatsNewAll: 'Alle wijzigingen',
   continue: 'Doorgaan',
-  new261206KeyboardTitle: 'Kaarten met het toetsenbord',
-  new261206KeyboardText:
-    'Tab springt nu van kaart naar kaart, Enter opent er een in de editor, en schermlezers lezen voor wat er op een kaart staat. Een kaart buiten beeld schuift in beeld.',
-  new261206LinkTitle: 'Direct naar een diagram',
-  new261206LinkText:
-    'Een link zoals /flode?entity_id=automation.keuken opent precies die automatisering of dat script, bijvoorbeeld vanaf een dashboardknop, een tabel of een melding.',
-  new261206SwitchesTitle: 'Schakelaars voorgelezen',
-  new261206SwitchesText:
-    'Schermlezers zeggen nu of de minikaart, kaarttekst zoals Home Assistant, uitvoeringen, AI-assistent en YAML-weergave aan of uit staan. Eerder liet alleen de kleur dat zien.',
-  new261206ColorsTitle: 'Kleuren voorgelezen',
-  new261206ColorsText:
-    'Schermlezers noemen de kleuren van notities, kaders en kaarten nu in jouw taal en zeggen welke gekozen is. FLODE toevoegen kan nu ook in het vereenvoudigd Chinees.',
+  new261207FindTitle: 'Een kaart vinden',
+  new261207FindText:
+    '⌘K of Ctrl+K zoekt nu ook in de geopende automatisering, ook in vertakkingen en op de namen die je stappen hebt gegeven.',
+  new261207ArrowsTitle: 'Met pijltjes door de flow',
+  new261207ArrowsText:
+    'Pijltjestoetsen gaan van kaart naar kaart, Enter opent een kaart, Esc gaat terug.',
+  new261207LosslessTitle: 'Er gaat niets verloren',
+  new261207LosslessText:
+    'Notities, lege waarden en sjablonen blijven bij het opslaan precies zoals ze zijn.',
 };

@@ -407,16 +407,13 @@ export const fr: Strings = {
   whatsNewTitle: 'Nouveau dans FLODE {version}',
   whatsNewAll: 'Tous les changements',
   continue: 'Continuer',
-  new261206KeyboardTitle: 'Cartes au clavier',
-  new261206KeyboardText:
-    "Tab passe désormais d'une carte à l'autre, Entrée l'ouvre dans l'éditeur, et les lecteurs d'écran lisent ce qu'indique la carte. Une carte hors de vue revient à l'écran.",
-  new261206LinkTitle: 'Directement vers un diagramme',
-  new261206LinkText:
-    'Un lien comme /flode?entity_id=automation.cuisine ouvre exactement cette automatisation ou ce script, par exemple depuis un bouton de tableau de bord, un tableau ou une notification.',
-  new261206SwitchesTitle: 'Boutons lus à voix haute',
-  new261206SwitchesText:
-    'Les lecteurs d’écran indiquent désormais si la mini-carte, le texte des cartes comme dans Home Assistant, les exécutions, l’assistant IA et la vue YAML sont activés ou non. Avant, seule la couleur le montrait.',
-  new261206ColorsTitle: 'Couleurs lues à voix haute',
-  new261206ColorsText:
-    'Les lecteurs d’écran nomment désormais les couleurs des notes, cadres et cartes dans ta langue et indiquent celle qui est choisie. L’ajout de FLODE parle aussi le chinois simplifié.',
+  new261207FindTitle: 'Trouver une carte',
+  new261207FindText:
+    '⌘K ou Ctrl+K cherche désormais aussi dans l’automatisation ouverte, y compris ses branches et les noms donnés à vos étapes.',
+  new261207ArrowsTitle: 'Les flèches pour parcourir le flux',
+  new261207ArrowsText:
+    'Les flèches passent d’une carte à l’autre, Entrée ouvre la carte, Échap revient en arrière.',
+  new261207LosslessTitle: 'Rien ne se perd',
+  new261207LosslessText:
+    'Les notes, les valeurs vides et les modèles restent tels quels à l’enregistrement.',
 };

@@ -401,16 +401,12 @@ export const it: Strings = {
   whatsNewTitle: 'Novità in FLODE {version}',
   whatsNewAll: 'Tutte le modifiche',
   continue: 'Continua',
-  new261206KeyboardTitle: 'Schede da tastiera',
-  new261206KeyboardText:
-    "Tab ora passa da una scheda all'altra, Invio la apre nell'editor e i lettori di schermo leggono cosa dice la scheda. Una scheda fuori vista torna sullo schermo.",
-  new261206LinkTitle: 'Dritto al diagramma',
-  new261206LinkText:
-    'Un link come /flode?entity_id=automation.cucina apre proprio quell’automazione o quello script, ad esempio da un pulsante della dashboard, una tabella o una notifica.',
-  new261206SwitchesTitle: 'Interruttori letti ad alta voce',
-  new261206SwitchesText:
-    'Gli screen reader ora dicono se minimappa, testo delle schede come in Home Assistant, esecuzioni, assistente IA e vista YAML sono attivi o no. Prima lo mostrava solo il colore.',
-  new261206ColorsTitle: 'Colori letti ad alta voce',
-  new261206ColorsText:
-    'Gli screen reader ora nominano i colori di note, cornici e schede nella tua lingua e dicono quale è scelto. Anche l’aggiunta di FLODE ora parla cinese semplificato.',
+  new261207FindTitle: 'Trova una scheda',
+  new261207FindText:
+    '⌘K o Ctrl+K ora cerca anche nell’automazione aperta, compresi i rami e i nomi dati ai passaggi.',
+  new261207ArrowsTitle: 'Frecce per muoversi nel flusso',
+  new261207ArrowsText:
+    'Le frecce passano da una scheda all’altra, Invio la apre, Esc torna indietro.',
+  new261207LosslessTitle: 'Non si perde nulla',
+  new261207LosslessText: 'Note, valori vuoti e modelli restano esattamente come sono quando salvi.',
 };

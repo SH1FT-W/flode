@@ -413,18 +413,14 @@ const STRINGS = {
     whatsNewTitle: 'Neu in FLODE {version}',
     whatsNewAll: 'Alle Änderungen',
     continue: 'Weiter',
-    new261206KeyboardTitle: 'Karten per Tastatur',
-    new261206KeyboardText:
-      'Tab springt jetzt von Karte zu Karte, Enter öffnet sie im Editor, und Bildschirmleser lesen vor, was auf der Karte steht. Eine Karte außerhalb des Bildes rückt dabei ins Blickfeld.',
-    new261206LinkTitle: 'Direkt zum Diagramm',
-    new261206LinkText:
-      'Ein Link wie /flode?entity_id=automation.kueche öffnet genau diese Automation oder dieses Skript, etwa aus einem Dashboard-Knopf, einer Tabelle oder einer Mitteilung.',
-    new261206SwitchesTitle: 'Schalter vorgelesen',
-    new261206SwitchesText:
-      'Bildschirmleser sagen jetzt, ob Minimap, Kartentext wie Home Assistant, Abläufe, KI-Assistent und YAML-Ansicht an oder aus sind. Bisher zeigte das nur die Farbe.',
-    new261206ColorsTitle: 'Farben vorgelesen',
-    new261206ColorsText:
-      'Bildschirmleser nennen die Farben von Notizen, Rahmen und Karten jetzt in deiner Sprache und sagen, welche gerade gewählt ist. FLODE einrichten geht nun auch auf vereinfachtem Chinesisch.',
+    new261207FindTitle: 'Karten finden',
+    new261207FindText:
+      '⌘K oder Strg+K sucht jetzt auch in der offenen Automation, auch in Zweigen und nach deinem eigenen Schrittnamen.',
+    new261207ArrowsTitle: 'Mit Pfeiltasten durch den Flow',
+    new261207ArrowsText: 'Pfeiltasten wechseln die Karte, Enter öffnet sie, Esc geht zurück.',
+    new261207LosslessTitle: 'Nichts geht verloren',
+    new261207LosslessText:
+      'Notizen, leere Werte und Vorlagen bleiben beim Speichern genau so stehen.',
   },
   en: {
     title: 'FLODE',
@@ -823,18 +819,14 @@ const STRINGS = {
     whatsNewTitle: 'New in FLODE {version}',
     whatsNewAll: 'All changes',
     continue: 'Continue',
-    new261206KeyboardTitle: 'Cards by keyboard',
-    new261206KeyboardText:
-      'Tab now moves from card to card, Enter opens one in the editor, and screen readers read out what a card says. A card out of sight moves into view.',
-    new261206LinkTitle: 'Straight to a diagram',
-    new261206LinkText:
-      'A link like /flode?entity_id=automation.kitchen opens exactly that automation or script, for example from a dashboard button, a table or a notification.',
-    new261206SwitchesTitle: 'Switches read aloud',
-    new261206SwitchesText:
-      'Screen readers now say whether the minimap, Home Assistant card text, runs, AI assistant and YAML view are on or off. Before, only the colour showed it.',
-    new261206ColorsTitle: 'Colours read aloud',
-    new261206ColorsText:
-      'Screen readers now name the colours of notes, frames and cards in your language and say which one is picked. Adding FLODE also speaks Simplified Chinese now.',
+    new261207FindTitle: 'Find a card',
+    new261207FindText:
+      '⌘K or Ctrl+K now also searches the open automation, including its branches and the names you gave your steps.',
+    new261207ArrowsTitle: 'Arrow keys through the flow',
+    new261207ArrowsText: 'Arrow keys move between cards, Enter opens one, Esc goes back.',
+    new261207LosslessTitle: 'Nothing gets lost',
+    new261207LosslessText:
+      'Notes, empty values and templates stay exactly as they are when you save.',
   },
 } as const;
 

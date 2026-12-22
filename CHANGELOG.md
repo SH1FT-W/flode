@@ -8,6 +8,8 @@ After 3.4.1, releases use calendar versions `YY.M.N` (year, month, number of the
 
 ## Unreleased
 
+## [26.12.7] — 2026-12-22 — Find cards, lose nothing
+
 ### Added
 - **Find a card in the open flow.** ⌘K / Ctrl+K now also searches the cards of the open automation or script, including those inside "Choose" and "If" blocks: by what they say, by the name you gave the step in Home Assistant, or by an entity in them. Picking one selects it and moves it into view. "Search and commands" in the ⋮ menu opens the same search on phones.
 - **Arrow keys move between cards.** With a card focused, the arrow keys go to the nearest card in that direction. Enter opens the card and moves on into the editor, Esc at the top of the editor goes back to the card, Space only picks it.

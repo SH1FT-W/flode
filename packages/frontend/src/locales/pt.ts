@@ -403,16 +403,11 @@ export const pt: Strings = {
   whatsNewTitle: 'Novidades no FLODE {version}',
   whatsNewAll: 'Todas as alterações',
   continue: 'Continuar',
-  new261206KeyboardTitle: 'Cartões pelo teclado',
-  new261206KeyboardText:
-    'Tab agora passa de um cartão para outro, Enter o abre no editor e os leitores de tela leem o que o cartão diz. Um cartão fora da vista aparece na tela.',
-  new261206LinkTitle: 'Direto para um diagrama',
-  new261206LinkText:
-    'Um link como /flode?entity_id=automation.cozinha abre exatamente essa automação ou esse script, por exemplo a partir de um botão do painel, de uma tabela ou de uma notificação.',
-  new261206SwitchesTitle: 'Botões lidos em voz alta',
-  new261206SwitchesText:
-    'Os leitores de tela agora dizem se o minimapa, o texto dos cartões como no Home Assistant, as execuções, o assistente de IA e a vista YAML estão ligados ou desligados. Antes, só a cor mostrava isso.',
-  new261206ColorsTitle: 'Cores lidas em voz alta',
-  new261206ColorsText:
-    'Os leitores de tela agora dizem as cores de notas, molduras e cartões no seu idioma e qual está escolhida. Adicionar o FLODE agora também está em chinês simplificado.',
+  new261207FindTitle: 'Encontrar um cartão',
+  new261207FindText:
+    '⌘K ou Ctrl+K agora também procura na automação aberta, incluindo os ramos e os nomes que deu aos passos.',
+  new261207ArrowsTitle: 'Setas para percorrer o fluxo',
+  new261207ArrowsText: 'As setas mudam de cartão, Enter abre-o e Esc volta atrás.',
+  new261207LosslessTitle: 'Nada se perde',
+  new261207LosslessText: 'Notas, valores vazios e modelos ficam exatamente como estão ao guardar.',
 };
