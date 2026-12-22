@@ -17,7 +17,7 @@
 
 FLODE shows your Home Assistant automations and scripts as a **flow you can read, test and understand**. Every step opens in Home Assistant's own editor, with the same forms, pickers and dialogs as in Settings. FLODE adds the canvas, so you see how it all connects.
 
-It saves plain Home Assistant YAML through the same interface as Home Assistant's own editor and adds nothing of its own to it: no server, no lock-in. Card positions, notes and colors are kept in a separate file. [Uninstall](#uninstall) FLODE and every automation keeps working.
+It saves plain Home Assistant YAML through the same interface as Home Assistant's own editor: no server, no lock-in. Card positions, notes and colors are kept in a separate file. Only when you draw a path Home Assistant has no building block for does FLODE write it as a loop with a few names of its own, which runs without FLODE too. [Uninstall](#uninstall) FLODE and every automation keeps working.
 
 ## What you get
 
@@ -150,10 +150,18 @@ Optional. If you have set up an AI in Home Assistant (Anthropic, OpenAI, Google 
 
 Your automations and scripts keep working without FLODE, whatever you do here. Two steps leave nothing of it in them:
 
-1. **Clean up** (only if you used FLODE 26.12.7 or older, or C.A.F.E.). Those versions wrote card positions into the YAML, as a variable named `_flode_metadata` or `_cafe_metadata`. On FLODE's start page choose **⋮ > Remove FLODE leftovers from YAML**. FLODE lists what it found, moves the positions into its own file and removes only that block, one automation after another. Make a backup first: Home Assistant rewrites `automations.yaml` and `scripts.yaml` as on every save, so comments in them are lost, and an automation without an `id:` gets one.
-2. **Remove it.** Under **Settings > Devices & services > FLODE** choose **Delete**; this also deletes FLODE's file with the card positions (`.storage/flode.layouts`). Then remove FLODE in the Marketplace and restart Home Assistant.
+1. **Clean up** (only if you used FLODE 26.12.7 or older, or C.A.F.E.). Those versions wrote card positions into the YAML, as a variable named `_flode_metadata` or `_cafe_metadata`. On FLODE's start page choose **⋮ > Remove FLODE leftovers from YAML**. FLODE lists what it found, moves the positions into its own file and removes only that block, one automation after another. Make a backup first: Home Assistant rewrites `automations.yaml` and `scripts.yaml` as on every save, so comments in them are lost, and an automation without an `id:` gets one. A trigger that is just waiting for its `for:` time starts waiting anew.
+2. **Remove it.** Under **Settings > Devices & services > FLODE** choose **Delete**; this also deletes FLODE's file with card positions, notes, frames and colors (`.storage/flode.layouts`). Then remove FLODE in the Marketplace and restart Home Assistant.
 
-What the clean-up leaves alone, and says so: automations that are running at that moment (saving would stop them, look again later), and blocks it cannot change, such as in packages or in a blueprint. There you delete the `_flode_metadata` entry under `variables:` by hand. Runs that Home Assistant recorded before still show the old variable until newer runs replace them.
+When in doubt, the clean-up leaves an automation as it is and tells you why:
+
+- It is running (saving would stop it), or saving would switch it on or off because of its `initial_state`.
+- It is in a package or made from a blueprint, or its file has `!include`, `!env_var` or `!secret` in it.
+- It has no `id:` as text, or a value that would not survive saving, such as a very long number.
+
+Where it cannot be changed, delete the `_flode_metadata` entry under `variables:` by hand.
+
+One thing stays on purpose: a path saved as a loop (named `State Machine Loop`, with `current_node` and `parallel_branch:…` in it) is how that automation works. It needs no FLODE. Runs that Home Assistant recorded before still show the old variable until newer runs replace them.
 
 <details>
 <summary>How it works</summary>

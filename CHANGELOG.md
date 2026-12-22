@@ -9,13 +9,14 @@ After 3.4.1, releases use calendar versions `YY.M.N` (year, month, number of the
 ## Unreleased
 
 ### Added
-- **Remove FLODE leftovers from YAML.** The ⋮ menu on the start page (and ⌘K) shows which automations and scripts still have a layout block of an earlier FLODE version or of C.A.F.E. in them, moves the layout into FLODE's own file and removes only that block. Running ones are left out and named, and those in packages or from a blueprint are listed so you can change them by hand.
+- **Remove FLODE leftovers from YAML.** The ⋮ menu on the start page (and ⌘K) shows which automations and scripts still have a layout block of an earlier FLODE version or of C.A.F.E. in them, moves the layout into FLODE's own file and removes only that block. What saving would affect beyond that block is left alone and named with the reason: running ones, ones that saving would switch on or off (`initial_state`), packages, blueprints, files with `!include`, `!env_var` or `!secret`, and values that would not survive saving.
 
 ### Changed
-- **Nothing of FLODE is in your automations any more.** Card positions, notes and colors now go into a file of FLODE's own instead of a `_flode_metadata` variable. Existing automations change with their next save, or all at once with the entry above. Restart Home Assistant after the update as usual; until then FLODE saves as before.
+- **The layout is no longer in your automations.** Card positions, notes and colors now go into a file of FLODE's own instead of a `_flode_metadata` variable. Existing automations change with their next save, or all at once with the entry above. Restart Home Assistant after the update as usual; until then FLODE saves as before.
 - **Removing the integration deletes that file.** The README has a new section "Uninstall".
 
 ### Fixed
+- **A change made in Home Assistant while FLODE is saving is noticed.** FLODE compares once more right before writing and asks again.
 - **A flow with a loop could fail to open with an outdated layout.** Cards are now arranged anew instead of the error "Duplicate node IDs detected".
 
 ## [26.12.7] — 2026-12-22 — Find cards, lose nothing
