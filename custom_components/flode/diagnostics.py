@@ -10,6 +10,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.loader import async_get_integration
 
 from .const import DOMAIN
+from .layouts import DATA_LAYOUTS
 
 
 async def async_get_config_entry_diagnostics(
@@ -22,6 +23,7 @@ async def async_get_config_entry_diagnostics(
     uses), so nothing here needs redaction.
     """
     integration = await async_get_integration(hass, DOMAIN)
+    layouts = hass.data.get(DATA_LAYOUTS)
 
     return {
         "flode_version": integration.version,
@@ -30,5 +32,6 @@ async def async_get_config_entry_diagnostics(
             "title": entry.title,
             "options": dict(entry.options),
         },
+        "stored_layouts": layouts.counts() if layouts else None,
         "panel_registered": DOMAIN in hass.data.get(DATA_PANELS, {}),
     }

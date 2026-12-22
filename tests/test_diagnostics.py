@@ -41,6 +41,7 @@ async def test_diagnostics_keys_and_no_secrets(hass: HomeAssistant) -> None:
         "flode_version": MANIFEST["version"],
         "home_assistant_version": HA_VERSION,
         "config_entry": {"title": "FLODE", "options": {"theme": "dark"}},
+        "stored_layouts": {"automation": 0, "script": 0},
         "panel_registered": True,
     }
     assert SECRET not in json.dumps(result)
