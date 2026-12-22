@@ -49,7 +49,11 @@ output ends with one line per step and the totals (`102 tests in all: 101 ok, 1 
    - every card has a title, none shows `undefined`, `[object Object]`, `NaN` or HA's describe error,
    - with "Card text like Home Assistant", HA's text arrives on the cards.
    - the "Card text like Home Assistant" switch tells screen readers whether it is on.
-4. **roundtrip** (saving without loss): opens every flow (automations and scripts) and saves
+4. **visual**: screenshots of a few typical automations in both browsers and both card texts,
+   compared with the baseline of the last release. Differences never fail the gate; they are
+   shown side by side in `.gate/visual/report.html` for a person to look at.
+   Runs before the steps that save: a card moved there stays moved in FLODE's layout file.
+5. **roundtrip** (saving without loss): opens every flow (automations and scripts) and saves
    it twice, first **as it is** (nothing touched: the pure open → save path of the real
    editor), then after moving one card (layout only). After each save it compares what HA
    stores (`config/automation/config/<id>` or `config/script/config/<id>`) with the original
@@ -60,14 +64,11 @@ output ends with one line per step and the totals (`102 tests in all: 101 ok, 1 
    Accepted differences live under `roundtrip` in `known.json`, with the reason; a listed
    flow that saves unchanged again is reported so the entry gets removed. The original is
    put back after each flow.
-5. **actions** (Chromium + WebKit, each on its own copy of `flows/scratch.yaml`): select a
+6. **actions** (Chromium + WebKit, each on its own copy of `flows/scratch.yaml`): select a
    card (HA's editor opens), duplicate, undo, redo, disable (⌘E) and undo, tidy up, minimap,
    branch cards of "Choose", find a card with ⌘K and go on by keyboard, the right-click menu,
    add a step through HA's add dialog and save (HA must store it),
    the runs view, a phone-sized window and the "What's new" sheet.
-6. **visual**: screenshots of a few typical automations in both browsers and both card texts,
-   compared with the baseline of the last release. Differences never fail the gate; they are
-   shown side by side in `.gate/visual/report.html` for a person to look at.
 
 The gate's flows are removed from the test HA at the end. Failure screenshots of the
 actions step go to `.gate/shots/`.

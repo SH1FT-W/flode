@@ -98,10 +98,11 @@ if [ "$ONLY" != static ]; then
     exit 1
   fi
   run cards node "$GATE/check-cards.mjs"
-  run roundtrip node "$GATE/check-roundtrip.mjs"
-  run actions node "$GATE/check-actions.mjs"
+  # Before the steps that save: a moved card stays moved in FLODE's layout file, also when the YAML is put back.
   if [ $BASELINE = 1 ]; then run visual node "$GATE/check-visual.mjs" --baseline
   else run visual node "$GATE/check-visual.mjs"; fi
+  run roundtrip node "$GATE/check-roundtrip.mjs"
+  run actions node "$GATE/check-actions.mjs"
   node "$GATE/cleanup.mjs" >/dev/null 2>&1
 fi
 
