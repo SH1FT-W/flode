@@ -4372,8 +4372,22 @@ export class FlodePanel extends LitElement {
       .tools .tool-sep {
         margin: 0 4px;
       }
-      .status.saved {
-        display: none;
+      /* The name gets a line of its own, "Unsaved" and the last run go below it: side by side they left it 20 px. */
+      .toolbar .name {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        align-items: center;
+        gap: 0 8px;
+      }
+      .toolbar .flow-name {
+        grid-column: 1 / -1;
+        justify-self: start;
+        max-width: 100%;
+        font-size: 16px;
+      }
+      .toolbar .last-run {
+        justify-self: start;
+        max-width: 100%;
       }
     }
     /* Narrower than this it would cost a third row of tools; the tab shows name and dot anyway. */

@@ -432,8 +432,9 @@ export class FlodeInspector extends LitElement {
         <span class="icon">${nodeIconTemplate(node, summary, this.hass)}</span>
         <div class="titles">
           <span class="type">${nodeTitle(node, this.hass)}</span>
-          <span class="subtitle">${this.context ?? summary.title}</span>
+          <span class="subtitle" title=${this.context ?? summary.title}>${this.context ?? summary.title}</span>
         </div>
+        <div class="tools">
         ${
           this.editorsReady && !isScriptStart(node.data)
             ? html`<flode-toggle-button
@@ -479,6 +480,7 @@ export class FlodeInspector extends LitElement {
                 <ha-icon icon="mdi:delete-outline"></ha-icon>
               </ha-icon-button>`
         }
+        </div>
       </div>
       ${
         this.editorsReady
@@ -546,9 +548,26 @@ export class FlodeInspector extends LitElement {
       display: flex;
       flex-direction: column;
     }
+    /* Four buttons beside the card's name: close together, so the name keeps its room. */
+    .tools {
+      flex: none;
+      display: flex;
+      margin-right: -8px;
+      --ha-icon-button-size: 40px;
+      --mdc-icon-button-size: 40px;
+    }
+    @media (pointer: coarse) {
+      .tools {
+        --ha-icon-button-size: 44px;
+        --mdc-icon-button-size: 44px;
+      }
+    }
     .type {
       font-weight: 600;
       font-size: 16px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .subtitle {
       font-size: 12px;

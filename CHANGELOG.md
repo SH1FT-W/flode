@@ -8,6 +8,10 @@ After 3.4.1, releases use calendar versions `YY.M.N` (year, month, number of the
 
 ## Unreleased
 
+### Changed
+- **A step's own name is the card's title.** A step you named in Home Assistant shows that name first, what it does stands below. Cards keep their size, steps without a name look as before, and "Card text like Home Assistant" is unchanged. Refs #46
+- **The flow's name gets its own line in the toolbar.** In windows up to 1450 pixels, "Unsaved" and the last run now stand below the name instead of squeezing it to a few letters, and the buttons beside a card's name in the sidebar no longer cover it.
+
 ## [26.12.7] — 2026-12-22 — Find cards, lose nothing
 
 ### Added
