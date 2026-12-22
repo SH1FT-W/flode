@@ -403,11 +403,13 @@ export const nl: Strings = {
     'Maak liefst eerst een back-up. Home Assistant schrijft automations.yaml en scripts.yaml opnieuw, zoals bij elke keer opslaan in de eigen editor; opmerkingen daarin gaan verloren.',
   cleanupBackupOpen: 'Back-ups',
   cleanupFound: 'Wordt opgeruimd ({n})',
-  cleanupByHand: 'Blijft staan, alleen met de hand te wijzigen ({n})',
+  cleanupByHand: 'Blijft voorlopig staan ({n})',
   cleanupYaml:
-    'Staat niet in automations.yaml of scripts.yaml, of heeft geen "id". Verwijder het blok daar zelf.',
+    'Staat niet in automations.yaml of scripts.yaml, of heeft geen eigen "id" als tekst. Verwijder het blok daar zelf.',
   cleanupBlueprint:
     'Gemaakt van een blueprint. Het blok staat in de blueprint of in deze automatisering, verwijder het daar zelf.',
+  cleanupNewId:
+    'Heeft net pas een "id" gekregen. Herstart Home Assistant en ruim daarna nog een keer op.',
   cleanupUnreadable: 'Home Assistant kan {files} niet lezen. Er kunnen nog resten in staan.',
   cleanupNothing:
     'Geen resten gevonden. Er staat niets van FLODE in je automatiseringen en scripts.',
@@ -422,6 +424,8 @@ export const nl: Strings = {
   cleanupDone: 'Opgeruimd',
   cleanupGone: 'Heeft geen resten meer',
   cleanupRunning: 'Wordt nu uitgevoerd, overgeslagen',
+  cleanupRunningNow: 'Wordt nu uitgevoerd, overgeslagen ({n})',
+  cleanupRunningHint: 'Opslaan zou de huidige uitvoering stoppen. Ruim later nog een keer op.',
   cleanupFailed: 'Niet opgeruimd:',
   cleanupRestart:
     'Herstart Home Assistant om de update van FLODE af te ronden, daarna kun je hier opruimen.',

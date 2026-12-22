@@ -72,7 +72,9 @@ async function checkLayout(page, flow, before, after, where) {
   const cards = await inPanel(page, (panel) => panel.flow.graph.nodes.map((node) => node.id));
   const missing = cards.filter((id) => !layout?.nodes?.[id]);
   if (cards.length === 0 || missing.length > 0)
-    result.fail(`${where}: FLODE's file has no place for ${missing.length} of ${cards.length} cards`);
+    result.fail(
+      `${where}: FLODE's file has no place for ${missing.length} of ${cards.length} cards`
+    );
 }
 
 /**

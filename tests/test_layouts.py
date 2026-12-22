@@ -355,6 +355,8 @@ async def test_finds_the_blocks_in_the_yaml(client, config_dir: Path) -> None:
         "- id: clean\n  variables: {mine: 1}\n"
         "- id: odd\n  variables: [_flode_metadata]\n"
         "- alias: no id\n  variables: {_flode_metadata: 1}\n"
+        "- id: twice\n  variables: {_flode_metadata: 1}\n"
+        "- id: twice\n  variables: {_flode_metadata: 2}\n"
     )
     (config_dir / "scripts.yaml").write_text(
         "s:\n  alias: S\n  variables: {_flode_metadata: {}}\nbroken:\n"
@@ -362,15 +364,20 @@ async def test_finds_the_blocks_in_the_yaml(client, config_dir: Path) -> None:
     await client.send_json_auto_id({"type": "flode/layout/blocks"})
     assert (await client.receive_json())["result"] == {
         "flows": [
-            {
-                "kind": "automation",
-                "config_id": "one",
-                "name": "One",
-                "blueprint": False,
-            },
-            {"kind": "automation", "config_id": "2", "name": "2", "blueprint": False},
-            {"kind": "automation", "config_id": "bp", "name": "bp", "blueprint": True},
-            {"kind": "script", "config_id": "s", "name": "S", "blueprint": False},
+            {"kind": "automation", "config_id": config_id, "name": name}
+            | {"blueprint": config_id == "bp", "editable": editable}
+            for config_id, name, editable in (
+                ("one", "One", True),
+                ("2", "2", False),
+                ("bp", "bp", True),
+                ("", "no id", False),
+                ("twice", "twice", False),
+                ("twice", "twice", False),
+            )
+        ]
+        + [
+            {"kind": "script", "config_id": "s", "name": "S"}
+            | {"blueprint": False, "editable": True}
         ],
         "unreadable": [],
     }

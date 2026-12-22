@@ -60,6 +60,14 @@ describe('finding leftovers', () => {
     expect(ha.log).toEqual([]);
   });
 
+  it('does not start an automation twice that HA still runs without its new id', async () => {
+    const ha = new FakeHa();
+    const config = automation('new', { _flode_metadata: layoutAt(1) });
+    ha.flows.automation.new = { config, runsWithoutId: true };
+    const { flows } = await findLeftovers(() => ha.hass);
+    expect(flows.map((flow) => flow.notEditable)).toEqual(['restart']);
+  });
+
   it('asks for a restart when the running integration is older', async () => {
     const ha = new FakeHa();
     ha.backend = 'old';

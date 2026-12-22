@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -90,8 +91,8 @@ def _sound(data: Any) -> Layouts:
     return sound
 
 
-def _flows_in_file(path: str, kind: str) -> dict[str, dict[str, Any]] | None:
-    """Return the flows in automations.yaml / scripts.yaml by config id.
+def _flows_in_file(path: str, kind: str) -> list[tuple[Any, dict[str, Any]]] | None:
+    """Return the flows in automations.yaml / scripts.yaml with the id each one has there.
 
     None when the file does not tell (missing, empty, broken, something else in it).
     """
@@ -100,34 +101,34 @@ def _flows_in_file(path: str, kind: str) -> dict[str, dict[str, Any]] | None:
     except (HomeAssistantError, OSError):
         return None
     if kind == "script":
-        if not isinstance(content, dict):
-            return None
-        items = list(content.items())
+        items = list(content.items()) if isinstance(content, dict) else None
+    elif isinstance(content, list):
+        items = [(item.get("id"), item) for item in content if isinstance(item, dict)]
     else:
-        if not isinstance(content, list):
-            return None
-        items = [
-            (item["id"], item)
-            for item in content
-            if isinstance(item, dict) and "id" in item
-        ]
-    return {
-        str(config_id): config if isinstance(config, dict) else {}
+        items = None
+    if items is None:
+        return None
+    return [
+        (config_id, config if isinstance(config, dict) else {})
         for config_id, config in items
-    }
+    ]
 
 
 async def async_flows_in_file(
     hass: HomeAssistant, kind: str
-) -> dict[str, dict[str, Any]] | None:
-    """Return the flows Home Assistant's own editor can change (see _flows_in_file)."""
+) -> list[tuple[Any, dict[str, Any]]] | None:
+    """Return the flows in the file Home Assistant's own editor writes (_flows_in_file)."""
     return await hass.async_add_executor_job(
         _flows_in_file, hass.config.path(CONFIG_FILES[kind]), kind
     )
 
 
 async def async_find_blocks(hass: HomeAssistant) -> dict[str, Any]:
-    """Return the automations and scripts whose YAML still has a layout block in it."""
+    """Return the automations and scripts whose YAML still has a layout block in it.
+
+    `editable`: Home Assistant finds exactly this one by its id. It finds none without
+    an id or with a number as id, and saving a duplicated id overwrites all of them.
+    """
     found: dict[str, Any] = {"flows": [], "unreadable": []}
     for kind in KINDS:
         flows = await async_flows_in_file(hass, kind)
@@ -136,17 +137,22 @@ async def async_find_blocks(hass: HomeAssistant) -> dict[str, Any]:
             if await hass.async_add_executor_job(_has_content, path):
                 found["unreadable"].append(path.name)
             continue
-        for config_id, config in flows.items():
+        ids = Counter(str(config_id) for config_id, _ in flows)
+        for config_id, config in flows:
             variables = config.get("variables")
             if not isinstance(variables, dict) or BLOCK_NAMES.isdisjoint(variables):
                 continue
+            text_id = "" if config_id is None else str(config_id)
             alias = config.get("alias")
             found["flows"].append(
                 {
                     "kind": kind,
-                    "config_id": config_id,
-                    "name": alias if isinstance(alias, str) and alias else config_id,
+                    "config_id": text_id,
+                    "name": alias if isinstance(alias, str) and alias else text_id,
                     "blueprint": "use_blueprint" in config,
+                    "editable": isinstance(config_id, str)
+                    and text_id != ""
+                    and ids[text_id] == 1,
                 }
             )
     return found
@@ -231,7 +237,8 @@ class LayoutStore:
             in_file = await async_flows_in_file(self._hass, kind)
             if in_file is None:
                 continue
-            gone += [(kind, key) for key in candidates if key not in in_file]
+            ids = {str(config_id) for config_id, _ in in_file}
+            gone += [(kind, key) for key in candidates if key not in ids]
         if not gone:
             return 0
         async with self._lock:

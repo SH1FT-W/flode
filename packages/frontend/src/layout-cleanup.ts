@@ -20,10 +20,15 @@ import { isUnknownCommand, readFileLayout, writeFileLayout } from './layout-stor
 
 /** Why FLODE leaves a block where it is. */
 export type NotEditable =
-  /** Not in automations.yaml / scripts.yaml (a package, a file of its own) or without an `id:`. */
+  /** Not in automations.yaml / scripts.yaml (a package, a file of its own), or HA can't tell it by its `id:`. */
   | 'yaml'
   /** Made from a blueprint; the block may be in the blueprint. */
-  | 'blueprint';
+  | 'blueprint'
+  /**
+   * Its id is new and HA still runs it without one: saving would start it a
+   * second time next to the running one. A restart sorts it out.
+   */
+  | 'restart';
 
 export interface Leftover {
   kind: FlowKind;
@@ -121,18 +126,33 @@ export async function findLeftovers(
     const { kind } = found;
     const configId = String(found.config_id);
     const entity = entities.find((one) => one.kind === kind && one.configId === configId);
+    const name = entity?.name ?? String(found.name);
+    const runsWithoutId =
+      !entity && entities.some((one) => one.kind === kind && !one.configId && one.name === name);
     flows.push({
       kind,
       configId,
       entityId: entity?.entityId ?? '',
-      name: entity?.name ?? String(found.name),
-      ...(found.blueprint === true ? { notEditable: 'blueprint' as const } : {}),
+      name,
+      ...(found.blueprint === true
+        ? { notEditable: 'blueprint' as const }
+        : found.editable !== true
+          ? { notEditable: 'yaml' as const }
+          : runsWithoutId
+            ? { notEditable: 'restart' as const }
+            : {}),
     });
   }
   // What HA runs but its editor's files don't have: packages, own files, no id.
-  const known = new Set(flows.map((flow) => `${flow.kind}:${flow.configId}`));
+  // One without an id is told by its name: HA gives it an id with any save, but runs it
+  // without until the next restart. A second one of that name shows up with the next search.
   const rest = entities.filter(
-    (one) => one.configId === '' || !known.has(`${one.kind}:${one.configId}`)
+    (one) =>
+      !flows.some(
+        (flow) =>
+          flow.kind === one.kind &&
+          (one.configId === '' ? flow.name === one.name : flow.configId === one.configId)
+      )
   );
   let next = 0;
   let done = 0;

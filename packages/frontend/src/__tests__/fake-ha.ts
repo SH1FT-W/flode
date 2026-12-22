@@ -20,6 +20,8 @@ export interface FakeFlow {
   yamlOnly?: boolean;
   /** Without entity (disabled in the registry). */
   noEntity?: boolean;
+  /** HA gave it an id in the file and still runs it without. */
+  runsWithoutId?: boolean;
 }
 
 /**
@@ -100,6 +102,7 @@ export class FakeHa {
           config_id: id,
           name: config.alias ?? id,
           blueprint: 'use_blueprint' in config,
+          editable: true,
         }))
     );
     return { flows, unreadable: this.unreadable };
@@ -117,7 +120,7 @@ export class FakeHa {
           attributes: {
             friendly_name: String(flow.config.alias ?? id),
             current: flow.running ?? 0,
-            ...(kind === 'automation' && 'id' in flow.config ? { id } : {}),
+            ...(kind === 'automation' && 'id' in flow.config && !flow.runsWithoutId ? { id } : {}),
           },
         };
       }

@@ -403,11 +403,12 @@ export const es: Strings = {
     'Mejor haz antes una copia de seguridad. Home Assistant vuelve a escribir automations.yaml y scripts.yaml, como cada vez que guardas en su editor; los comentarios que contengan se pierden.',
   cleanupBackupOpen: 'Copias',
   cleanupFound: 'Se limpiará ({n})',
-  cleanupByHand: 'Se queda, solo se puede cambiar a mano ({n})',
+  cleanupByHand: 'Se queda por ahora ({n})',
   cleanupYaml:
-    'No está en automations.yaml ni en scripts.yaml, o no tiene «id». Quita allí el bloque tú mismo.',
+    'No está en automations.yaml ni en scripts.yaml, o no tiene un «id» propio en forma de texto. Quita allí el bloque tú mismo.',
   cleanupBlueprint:
     'Creado a partir de un blueprint. El bloque está en el blueprint o en esta automatización, quítalo allí tú mismo.',
+  cleanupNewId: 'Acaba de recibir un «id». Reinicia Home Assistant y vuelve a limpiar.',
   cleanupUnreadable: 'Home Assistant no puede leer {files}. Puede que queden restos.',
   cleanupNothing:
     'No se han encontrado restos. No hay nada de FLODE en tus automatizaciones y scripts.',
@@ -422,6 +423,8 @@ export const es: Strings = {
   cleanupDone: 'Limpio',
   cleanupGone: 'Ya no tiene restos',
   cleanupRunning: 'En ejecución, se omite',
+  cleanupRunningNow: 'En ejecución, se omiten ({n})',
+  cleanupRunningHint: 'Guardar detendría la ejecución en curso. Vuelve a limpiar más tarde.',
   cleanupFailed: 'Sin limpiar:',
   cleanupRestart:
     'Reinicia Home Assistant para completar la actualización de FLODE; después podrás limpiar aquí.',

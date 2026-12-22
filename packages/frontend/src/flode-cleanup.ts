@@ -10,6 +10,7 @@ import {
   isRunning,
   type Leftover,
   type Leftovers,
+  type NotEditable,
 } from './layout-cleanup';
 import { type StringKey, t } from './strings';
 
@@ -20,6 +21,12 @@ const STATUS: Record<CleanStatus, { icon: string; text: StringKey }> = {
   gone: { icon: 'mdi:check-circle-outline', text: 'cleanupGone' },
   running: { icon: 'mdi:play-circle-outline', text: 'cleanupRunning' },
   failed: { icon: 'mdi:alert-circle-outline', text: 'cleanupFailed' },
+};
+
+const NOT_EDITABLE: Record<NotEditable, StringKey> = {
+  yaml: 'cleanupYaml',
+  blueprint: 'cleanupBlueprint',
+  restart: 'cleanupNewId',
 };
 
 /**
@@ -150,10 +157,7 @@ export class FlodeCleanup extends LitElement {
         ? html`<h3>${this.text('cleanupByHand', flows.length)}</h3>
             <ul>
               ${flows.map((flow) =>
-                this.renderFlow(
-                  flow,
-                  this.text(flow.notEditable === 'blueprint' ? 'cleanupBlueprint' : 'cleanupYaml')
-                )
+                this.renderFlow(flow, flow.notEditable && this.text(NOT_EDITABLE[flow.notEditable]))
               )}
             </ul>`
         : nothing
@@ -167,9 +171,14 @@ export class FlodeCleanup extends LitElement {
     }`;
   }
 
+  /** Running right now: looked at again when its turn comes. */
+  private isRunning(item: Leftover): boolean {
+    return this.hass !== undefined && isRunning(this.hass, item);
+  }
+
   private renderPreview() {
-    const hass = this.hass;
-    const items = this.cleanable;
+    const running = this.cleanable.filter((item) => this.isRunning(item));
+    const items = this.cleanable.filter((item) => !running.includes(item));
     if (this.found.flows.length === 0 && this.found.unreadable.length === 0) {
       return html`<ha-alert alert-type="success">${this.text('cleanupNothing')}</ha-alert>
         <p class="muted">${this.text('cleanupUninstall')}</p>`;
@@ -192,10 +201,21 @@ export class FlodeCleanup extends LitElement {
               </ha-alert>
               <h3>${this.text('cleanupFound', items.length)}</h3>
               <ul>
-                ${items.map((item) =>
-                  hass && isRunning(hass, item)
-                    ? this.renderFlow(item, this.text('cleanupRunning'), 'mdi:play-circle-outline')
-                    : this.renderFlow(item, item.entityId || item.configId)
+                ${items.map((item) => this.renderFlow(item, item.entityId || item.configId))}
+              </ul>`
+          : nothing
+      }
+      ${
+        running.length > 0
+          ? html`<h3>${this.text('cleanupRunningNow', running.length)}</h3>
+              <ul>
+                ${running.map((item) =>
+                  this.renderFlow(
+                    item,
+                    this.text('cleanupRunningHint'),
+                    'mdi:play-circle-outline',
+                    'running'
+                  )
                 )}
               </ul>`
           : nothing
@@ -274,7 +294,7 @@ export class FlodeCleanup extends LitElement {
   }
 
   private renderButtons() {
-    const items = this.cleanable;
+    const items = this.cleanable.filter((item) => !this.isRunning(item));
     if (this.step === 'cleaning') {
       return html`<ha-button
         slot="primaryAction"
