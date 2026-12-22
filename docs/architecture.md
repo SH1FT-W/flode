@@ -14,7 +14,7 @@ FLODE is a visual editor for Home Assistant automations and scripts. It runs as 
 
 Three facts explain most of FLODE's design:
 
-1. **Home Assistant's configuration is the only truth.** FLODE has no database and no file format of its own. An automation opened in FLODE is read from Home Assistant's config API, and saving writes a complete automation back to that API. The only thing FLODE adds is a small block of layout metadata inside the automation's `variables:`, so cards come back where the user left them.
+1. **Home Assistant's configuration is the only truth.** An automation opened in FLODE is read from Home Assistant's config API, and saving writes a complete automation back to that API, with nothing of FLODE in it. The only thing FLODE keeps itself is the layout, in a small file of the integration (3.5), so cards come back where the user left them. Lose that file and the cards are arranged anew; no step depends on it.
 
 2. **FLODE has no runtime.** It never executes anything itself. Home Assistant runs the automation, exactly as it runs any other automation. "Run from here" sends a sequence of steps to Home Assistant with the same command Home Assistant's own editor uses for "Run action". What the canvas shows about a run is read from Home Assistant's trace.
 
@@ -44,12 +44,12 @@ The dependency direction is strictly downward: `frontend → ui-core → transpi
 
 Everything in FLODE sits on one loop:
 
-![Figure 1. The round trip. FLODE stores nothing of its own; the graph exists only while a flow is open.](images/architecture-round-trip.svg)
+![Figure 1. The round trip. FLODE stores only the layout; the graph exists only while a flow is open.](images/architecture-round-trip.svg)
 
 1. **Open.** The panel fetches the automation config (`GET config/automation/config/<id>`, or the script config). A blueprint automation first has its inputs substituted by Home Assistant (`blueprint/substitute`) for its cards; only its inputs, name and description can be changed (`flode-blueprint-inputs`).
-2. **Parse.** `YamlParser` turns the config into a `FlowGraph`: cards for triggers, conditions and steps, lines between them, positions from the saved metadata or from an automatic layout.
+2. **Parse.** `YamlParser` turns the config into a `FlowGraph`: cards for triggers, conditions and steps, lines between them, positions from the saved layout or from an automatic one.
 3. **Edit.** The canvas and the inspector change the graph through pure functions (`flow-model.ts`, `branch-view.ts`). Every change is a new immutable graph; the panel keeps the undo history per tab (section 8.3).
-4. **Transpile.** On save, `FlowTranspiler` validates the graph, analyses its shape and writes a complete automation config with one of two strategies, then adds `_flode_metadata` with the layout.
+4. **Transpile.** On save, `FlowTranspiler` validates the graph, analyses its shape and writes a complete automation config with one of two strategies, then adds `_flode_metadata` with the layout. The panel takes that block out again before saving and stores it in FLODE's own file (3.5).
 5. **Save.** The config goes back with `POST config/automation/config/<id>`. Home Assistant stores it in `automations.yaml` and reloads the automation. For scripts the same happens under `config/script/config/<id>`.
 
 Because the loop always goes through Home Assistant's own config format, an automation never "belongs" to FLODE. Open it in Home Assistant's editor, edit it there, come back: FLODE reads whatever is stored. Uninstall FLODE and every automation keeps working.
@@ -59,7 +59,10 @@ Because the loop always goes through Home Assistant's own config format, an auto
 | Topic | Files |
 |---|---|
 | Flow graph schemas | `packages/shared/src/schemas/{graph,nodes,edges,base}.ts` |
-| HA step schemas, metadata block | `packages/shared/src/schemas/ha-schemas.ts` |
+| HA step schemas, layout metadata | `packages/shared/src/schemas/ha-schemas.ts` |
+| Taking a layout block out of a config | `packages/shared/src/layout-block.ts` |
+| Reading and storing layouts, saving a flow | `packages/frontend/src/layout-store.ts`, `custom_components/flode/{layouts,websocket}.py` |
+| Removing old blocks from the YAML | `packages/frontend/src/layout-cleanup.ts`, `flode-cleanup.ts` |
 | Pass-through steps, internal keys | `packages/shared/src/schemas/raw-step.ts` |
 | Scripts and the hidden start node | `packages/shared/src/schemas/script.ts` |
 | Direction-independent geometry (`Axis`) | `packages/shared/src/axis.ts` |
@@ -153,35 +156,43 @@ The same exists for conditions and triggers FLODE cannot model (a condition from
 
 This is how FLODE keeps the promise of never losing part of an automation it opens. A step it does not understand is still a card, still movable, still enabled or disabled, and still saved as it was.
 
-### 3.5 The metadata block
+### 3.5 The layout and where it is kept
 
-The only thing FLODE adds to an automation is `_flode_metadata` inside `variables:`. Home Assistant treats it as an ordinary variable and ignores it.
+What FLODE knows about a flow beyond its steps is its layout:
 
 ```yaml
-variables:
-  _flode_metadata:
-    version: 1
-    graph_id: 3f2c…            # FlowGraph.id
-    graph_version: 1
-    strategy: native            # or state-machine
-    direction: down             # only when laid out top to bottom
-    nodes:                      # position of every node by id
-      trigger_0: { x: 0, y: 120 }
-      action_1: { x: 360, y: 120 }
-    branch_offsets:             # only moved branch cards (4.5)
-      "action_1::choose.0.sequence.1": { x: 0, y: -40 }
-    steps:                      # which node each top-level step came from
-      trigger/0: trigger_0
-      action/0: action_1
+version: 1
+graph_id: 3f2c…            # FlowGraph.id
+graph_version: 1
+strategy: native            # or state-machine
+direction: down             # only when laid out top to bottom
+nodes:                      # position of every node by id
+  trigger_0: { x: 0, y: 120 }
+  action_1: { x: 360, y: 120 }
+branch_offsets:             # only moved branch cards (4.5)
+  "action_1::choose.0.sequence.1": { x: 0, y: -40 }
+steps:                      # which node each top-level step came from
+  trigger/0: trigger_0
+  action/0: action_1
 ```
+
+**Where.** In `.storage/flode.layouts`, one entry per kind (automation, script) and config id, written with Home Assistant's `Store` by the integration (`layouts.py`). The panel reads and writes it with two websocket commands (9). Until 26.12.7 the layout was part of the automation, as `_flode_metadata` inside `variables:` (C.A.F.E.: `_cafe_metadata`). Such a block is still read, and is gone from the YAML with the next save. Nothing is rewritten in the background; "Remove FLODE leftovers" on the start page does it for all flows at once.
+
+**Which one counts.** A readable block in the YAML wins over the file. FLODE itself removes the block with every save, so a block that is there was written after the file's entry, or came back with its automation: after a downgrade to 26.12.7 and an update, from a window with the old panel still open, from a restored backup. Taking the file instead would silently drop the notes and positions made there. If the block cannot be read, the file counts. The clean-up follows the same rule: the block replaces an older entry in the file; an unreadable one is removed and the entry stays.
+
+**Order.** The YAML is saved first and alone decides whether the flow is saved. If the layout then cannot be stored, the panel says so and the tab stays unsaved, so saving again repeats it. While the file cannot be read, a flow that still has its block keeps it. If the running integration does not know the commands yet (files updated, Home Assistant not restarted), the block goes into the YAML as before.
+
+**When file and flow no longer match** (edited in Home Assistant's editor, another automation under the same id, a renamed script): the layout only ever places cards. Steps and lines come from the YAML alone; entries that match no step are ignored, and missing ones are computed (5.4). `isStoredVersion` compares steps and layout separately when it looks for changes made elsewhere. Entries whose automation is gone are removed after Home Assistant has started, and only when neither the YAML file nor the entity registry knows the id.
+
+**Cleaning up** (`layout-cleanup.ts`) handles one flow at a time: store the layout and read it back, read the config again, skip it if it is running, save it without the block, read it back and compare. Whatever fails in between, a flow has either its block or an entry in the file. Blocks in packages, in blueprints or in automations without an `id:` are only listed.
 
 `steps` is how a card gets its id back. While the strategies write the config, every step object is tagged with the node it came from (`tagStep` in `steps.ts`); afterwards `stepNodeIds` reads the tags off the top-level lists and records them by HA step path (`trigger/N`, `condition/N`, `action/N`; a script's conditions count as actions, because that is where its sequence keeps them). When the automation is opened again, the parser creates its nodes in the same order (triggers, top-level conditions, steps of the action list) and gives each node the id listed for its path, and with it the position stored under that id. Steps no single node stands for (an `if` of several `or`-ed conditions, a `parallel` fan-out) have no entry and take the next unclaimed id from `nodes`, in order, as every node did before `steps` existed. The strategy records the ids so that a drawn condition that became an `if` block, or a loop that became a `repeat`, hands its id and place to the block card (4.6).
 
 Two optional lists hold the drawings that are no steps: `notes` (`{id, x, y, width, height, text, color}`) and `frames` (`{id, x, y, width, height, title, color}`). They are canvas-only: not nodes of the graph, not seen by the transpiler, and an entry that fails its schema is dropped without losing the rest of the layout. A frame has no list of members; the cards whose middle lies inside it when it is picked up move along with it.
 
-If the metadata is missing (an automation written by hand or in HA's editor) or does not cover every node (changed in HA's editor since), positions are recomputed, see 5.4. The legacy key `_cafe_metadata` is read for automations saved by old versions.
+If the layout is missing (an automation written by hand or in HA's editor) or does not cover every node (changed in HA's editor since), positions are recomputed, see 5.4.
 
-The user's own variables sit next to the block and are preserved in `userVariables`.
+The user's own variables are preserved in `userVariables`. The transpiler still writes the layout as a block next to them: a FLODE file needs it, and so does an integration that has no file yet. `splitLayout` takes it out.
 
 ### 3.6 Legacy: expanded blocks
 
@@ -234,7 +245,7 @@ The canvas renders a branch card exactly like a flow card, with the same texts a
 | Exists in `graph.nodes` | yes | no |
 | Lines into and out of it are `graph.edges` | yes | no, drawn from the block's step |
 | Its step is stored | as the node's `data` | inside the block card's `_raw` step, at the path in its id |
-| Position | `node.position`, saved in `_flode_metadata.nodes` | computed; a manual move is an offset in `branchOffsets` |
+| Position | `node.position`, saved in the layout's `nodes` | computed; a manual move is an offset in `branchOffsets` |
 | Saved to HA as | one step of `actions:` (or `triggers:`/`conditions:`) | part of the block's step, unchanged in structure |
 
 In short: the step cards inside an `if` or `choose` are drawings of what the block already contains. One does not need to know HA's YAML to tell them apart on the canvas: a card is a branch card exactly when it sits in a lane behind an `if` or `choose` block. Understanding why they behave differently does come down to HA's nesting, though. The block's HA step is the only truth, and FLODE only ever edits that step.
@@ -265,7 +276,7 @@ And what does not work, with the reason:
 
 ### 4.5 Moved branch cards
 
-A branch card has no stored position. When the user drags one, FLODE stores how far it was moved from where it would otherwise be drawn, keyed by the card id, in `graph.branchOffsets`, which ends up in `_flode_metadata.branch_offsets`. Offsets follow renumbering when steps are inserted or removed before them, and offsets of steps that no longer exist are dropped on save (`withoutStaleOffsets`). If the saved layout is discarded and recomputed (5.4), the offsets go with it.
+A branch card has no stored position. When the user drags one, FLODE stores how far it was moved from where it would otherwise be drawn, keyed by the card id, in `graph.branchOffsets`, which ends up in the layout's `branch_offsets`. Offsets follow renumbering when steps are inserted or removed before them, and offsets of steps that no longer exist are dropped on save (`withoutStaleOffsets`). If the saved layout is discarded and recomputed (5.4), the offsets go with it.
 
 The lines to a moved branch step are routed around the cards (issues #31, #36): a step dragged left of or above its block gets a line that runs out past the block's "+", across the gap beside the cards, and back into the input.
 
@@ -285,7 +296,7 @@ The editor offers FLODE's own card types (3.2) as well as HA's blocks through HA
 
 So the cards a user draws do not necessarily come back as the same cards. They come back as what Home Assistant stored, drawn by the rules of section 4.2. Until the automation is reopened the editor keeps the drawn cards, and the automation behaves identically either way; the shape of the saved YAML is the same whether the user drew FLODE cards or used HA's blocks. What changes on reopening is editing: the then/else steps are branch cards with the possibilities of 4.4, and the inside of a repeat or parallel is edited in HA's nested editor. Appendix B shows a complete example.
 
-The cards that remain keep their ids and positions through this change: the `if` block takes the id and place of the condition card it was built from, the cards after it stay where they were (`_flode_metadata.steps`, 3.5). The former Yes/No cards become branch cards and get computed positions.
+The cards that remain keep their ids and positions through this change: the `if` block takes the id and place of the condition card it was built from, the cards after it stay where they were (the layout's `steps`, 3.5). The former Yes/No cards become branch cards and get computed positions.
 
 ### 4.7 The drawn graph
 
@@ -313,7 +324,7 @@ The lane geometry (where a branch's cards sit, where its line turns, how far a b
 ### 5.1 Steps
 
 1. **Load.** The YAML is parsed with js-yaml under Home Assistant's rules (`loadHaYaml` in `yaml.ts`: YAML 1.1 booleans and numbers, no timestamps, so `2026-10-01 10:00:00` stays the text it is). A list of automations is accepted; only the first one is opened, with a warning.
-2. **Metadata.** `_flode_metadata` (or the legacy `_cafe_metadata`) is read from `variables:` and validated. Everything else in `variables:` becomes `userVariables`.
+2. **Layout.** A readable block in `variables:`, else the layout passed in by the caller (3.5), validated. Everything else in `variables:` becomes `userVariables`.
 3. **Manual start.** An automation without triggers gets the hidden start node (3.7).
 4. **State machine?** If the actions are exactly FLODE's state machine shape (a `variables` step with `current_node` and `flow_context`, then a `repeat` of `choose` entries ending on `current_node == "END"`), and either the metadata says `strategy: state-machine` or the loop condition is FLODE's exact one, the automation is read back as a graph through the dispatcher (6.4). A state machine that was changed outside FLODE (a top-level condition added, another step) is kept as ordinary steps instead, with a note, so nothing is lost.
 5. **Structure.** Otherwise `parseAutomationStructure` walks the config (5.2).
@@ -377,7 +388,7 @@ The frontend turns validation errors into readable messages that name the card (
 3. **Analyse the topology** (6.2).
 4. **Pick a strategy**: the native one if it can handle the shape, otherwise the state machine. A caller can force one.
 5. **Generate** the config. Both strategies share `steps.ts`, so a node means the same step whichever one writes it.
-6. **Add `_flode_metadata`** with the positions and the strategy, next to the user's variables. (The editor's YAML view removes the block again before showing the text, so the user sees what HA's editor would show.)
+6. **Add `_flode_metadata`** with the positions and the strategy, next to the user's variables. (The panel removes the block again before saving and in the YAML view.)
 7. **Serialize** with HA's YAML style (two spaces, no line wrapping, double quotes where needed).
 
 The result carries `warnings` (for example "this flow contains cycles") that the editor shows before saving, and `strategy`. The chosen strategy is also recorded in the metadata; the editor does not announce it otherwise, but the saved automation shows it plainly in HA's editor (a state machine is a `repeat` with a `choose`).
@@ -557,18 +568,20 @@ Cards describe their step in plain language ("Bed light changes to On" rather th
 - **AI assistant and drafts**: built on Home Assistant's `ai_task.generate_data`, which uses whatever model the user configured in HA. FLODE never talks to an AI provider itself. A reply is parsed like any YAML; a proposed change is a preview until "Apply", then one undo step. Nothing is saved automatically.
 - **Relations (dependency map)**: works on the raw configs of all automations and scripts, not on FLODE graphs, so it also covers automations never opened in FLODE. It finds what each one listens to, checks and controls, which set each other off, conflicting controls of one entity, and references to entities that no longer exist.
 - **Merging automations**: several automations become one flow with prefixed node ids; clashing variable names inside Jinja templates are renamed with a tokenizer that only touches identifiers inside `{{ }}` and `{% %}`.
-- **Import and export**: HA YAML or a FLODE JSON file opens as a new draft; the YAML view shows what saving would write, without the metadata block.
+- **Import and export**: HA YAML or a FLODE JSON file opens as a new draft; the YAML view shows what saving writes. A FLODE file carries the layout with it; YAML pasted with an old block takes its positions from it.
 
 ## 9. The Home Assistant integration
 
-The Python side is deliberately tiny (about 150 lines):
+The Python side is deliberately small:
 
 - `config_flow.py`: a single config entry, created from the UI with no options.
 - `panel.py`: on setup it checks that the built `flode-panel.js` exists (a missing build fails the setup with a clear message instead of retrying), registers the `www` folder as a static path once per Home Assistant run, and registers a custom panel with `require_admin=True`. The module URL carries a timestamp so an update is picked up without clearing the browser cache.
-- `__init__.py`: sets up and unloads the panel.
-- `diagnostics.py`: the version and nothing personal.
+- `layouts.py`: the file with the layouts (3.5). It checks what comes in (size, depth, keys such as `__proto__`), reads back what it wrote, because Home Assistant's `Store` only logs a failed write, and removes entries of automations that are gone.
+- `websocket.py`: `flode/layout/get`, `flode/layout/set` and `flode/layout/blocks` (which automations and scripts still have a block), for admins only.
+- `__init__.py`: sets up and unloads the panel, and deletes the file when the integration is removed. Automations are never touched from here.
+- `diagnostics.py`: the version, how many layouts are stored, and nothing personal.
 
-There is no backend logic, no websocket command of FLODE's own and no storage. Everything the panel needs comes from Home Assistant's existing APIs:
+Everything else the panel needs comes from Home Assistant's existing APIs:
 
 | Purpose | API |
 |---|---|
@@ -606,7 +619,7 @@ No release goes out without a green run of `dev/gate/gate.sh` for exactly the co
 1. **static**: Biome, type check, all unit tests, build;
 2. **test HA**: copies the build into a test Home Assistant (`tools/ha-venv.sh`), restarts it, and loads every fixture that HA itself accepts plus a few gate flows (automations kept in `dev/gate/flows/` for the browser checks);
 3. **cards** (Chromium and WebKit): opens every automation like a user and checks for console errors, unexpected reloads, warnings about unread parts, and broken card texts;
-4. **roundtrip**: opens every flow (automations and scripts), saves it once as it is and once after moving one card, and after each save compares what Home Assistant stores with the original, apart from the metadata block and HA's own key migrations (`ha-equal.ts`, the same definition as the unit tests). Accepted differences are listed with a reason in `known.json`. This is the hard rule of 10.2 in the real editor and the real Home Assistant: not only the graph but the config Home Assistant stores must come back unchanged;
+4. **roundtrip**: opens every flow (automations and scripts), saves it once as it is and once after moving one card, and after each save compares what Home Assistant stores with the original, apart from HA's own key migrations (`ha-equal.ts`, the same definition as the unit tests). Nothing of FLODE may be in the YAML, and its file must have a place for every card. Accepted differences are listed with a reason in `known.json`. This is the hard rule of 10.2 in the real editor and the real Home Assistant: not only the graph but the config Home Assistant stores must come back unchanged;
 5. **actions**: select, duplicate, undo, redo, disable, tidy up, minimap, branch cards, add a step through HA's dialog and save, the runs view, a phone-sized window, the "What's new" sheet;
 6. **visual**: screenshots of typical automations in both browsers, compared with the last release; differences are shown to a person, never failed automatically.
 
@@ -637,7 +650,7 @@ Since October 2026 FLODE uses calendar versions `YY.M.N` (year, month, number of
 | **Native strategy** | Writes nested HA YAML: `conditions:`, `if/then/else`, `parallel`, `repeat`. Used for tree-shaped flows, which is nearly all of them. |
 | **State machine strategy** | Writes a `repeat` with a `choose` dispatcher and a `current_node` variable. Used for shapes HA's nesting cannot express. |
 | **Trigger-id routing** | `condition: trigger` nodes after the triggers that pick a path by which trigger fired; written as sequential `if` blocks. |
-| **Metadata block** | `_flode_metadata` in `variables:`: positions, branch offsets, direction, graph id, strategy. |
+| **Layout, layout block** | Positions, branch offsets, direction, notes, frames, graph id, strategy, kept in `.storage/flode.layouts`. As a block (`_flode_metadata` in `variables:`) up to 26.12.7 and in FLODE files. |
 | **Manual start, script start** | The hidden entry node of a script or of an automation without triggers. |
 | **Trace, step path** | HA's record of a run, keyed by paths such as `action/0/then/1`. |
 | **Run from here** | Executes a card and everything after it through HA's `execute_script`. |
@@ -691,24 +704,22 @@ edges
 
 On the canvas, `a4` is drawn as an "If" card with two outputs. "Then" has one branch card, `a4::then.0` (light.turn_off); "Else" is empty and runs straight to the end. Neither the branch card nor the lines around it are in the graph.
 
-Saving: the topology is a tree, so the native strategy writes `t0` as the trigger, promotes `c1` into `conditions:` (one output, right after the trigger, not a `_step`), writes `a2`, `d3` and the `if` block verbatim, and adds the metadata:
+Saving: the topology is a tree, so the native strategy writes `t0` as the trigger, promotes `c1` into `conditions:` (one output, right after the trigger, not a `_step`), writes `a2`, `d3` and the `if` block verbatim, and the layout goes into FLODE's file:
 
 ```yaml
-variables:
-  _flode_metadata:
-    version: 1
-    graph_id: …
-    graph_version: 1
-    strategy: native
-    nodes:
-      t0: { x: 0, y: 0 }
-      c1: { x: 360, y: 0 }
-      a2: { x: 720, y: 0 }
-      d3: { x: 1080, y: 0 }
-      a4: { x: 1440, y: 0 }
+version: 1
+graph_id: …
+graph_version: 1
+strategy: native
+nodes:
+  t0: { x: 0, y: 0 }
+  c1: { x: 360, y: 0 }
+  a2: { x: 720, y: 0 }
+  d3: { x: 1080, y: 0 }
+  a4: { x: 1440, y: 0 }
 ```
 
-Apart from that block the stored automation is the one above. If the user had edited the `light.turn_off` step on the branch card, only the `if` block's step would have changed, and it would still be written as one `if`.
+The stored automation is the one above. If the user had edited the `light.turn_off` step on the branch card, only the `if` block's step would have changed, and it would still be written as one `if`.
 
 ## Appendix B. A flow drawn in FLODE, saved and reopened
 
@@ -745,11 +756,14 @@ actions:
   - action: notify.notify
     data: { message: done }
 mode: single
-variables:
-  _flode_metadata:
-    nodes: { t: …, c: …, a: …, b: …, n: … }   # five positions
-    steps: { trigger/0: t, action/0: c, action/1: n }
-    strategy: native
+```
+
+and the layout:
+
+```yaml
+nodes: { t: …, c: …, a: …, b: …, n: … }   # five positions
+steps: { trigger/0: t, action/0: c, action/1: n }
+strategy: native
 ```
 
 The condition `c` was not promoted into `conditions:` because it has a No path. The merge point of its two outputs is `n`, so the `if` ends there and `n` follows it. The `if` step is recorded as coming from `c`.

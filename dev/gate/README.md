@@ -53,7 +53,8 @@ output ends with one line per step and the totals (`102 tests in all: 101 ok, 1 
    it twice, first **as it is** (nothing touched: the pure open → save path of the real
    editor), then after moving one card (layout only). After each save it compares what HA
    stores (`config/automation/config/<id>` or `config/script/config/<id>`) with the original
-   — apart from FLODE's layout metadata and HA's own migration of old keys. What "the same"
+   — apart from HA's own migration of old keys; FLODE's layout must be in its own file, for
+   every card, and nothing of it in the YAML. What "the same"
    means is defined once, in `packages/transpiler/src/ha-equal.ts` (the unit tests use the
    same definition); FLODE-internal keys (`_raw`, `_step`) in a stored config fail too.
    Accepted differences live under `roundtrip` in `known.json`, with the reason; a listed

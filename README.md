@@ -17,7 +17,7 @@
 
 FLODE shows your Home Assistant automations and scripts as a **flow you can read, test and understand**. Every step opens in Home Assistant's own editor, with the same forms, pickers and dialogs as in Settings. FLODE adds the canvas, so you see how it all connects.
 
-It saves exactly what Home Assistant's own editor would save: plain YAML, no server, no lock-in. Uninstall FLODE and every automation keeps working.
+It saves plain Home Assistant YAML through the same interface as Home Assistant's own editor and adds nothing of its own to it: no server, no lock-in. Card positions, notes and colors are kept in a separate file. [Uninstall](#uninstall) FLODE and every automation keeps working.
 
 ## What you get
 
@@ -144,6 +144,16 @@ Optional. If you have set up an AI in Home Assistant (Anthropic, OpenAI, Google 
 - Link straight to a diagram with `/flode?entity_id=automation.kitchen_lights` (or `script.…`), for example from a dashboard button, a table or a notification.
 - FLODE follows the language and theme of your Home Assistant profile: English, German, Dutch, French, Spanish, Italian, Portuguese and Simplified Chinese. Any other language, Traditional Chinese included, shows English.
 - Versions are `YY.M.N`: year, month and the number of the release in that month, without a leading "v". They count as newer than every 3.x version.
+
+<a id="uninstall"></a>
+## Uninstall
+
+Your automations and scripts keep working without FLODE, whatever you do here. Two steps leave nothing of it in them:
+
+1. **Clean up** (only if you used FLODE 26.12.7 or older, or C.A.F.E.). Those versions wrote card positions into the YAML, as a variable named `_flode_metadata` or `_cafe_metadata`. On FLODE's start page choose **⋮ > Remove FLODE leftovers from YAML**. FLODE lists what it found, moves the positions into its own file and removes only that block, one automation after another. Make a backup first: Home Assistant rewrites `automations.yaml` and `scripts.yaml` as on every save, so comments in them are lost.
+2. **Remove it.** Under **Settings > Devices & services > FLODE** choose **Delete**; this also deletes FLODE's file with the card positions (`.storage/flode.layouts`). Then remove FLODE in the Marketplace and restart Home Assistant.
+
+What the clean-up leaves alone, and says so: automations that are running at that moment (saving would stop them, look again later), and blocks it cannot change, such as in packages or in a blueprint. There you delete the `_flode_metadata` entry under `variables:` by hand. Runs that Home Assistant recorded before still show the old variable until newer runs replace them.
 
 <details>
 <summary>How it works</summary>

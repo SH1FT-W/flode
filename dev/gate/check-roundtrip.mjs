@@ -2,10 +2,11 @@
 // seeded flow: open it and save it twice —
 //   1. as it is (nothing touched: the pure parse → transpile path of the real editor),
 //   2. after moving one card (a layout-only change, as a user would),
-// and after each save compare what HA now stores with the original — apart from
-// FLODE's layout metadata and HA's own legacy-key migration (platform → trigger,
-// service → action …). What "the same" means is defined once, in
-// packages/transpiler/src/ha-equal.ts (the unit tests use the same definition).
+// and after each save compare what HA now stores with the original, apart from
+// HA's own legacy-key migration (platform → trigger, service → action …). The layout
+// must be in FLODE's own file, for every card, and nothing of it in the YAML. What
+// "the same" means is defined once, in packages/transpiler/src/ha-equal.ts (the unit
+// tests use the same definition).
 // The original is put back afterwards.
 import fs from 'node:fs';
 import {
@@ -27,6 +28,7 @@ import {
   rest,
   seededFlows,
   waitForPanel,
+  ws,
 } from './lib.mjs';
 
 const result = report('roundtrip');
@@ -56,6 +58,23 @@ async function touchNothing(page) {
   });
 }
 
+/** Nothing of FLODE is in the YAML, and its own file has a place for every card on the canvas. */
+async function checkLayout(page, flow, before, after, where) {
+  if (/_(flode|cafe)_metadata/.test(JSON.stringify(after)))
+    result.fail(`${where}: FLODE's layout is in the YAML`);
+  if ('variables' in after && !('variables' in before))
+    result.fail(`${where}: \`variables:\` was added`);
+  const { layout } = await ws({
+    type: 'flode/layout/get',
+    kind: flow.kind ?? 'automation',
+    config_id: flow.id,
+  });
+  const cards = await inPanel(page, (panel) => panel.flow.graph.nodes.map((node) => node.id));
+  const missing = cards.filter((id) => !layout?.nodes?.[id]);
+  if (cards.length === 0 || missing.length > 0)
+    result.fail(`${where}: FLODE's file has no place for ${missing.length} of ${cards.length} cards`);
+}
+
 /**
  * Makes the open flow unsaved with `dirty`, saves it like a user (the Save button) and
  * compares what HA stores with `before`. `where` names the pass in the report.
@@ -72,7 +91,7 @@ async function saveAndCompare(page, flow, before, dirty, where) {
     result.fail(`${where}: save did not finish`)
   );
   const after = await rest('GET', configRoute(flow));
-  if (!after.variables?._flode_metadata) result.fail(`${where}: saved without FLODE's layout`);
+  await checkLayout(page, flow, before, after, where);
   for (const key of internalKeysIn(after))
     result.fail(`${where}: FLODE-internal key saved at ${key}`);
   const diff = firstDifference(normalizeHaConfig(before), normalizeHaConfig(after));
