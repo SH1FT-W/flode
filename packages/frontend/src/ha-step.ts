@@ -6,10 +6,11 @@ import {
   createRawTriggerData,
   type FlowNode,
   HAConditionSchema,
-  HATriggerSchema,
   INTERNAL_CONDITION_KEYS,
   isDeviceAction,
   isPlainObject,
+  modeledTrigger,
+  modeledWaitTriggers,
 } from '@flode/shared';
 import type { NodeType } from './flow-model';
 import type { FlowKind } from './ha';
@@ -75,7 +76,11 @@ function actionStep(data: Record<string, unknown>): Record<string, unknown> {
     };
   }
   if ('stop' in data) {
-    return { ...common, stop: data.stop ?? '', ...(data.error === true ? { error: true } : {}) };
+    return {
+      ...common,
+      stop: data.stop ?? '',
+      ...(typeof data.error === 'boolean' ? { error: data.error } : {}),
+    };
   }
   const {
     service,
@@ -90,7 +95,9 @@ function actionStep(data: Record<string, unknown>): Record<string, unknown> {
     ...common,
     ...rest,
     action: service,
-    ...(isPlainObject(serviceData) && Object.keys(serviceData).length > 0
+    // A mapping, or one template that renders to it (`data: "{{ … }}"`)
+    ...(typeof serviceData === 'string' ||
+    (isPlainObject(serviceData) && Object.keys(serviceData).length > 0)
       ? { data: serviceData }
       : {}),
   };
@@ -127,6 +134,9 @@ function rawNodeToStep(node: FlowNode): Record<string, unknown> {
   }
 }
 
+/** The keys of a plain `variables` step (`note`: what HA's editor lets you write on any step). */
+const VARIABLES_KEYS = ['variables', 'alias', 'enabled', 'note', 'continue_on_error'];
+
 /**
  * A step coming back from HA's editor (or its add dialog) as a FLODE node.
  * Anything FLODE has no dedicated node for (choose, if, repeat, device
@@ -140,7 +150,7 @@ export function stepToNode(
 ): { type: NodeType; data: Record<string, unknown> } {
   if (kind === 'trigger') {
     // A trigger FLODE cannot model stays a pass-through (written back verbatim).
-    const trigger = HATriggerSchema.safeParse(step).success ? step : createRawTriggerData(step);
+    const trigger = modeledTrigger(step) ? step : createRawTriggerData(step);
     return { type: 'trigger', data: trigger };
   }
   if (kind === 'condition' || (typeof step.condition === 'string' && !('action' in step))) {
@@ -156,12 +166,18 @@ export function stepToNode(
       : createRawConditionData(step);
     return { type: 'condition', data: { ...condition, ...kept } };
   }
+  // Switched on and off by a template: FLODE's nodes hold plain on/off only.
+  if (step.enabled !== undefined && typeof step.enabled !== 'boolean')
+    return { type: 'action', data: createRawStepData(step) };
   if ('delay' in step) return { type: 'delay', data: step };
-  if ('wait_template' in step || 'wait_for_trigger' in step) return { type: 'wait', data: step };
-  if (
-    isPlainObject(step.variables) &&
-    Object.keys(step).every((k) => ['variables', 'alias', 'enabled'].includes(k))
-  ) {
+  if ('wait_template' in step || 'wait_for_trigger' in step) {
+    const modeled =
+      step.wait_for_trigger === undefined || modeledWaitTriggers(step.wait_for_trigger) !== null;
+    return modeled
+      ? { type: 'wait', data: step }
+      : { type: 'action', data: createRawStepData(step) };
+  }
+  if (isPlainObject(step.variables) && Object.keys(step).every((k) => VARIABLES_KEYS.includes(k))) {
     return { type: 'set_variables', data: step };
   }
   const service = step.action ?? step.service;

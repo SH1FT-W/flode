@@ -1,0 +1,34 @@
+# Fields that used to get lost on saving: HA's step notes, empty text, a cleared
+# conversation response, a wait for a trigger FLODE can't model, data as one template.
+alias: Notes and empty values
+description: ""
+mode: single
+triggers:
+  - trigger: state
+    entity_id: input_text.gate_missing
+    to: ""
+  - trigger: mqtt
+    topic: gate/empty
+    payload: ""
+conditions:
+  - condition: state
+    entity_id: input_text.gate_missing
+    state: ""
+actions:
+  - variables:
+      a: 1
+    note: Why this is set
+    continue_on_error: true
+  - set_conversation_response: Done
+    note: Said at the end
+  - set_conversation_response: null
+  - wait_for_trigger:
+      - trigger: state
+        entity_id: light.bed_light
+        from:
+          a: b
+        to: "on"
+    timeout: 5
+  - action: persistent_notification.create
+    data: "{{ {'message': 'Hi'} }}"
+    continue_on_error: false

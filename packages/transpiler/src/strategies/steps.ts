@@ -10,6 +10,7 @@ import type {
 import {
   buildRawCondition,
   buildRawStepAction,
+  cleanTrigger,
   getShorthandCondition,
   hasTimeout,
   INTERNAL_CONDITION_KEYS,
@@ -70,19 +71,6 @@ export function stepNodeIds(
   return ids;
 }
 
-/** State/event trigger keys where `null` means something in HA (`to: null` = state changes only, no attribute changes). */
-const MEANINGFUL_NULL_KEYS = new Set(['from', 'to', 'not_from', 'not_to']);
-
-/** A trigger without empty form leftovers — keeps the `null`s HA gives a meaning to. */
-export function cleanTrigger(data: object): Record<string, unknown> {
-  return Object.fromEntries(
-    Object.entries(data).filter(
-      ([key, value]) =>
-        value !== undefined && value !== '' && (value !== null || MEANINGFUL_NULL_KEYS.has(key))
-    )
-  );
-}
-
 /** The trigger a trigger node stands for; a pass-through trigger as it came. */
 export function buildTrigger(node: TriggerNode): Record<string, unknown> {
   return tagStep(buildRawStepAction(node.data) ?? cleanTrigger(node.data), node.id);
@@ -91,8 +79,8 @@ export function buildTrigger(node: TriggerNode): Record<string, unknown> {
 const INTERNAL_KEYS = new Set<string>(INTERNAL_CONDITION_KEYS);
 
 /**
- * One condition as HA reads it: FLODE's internal keys and empty form fields
- * dropped, the legacy `template` key written as `value_template`, nested
+ * One condition as HA reads it: FLODE's internal keys and unset fields dropped
+ * (`state: ''` stays, it asks for an empty text helper), the legacy `template` key written as `value_template`, nested
  * and/or/not conditions converted the same way (with their own alias).
  */
 function mapCondition(data: Record<string, unknown>, keepAlias: boolean): Record<string, unknown> {
@@ -100,7 +88,7 @@ function mapCondition(data: Record<string, unknown>, keepAlias: boolean): Record
   const out: Record<string, unknown> =
     data.condition === undefined ? {} : { condition: data.condition };
   for (const [key, value] of Object.entries(data)) {
-    if (INTERNAL_KEYS.has(key) || value === undefined || value === '') continue;
+    if (INTERNAL_KEYS.has(key) || value === undefined) continue;
     if (key === 'alias' && !keepAlias) continue;
     if (key === 'template') continue;
     if (key === 'conditions' && Array.isArray(value)) {
@@ -207,7 +195,7 @@ export function buildActionCall(node: ActionNode): Record<string, unknown> {
     return {
       stop: node.data.stop ?? '',
       ...common,
-      ...(node.data.error === true ? { error: true } : {}),
+      ...(typeof node.data.error === 'boolean' ? { error: node.data.error } : {}),
       ...disabled,
     };
   }
@@ -236,7 +224,7 @@ export function buildActionCall(node: ActionNode): Record<string, unknown> {
   if (typeof data === 'string' || (data && Object.keys(data).length > 0)) action.data = data;
   if (data_template) action.data_template = data_template;
   if (response_variable) action.response_variable = response_variable;
-  if (continue_on_error) action.continue_on_error = continue_on_error;
+  if (continue_on_error !== undefined) action.continue_on_error = continue_on_error;
   return { ...action, ...disabled };
 }
 

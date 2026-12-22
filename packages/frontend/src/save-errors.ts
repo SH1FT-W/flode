@@ -35,7 +35,11 @@ export interface FlowCheckError {
 const HA_REASONS: readonly { pattern: RegExp; key: StringKey; needsField?: boolean }[] = [
   { pattern: /required key not provided/i, key: 'saveErrRequired', needsField: true },
   { pattern: /at least one of/i, key: 'saveErrAtLeastOne' },
-  { pattern: /should be format|invalid time/i, key: 'saveErrFormat', needsField: true },
+  {
+    pattern: /should be format|expected HH:MM|invalid time/i,
+    key: 'saveErrFormat',
+    needsField: true,
+  },
   { pattern: /extra keys not allowed/i, key: 'saveErrExtra', needsField: true },
   { pattern: /entity id/i, key: 'saveErrEntity', needsField: true },
 ];
@@ -70,8 +74,9 @@ export function haErrorLocation(message: string): { path?: string; field?: strin
     .split('.')
     .filter(Boolean);
   const names = segments.filter((segment) => !/^\d+$/.test(segment));
-  const field = names.length > 1 ? names.at(-1) : undefined;
   const root = ROOTS[segments[0] ?? ''];
+  // A trigger's own check names just the field (`at[0]`); a list's name alone is no field.
+  const field = names.length > 1 || !root ? names.at(-1) : undefined;
   const steps = root ? [root] : [];
   // Step indexes and the nested lists that hold steps (`then`, `else`, `sequence` …).
   for (let i = 1; root && i < segments.length && /^\d+$/.test(segments[i] ?? ''); i += 2) {

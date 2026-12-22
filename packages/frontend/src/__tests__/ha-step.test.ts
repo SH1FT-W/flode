@@ -166,3 +166,33 @@ describe('platformDescription', () => {
     expect(platformDescription('trigger', { trigger: 'toString' }, descriptions)).toBeUndefined();
   });
 });
+
+describe('ha-step keeps what HA has (edit, duplicate, switch a branch step off)', () => {
+  const roundTrip = (step: Record<string, unknown>) => {
+    const { type, data } = stepToNode('action', step);
+    return { type, step: nodeToStep(node(type, data)) };
+  };
+
+  it('keeps service data given as one template', () => {
+    const step = { action: 'notify.x', data: "{{ {'message': 'Hi'} }}" };
+    expect(roundTrip(step)).toEqual({ type: 'action', step });
+  });
+
+  it('keeps an `enabled` given as a template', () => {
+    const step = { action: 'light.turn_on', enabled: "{{ is_state('a.b', 'on') }}" };
+    expect(roundTrip(step)).toEqual({ type: 'action', step });
+  });
+
+  it('keeps a wait step with a trigger FLODE cannot model', () => {
+    const step = {
+      wait_for_trigger: [{ trigger: 'mqtt', topic: 'a/b', payload: true }],
+      timeout: 5,
+    };
+    expect(roundTrip(step)).toEqual({ type: 'action', step });
+  });
+
+  it("keeps HA's note on a variables step, which stays a variables card", () => {
+    const step = { variables: { a: 1 }, note: 'Why', continue_on_error: true };
+    expect(roundTrip(step)).toEqual({ type: 'set_variables', step });
+  });
+});

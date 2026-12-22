@@ -33,6 +33,8 @@ import {
   isHACondition,
   isPlainObject,
   isTargetedPlatform,
+  modeledTrigger,
+  modeledWaitTriggers,
   validateGraphStructure,
   withManualStart,
   withUniqueEdgeIds,
@@ -129,9 +131,9 @@ function isVariablesAction(action: unknown): action is Record<string, unknown> {
   );
 }
 
-/** Returns true if the action is a set_conversation_response action */
+/** Returns true if the action sets a conversation response FLODE's node can hold (`null`, which clears it, is kept verbatim) */
 function isSetConversationResponseAction(action: unknown): action is Record<string, unknown> {
-  return typeof action === 'object' && action !== null && 'set_conversation_response' in action;
+  return isPlainObject(action) && typeof action.set_conversation_response === 'string';
 }
 
 /** Returns true if the action is a stop action */
@@ -143,6 +145,8 @@ function isStopAction(action: unknown): action is Record<string, unknown> {
 const EVENT_NODE_KEYS = ['alias', 'event', 'event_data', 'enabled'];
 /** The keys FLODE's stop node models — a step with any other key is kept verbatim. */
 const STOP_NODE_KEYS = ['alias', 'stop', 'error', 'enabled'];
+/** The keys FLODE's node for a conversation response models — a step with any other key is kept verbatim. */
+const CONVERSATION_NODE_KEYS = ['alias', 'set_conversation_response', 'enabled'];
 
 /** A step whose `enabled` is not a plain on/off (a template). */
 function hasTemplatedEnabled(step: unknown): boolean {
@@ -1710,38 +1714,20 @@ export class YamlParser {
       .filter((t) => typeof t === 'object' && t !== null)
       .map((trigger, index) => {
         const nodeId = getNextNodeId('trigger', `trigger/${index}`);
-        // No trigger type (a nested `triggers:` list, or a shape from a newer HA):
-        // the schema would make it a state trigger, so it is kept verbatim instead.
-        if (!('trigger' in trigger) && !('platform' in trigger)) {
+        const data = modeledTrigger(trigger);
+        if (!data) {
+          const issues = HATriggerSchema.safeParse(trigger).error?.issues;
+          if (issues)
+            warnings.push(`Trigger ${index} failed schema validation: ${JSON.stringify(issues)}`);
           return this.createFallbackTriggerNode(nodeId, trigger);
         }
-        try {
-          // Validate and parse trigger using HATriggerSchema
-          const result = HATriggerSchema.safeParse(trigger);
-          if (!result.success) {
-            warnings.push(
-              `Trigger ${index} failed schema validation: ${JSON.stringify(result.error.issues)}`
-            );
-            // Return a fallback TRIGGER node (not an action node) so the graph
-            // always has at least one trigger — allowing the import to succeed.
-            return this.createFallbackTriggerNode(nodeId, trigger);
-          }
-          const node: TriggerNode = {
-            id: nodeId,
-            type: 'trigger',
-            position: { x: 0, y: 0 },
-            data: result.data,
-          };
-          return node;
-        } catch (error) {
-          warnings.push(`Failed to parse trigger ${index}: ${error}`);
-          return this.createFallbackTriggerNode(nodeId, trigger);
-        }
+        const node: TriggerNode = { id: nodeId, type: 'trigger', position: { x: 0, y: 0 }, data };
+        return node;
       });
   }
 
   /**
-   * A trigger node for a trigger that failed `HATriggerSchema` validation:
+   * A trigger node for a trigger FLODE cannot model (`modeledTrigger`):
    * kept verbatim (see createRawTriggerData), so the graph still has its
    * trigger and the automation is written back unchanged.
    */
@@ -1940,15 +1926,17 @@ export class YamlParser {
       } else if (isVariablesAction(action)) {
         // Variables block - create set_variables node
         const nodeId = getNextNodeId('set_variables');
-        const act = action as Record<string, unknown>;
+        // Unknown keys stay with the node (HA's `note`, `continue_on_error`, a custom integration's)
+        const { alias, variables, enabled, ...extraProps } = action as Record<string, unknown>;
         const setVariablesNode: SetVariablesNode = {
           id: nodeId,
           type: 'set_variables',
           position: { x: 0, y: 0 },
           data: {
-            alias: typeof act.alias === 'string' ? act.alias : undefined,
-            variables: (act.variables as Record<string, unknown>) || {},
-            enabled: getNodeEnabled(typeof act.enabled === 'boolean' ? act.enabled : undefined),
+            ...extraProps,
+            alias: typeof alias === 'string' ? alias : undefined,
+            variables: (variables as Record<string, unknown>) || {},
+            enabled: getNodeEnabled(typeof enabled === 'boolean' ? enabled : undefined),
           },
         };
         nodes.push(setVariablesNode);
@@ -1984,7 +1972,6 @@ export class YamlParser {
         createEdgesFromCurrent(nodeId);
         currentNodeIds = [nodeId];
       } else if (isWaitAction(action)) {
-        const nodeId = getNextNodeId('wait');
         const act = action as Record<string, unknown>;
         // Use spread pattern to preserve unknown properties from custom integrations
         const {
@@ -1997,6 +1984,18 @@ export class YamlParser {
           ...extraProps
         } = act;
 
+        const waitTriggers =
+          waitForTrigger === undefined ? [] : modeledWaitTriggers(waitForTrigger);
+        if (waitTriggers === null) {
+          // One of its triggers has no place in a wait node: the step is kept verbatim
+          const nodeId = getNextNodeId('action');
+          nodes.push(this.createRawStepNode(nodeId, action));
+          createEdgesFromCurrent(nodeId);
+          currentNodeIds = [nodeId];
+          return;
+        }
+
+        const nodeId = getNextNodeId('wait');
         // Handle timeout as a string, seconds or object format
         let timeout: WaitNode['data']['timeout'];
         if (typeof timeoutValue === 'string' || typeof timeoutValue === 'number') {
@@ -2022,21 +2021,10 @@ export class YamlParser {
         if (typeof waitTemplate === 'string') {
           waitData.wait_template = waitTemplate;
         } else if (Array.isArray(waitForTrigger) || isPlainObject(waitForTrigger)) {
-          const parsedTriggers = [];
-          for (const trigger of [waitForTrigger].flat()) {
-            const result = HATriggerSchema.safeParse(trigger);
-            if (result.success) {
-              parsedTriggers.push(result.data);
-            } else {
-              warnings.push(
-                `Failed to parse a trigger inside wait_for_trigger: ${result.error.message}`
-              );
-            }
-          }
           // Keep the shape as written: one trigger mapping or a list
           waitData.wait_for_trigger = Array.isArray(waitForTrigger)
-            ? parsedTriggers
-            : parsedTriggers[0];
+            ? waitTriggers
+            : waitTriggers[0];
         }
 
         const waitNode: WaitNode = {
@@ -2628,7 +2616,10 @@ export class YamlParser {
           createEdgesFromCurrent(nodeId);
           currentNodeIds = [nodeId];
         }
-      } else if (isSetConversationResponseAction(action)) {
+      } else if (
+        isSetConversationResponseAction(action) &&
+        hasOnlyKeys(action, CONVERSATION_NODE_KEYS)
+      ) {
         // set_conversation_response action - convert to service call format
         const nodeId = getNextNodeId('action');
         const act = action as Record<string, unknown>;
@@ -2639,10 +2630,7 @@ export class YamlParser {
           data: {
             alias: typeof act.alias === 'string' ? act.alias : undefined,
             // Store the response as a special action
-            set_conversation_response:
-              typeof act.set_conversation_response === 'string'
-                ? act.set_conversation_response
-                : undefined,
+            set_conversation_response: act.set_conversation_response,
             enabled: getNodeEnabled(typeof act.enabled === 'boolean' ? act.enabled : undefined),
           },
         };
@@ -2660,7 +2648,7 @@ export class YamlParser {
           data: {
             alias: typeof act.alias === 'string' ? act.alias : undefined,
             stop: typeof act.stop === 'string' ? act.stop : '',
-            ...(act.error === true ? { error: true } : {}),
+            ...(typeof act.error === 'boolean' ? { error: act.error } : {}),
             enabled: getNodeEnabled(typeof act.enabled === 'boolean' ? act.enabled : undefined),
           },
         };

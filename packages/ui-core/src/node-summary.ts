@@ -934,6 +934,7 @@ function summarizeRawStep(step: Record<string, unknown>, ctx: SummaryContext): N
   const block = haBlockType(step);
   if (block) return summarizeHaBlock(block, step, ctx);
   if (typeof step.stop === 'string') return summarizeStop(step, ctx);
+  if (step.wait_for_trigger !== undefined) return summarizeWait(step, ctx);
   const entry = Object.entries(step).find(([key]) => key !== 'alias' && key !== 'enabled');
   const [key, value] = entry ?? ['', undefined];
   const text = asString(value);

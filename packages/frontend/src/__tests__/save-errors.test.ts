@@ -1,4 +1,4 @@
-import type { FlowGraph } from '@flode/shared';
+import type { FlowGraph, FlowNode } from '@flode/shared';
 import { describe, expect, it } from 'vitest';
 import { mergeWarningsHeading } from '../merge-warnings';
 import { describeFlowCheckErrors, describeHaSaveError, haErrorLocation } from '../save-errors';
@@ -67,6 +67,23 @@ describe('a refused save, explained', () => {
     );
     expect(problem.issue?.nodeId).toBe('trigger_mv99');
     expect(problem.issue?.text).toContain('Ungültiges Format bei „offset“');
+  });
+
+  it('explains a time trigger without a time', () => {
+    const empty: FlowNode = {
+      id: 'trigger_t',
+      type: 'trigger',
+      position: { x: 0, y: 0 },
+      data: { trigger: 'time', at: '' },
+    };
+    const problem = describeHaSaveError(
+      "Message malformed: Expected HH:MM, HH:MM:SS, an Entity ID with domain 'input_datetime' or 'sensor', a combination of a timestamp sensor entity and an offset, or Limited Template at 'at[0]'",
+      { ...graph, nodes: [...graph.nodes, empty] },
+      'automation',
+      { language: 'de' }
+    );
+    expect(problem.issue?.nodeId).toBe('trigger_t');
+    expect(problem.issue?.text).toContain('Ungültiges Format bei „at“');
   });
 
   it('keeps messages that are not config checks as they are', () => {
