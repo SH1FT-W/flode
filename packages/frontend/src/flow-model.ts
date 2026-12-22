@@ -131,8 +131,11 @@ export interface ConnectRequest {
   target: string;
 }
 
+/** What can stand in the way of a connection. */
+export type ConnectionError = 'self' | 'missing' | 'trigger-target' | 'duplicate';
+
 /** Why a connection is refused (`null` = allowed). */
-export function connectionError(graph: FlowGraph, request: ConnectRequest): string | null {
+export function connectionError(graph: FlowGraph, request: ConnectRequest): ConnectionError | null {
   if (request.source === request.target) return 'self';
   const target = graph.nodes.find((n) => n.id === request.target);
   const source = graph.nodes.find((n) => n.id === request.source);

@@ -337,6 +337,50 @@ describe('canvas in the DOM', () => {
     expect(await ranLines(['none'], ['block_1', 'after_1'])).toBe(1);
   });
 
+  it('says while a line is dragged which cards take it, and why one does not', async () => {
+    const loose: FlowNode = { ...action, id: 'action_2', position: { x: 720, y: 0 } };
+    const canvas = await mountCanvas(graphOf([trigger, action, loose], small.edges));
+    const card = (id: string) =>
+      canvas.shadowRoot?.querySelector(`.node[data-node-id="${id}"]`)?.classList;
+    const reason = () => canvas.shadowRoot?.querySelector('.drop-reason')?.textContent?.trim();
+    const dragTo = async (x: number, y: number) => {
+      canvas.connecting = {
+        pointerId: 1,
+        source: 'action_1',
+        sourceHandle: null,
+        start: { x: 620, y: 46 },
+        cursor: { x, y },
+      };
+      await canvas.updateComplete;
+    };
+    expect(card('action_2')?.contains('takes')).toBe(false);
+    await dragTo(800, 40);
+    expect(card('action_2')?.contains('takes')).toBe(true);
+    expect(card('action_2')?.contains('over')).toBe(true);
+    expect(card('trigger_1')?.contains('refuses')).toBe(true);
+    expect(reason()).toBeUndefined();
+    await dragTo(50, 40);
+    expect(reason()).toBe(t('en', 'connTrigger'));
+    canvas.connecting = null;
+    await canvas.updateComplete;
+    expect(card('trigger_1')?.contains('refuses')).toBe(false);
+    expect(reason()).toBeUndefined();
+  });
+
+  it('refuses the steps of a branch, and into a branch a card tied in elsewhere', async () => {
+    const canvas = await mountCanvas(withBlock);
+    const inBranch = branchCardId('block_1', ['default', 0]);
+    const dropped = (source: string, sourceHandle: string | null, target: string) =>
+      canvas['dropError'](
+        { pointerId: 1, source, sourceHandle, start: { x: 0, y: 0 }, cursor: { x: 0, y: 0 } },
+        target
+      );
+    expect(dropped('trigger_1', null, inBranch)).toBe('in-branch');
+    expect(dropped(inBranch, null, 'after_1')).toBe('not-into-branch');
+    expect(dropped(inBranch, null, 'trigger_1')).toBe('trigger-target');
+    expect(dropped('trigger_1', null, 'block_1')).toBe('duplicate');
+  });
+
   it('never deletes the picked card from another focused card', async () => {
     const canvas = await mountCanvas(small);
     canvas.selectedId = 'trigger_1';

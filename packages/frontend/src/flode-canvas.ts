@@ -53,6 +53,7 @@ import {
   acrossPoints,
   type Bounds,
   backCrossing,
+  type ConnectionError,
   cardAtInput,
   connect,
   connectionError,
@@ -95,7 +96,7 @@ import {
 } from './node-meta';
 import type { CardIssue } from './save-errors';
 import { isTyping } from './shortcuts';
-import { t } from './strings';
+import { type StringKey, t } from './strings';
 import './flode-run-result';
 import { resultBadge, resultIcon, resultLines } from './flode-run-result';
 import type { CardRun, RunMark } from './run-results';
@@ -225,6 +226,19 @@ interface ConnectState {
   cursor: { x: number; y: number };
 }
 
+/** Why a line can't end on a card: the flow's rules, and those of the branches of a block. */
+type DropError = ConnectionError | 'in-branch' | 'not-into-branch';
+
+const DROP_REASONS: Record<DropError, StringKey> = {
+  self: 'connSelf',
+  // Can't happen on a drawn card.
+  missing: 'connSelf',
+  'trigger-target': 'connTrigger',
+  duplicate: 'connDuplicate',
+  'in-branch': 'connInBranch',
+  'not-into-branch': 'connNotIntoBranch',
+};
+
 /** "Add a card here": after a card's handle (+ button, dropped connection) and/or at a flow position. */
 export interface AddAt {
   source?: string;
@@ -253,6 +267,9 @@ export interface CanvasMenuDetail {
 
 /** Flow units a connection must be dragged before dropping it on empty canvas offers a new card. */
 const DROP_DISTANCE = 40;
+const NO_DROPS: Map<string, DropError | null> = new Map();
+/** Widest the reason beside the pointer gets. */
+const REASON_WIDTH = 260;
 
 /** Keeps receiving move/up events for this pointer even outside the element. */
 /** A contextmenu raised by a touch (Android's long press). */
@@ -420,6 +437,12 @@ export class FlodeCanvas extends LitElement {
     original: FlowGraph;
     bends: Point[];
     moved: boolean;
+  } | null = null;
+  private drops: {
+    graph: FlowGraph;
+    source: string;
+    handle: string | null;
+    errors: Map<string, DropError | null>;
   } | null = null;
   private panZoom: PanZoomInstance | null = null;
   private minimapControl: XYMinimapInstance | null = null;
@@ -1408,15 +1431,65 @@ export class FlodeCanvas extends LitElement {
       }
       return;
     }
+    if (this.dropError(connecting, target.id) !== null) return;
+    const adopted = branch ? adoptIntoBranch(this.graph, branch, target.id) : null;
+    this.emitGraph(adopted ?? connect(this.graph, { source, sourceHandle, target: target.id }));
+  }
+
+  /** Why the line being dragged can't end on card `target`; null when it can. */
+  private dropError({ source, sourceHandle }: ConnectState, target: string): DropError | null {
+    if (source === target) return 'self';
     // Steps inside a branch are added with its "+", not connected into.
-    if (this.view.cards.has(target.id)) return;
-    if (branch) {
-      const adopted = adoptIntoBranch(this.graph, branch, target.id);
-      if (adopted) this.emitGraph(adopted);
-      return;
-    }
-    const request = { source, sourceHandle, target: target.id };
-    if (connectionError(this.graph, request) === null) this.emitGraph(connect(this.graph, request));
+    if (this.view.cards.has(target)) return 'in-branch';
+    const branch = branchInsertAt(this.view, source, sourceHandle);
+    if (!branch) return connectionError(this.graph, { source, sourceHandle, target });
+    if (this.graph.nodes.find((n) => n.id === target)?.type === 'trigger') return 'trigger-target';
+    return adoptIntoBranch(this.graph, branch, target) ? null : 'not-into-branch';
+  }
+
+  /** The answer per card for the line being dragged: worked out once, not on every move of the pointer. */
+  private dropErrors(): Map<string, DropError | null> {
+    const { connecting, graph } = this;
+    if (!connecting) return NO_DROPS;
+    const { source, sourceHandle } = connecting;
+    const known = this.drops;
+    if (known?.graph === graph && known.source === source && known.handle === sourceHandle)
+      return known.errors;
+    const errors = new Map(
+      this.shownGraph().nodes.map((n) => [n.id, this.dropError(connecting, n.id)] as const)
+    );
+    this.drops = { graph, source, handle: sourceHandle, errors };
+    return errors;
+  }
+
+  /** While a line is dragged: which cards take it, and what the one under the pointer says. */
+  private dropClass(id: string, over: string | undefined): string {
+    const { connecting } = this;
+    if (!connecting || connecting.source === id) return '';
+    const takes = this.dropErrors().get(id) === null;
+    return `${takes ? 'takes' : 'refuses'} ${over === id ? 'over' : ''}`;
+  }
+
+  /** Why the card under the pointer doesn't take the line, above the pointer (a finger would cover it below). */
+  private renderDropReason(over: string | undefined) {
+    const { connecting } = this;
+    const error = over && connecting ? this.dropErrors().get(over) : null;
+    if (!connecting || !error) return nothing;
+    const { cursor, start } = connecting;
+    // The drag begins on its own card: no word about that until it comes back.
+    if (error === 'self' && Math.hypot(cursor.x - start.x, cursor.y - start.y) < DROP_DISTANCE)
+      return nothing;
+    const { x, y, zoom } = this.viewport;
+    const half = Math.min(REASON_WIDTH, this.paneSize.width - 16) / 2;
+    const left = Math.max(half + 8, Math.min(x + cursor.x * zoom, this.paneSize.width - half - 8));
+    const top = y + cursor.y * zoom;
+    return html`<div
+      class="drop-reason ${top < 70 ? 'below' : ''}"
+      role="status"
+      style="left: ${left}px; top: ${top}px"
+    >
+      <ha-icon icon="mdi:link-off"></ha-icon>${t(this.hass?.language ?? 'en', DROP_REASONS[error])}
+    </div>`;
   }
 
   // ---- keyboard / pane ---------------------------------------------------
@@ -1726,7 +1799,7 @@ export class FlodeCanvas extends LitElement {
     return { at: `top: ${at}px`, label: `top: ${at}px` };
   }
 
-  private renderNode(node: FlowNode, isEntry = false) {
+  private renderNode(node: FlowNode, isEntry = false, over?: string) {
     const { color, tint } = this.cardColor(node);
     const language = this.hass?.language ?? 'en';
     const { handles, height } = cardShape(this.view, node);
@@ -1769,7 +1842,7 @@ export class FlodeCanvas extends LitElement {
     ].filter(Boolean);
     return html`
       <div
-        class="node nopan ${branches ? 'branching' : ''} ${twoWay ? 'two-way' : ''} ${this.view.cards.has(node.id) ? 'branch-step' : ''} ${kindIsKey(node) ? 'kind-key' : ''} ${detailFirst ? 'detail-first' : ''} ${issues.length > 0 ? 'faulty' : ''} ${selected ? 'selected' : ''} ${off ? 'off' : ''} ${ends ? `ends ${ends}` : ''} ${this.drag?.id === node.id ? 'dragging' : ''} ${tint ? 'tinted' : ''} ${this.runClass(node.id)}"
+        class="node nopan ${branches ? 'branching' : ''} ${twoWay ? 'two-way' : ''} ${this.view.cards.has(node.id) ? 'branch-step' : ''} ${kindIsKey(node) ? 'kind-key' : ''} ${detailFirst ? 'detail-first' : ''} ${issues.length > 0 ? 'faulty' : ''} ${selected ? 'selected' : ''} ${off ? 'off' : ''} ${ends ? `ends ${ends}` : ''} ${this.drag?.id === node.id ? 'dragging' : ''} ${tint ? 'tinted' : ''} ${this.runClass(node.id)} ${this.dropClass(node.id, over)}"
         style="transform: translate(${node.position.x}px, ${node.position.y}px); height: ${height}px; --node-color: ${color}${tint ? `; --card-tint: ${tint}` : ''}"
         data-node-id=${node.id}
         title=${run ? nothing : lines.join('\n')}
@@ -1859,6 +1932,7 @@ export class FlodeCanvas extends LitElement {
     this.issues = new Map(
       (shown?.nodes ?? []).map((node) => [node.id, nodeIssues(node, this.hass, created)])
     );
+    const over = this.connecting ? this.nodeAt(this.connecting.cursor)?.id : undefined;
     return html`
       <div
         class="pane"
@@ -1893,7 +1967,7 @@ export class FlodeCanvas extends LitElement {
             ${this.renderConnectionPreview()}
           </svg>
           ${loops.map((frame) => this.renderLoopLabel(frame))}
-          ${shown?.nodes.map((node) => this.renderNode(node, entries.has(node.id)))}
+          ${shown?.nodes.map((node) => this.renderNode(node, entries.has(node.id), over))}
           ${tails.map(([id, tail]) => this.renderTail(id, tail))}
           ${this.graph ? this.renderAnnotations('notes') : nothing} ${this.renderMarquee()}
           ${this.renderTintPicker()}
@@ -1905,6 +1979,7 @@ export class FlodeCanvas extends LitElement {
         }
       </div>
       ${this.renderSelectionBar()} ${this.renderMinimap(shown)} ${this.renderRunResult()}
+      ${this.renderDropReason(over)}
     `;
   }
 
@@ -2299,6 +2374,52 @@ export class FlodeCanvas extends LitElement {
     }
     .node.run-active {
       box-shadow: 0 0 0 3px var(--primary-color);
+    }
+    /* A line is being dragged: cards that take it show their input, the others step back. */
+    .node.takes .handle.target {
+      border-color: var(--primary-color);
+      background: var(--primary-color);
+      transform: scale(1.3);
+    }
+    .node.takes.over {
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary-color) 40%, transparent);
+    }
+    .node.refuses {
+      opacity: 0.45;
+    }
+    .node.refuses.over {
+      opacity: 0.8;
+      border-color: var(--error-color, #db4437);
+      border-style: dashed;
+    }
+    .drop-reason {
+      position: absolute;
+      z-index: 6;
+      box-sizing: border-box;
+      width: max-content;
+      max-width: min(${REASON_WIDTH}px, calc(100% - 16px));
+      transform: translate(-50%, calc(-100% - 22px));
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.35;
+      color: var(--primary-text-color);
+      background: var(--card-background-color);
+      border: 1px solid var(--error-color, #db4437);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+      --mdc-icon-size: 18px;
+      pointer-events: none;
+    }
+    .drop-reason.below {
+      transform: translate(-50%, 26px);
+    }
+    .drop-reason ha-icon {
+      flex: none;
+      color: var(--error-color, #db4437);
     }
     .node.dragging {
       cursor: grabbing;
