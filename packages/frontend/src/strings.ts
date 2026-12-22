@@ -420,6 +420,61 @@ const STRINGS = {
     type_delay: 'Verzögerung',
     type_wait: 'Warten',
     type_set_variables: 'Variablen',
+    // The layout file, and cleaning up what earlier versions left in the YAML.
+    layoutUnreadTitle: 'Kartenpositionen nicht gelesen',
+    layoutUnreadText:
+      'FLODE konnte seine Datei mit den Kartenpositionen, Notizen und Farben nicht lesen und hat die Karten neu angeordnet. Die Schritte sind vollständig. Lade die Seite neu, bevor du speicherst.',
+    layoutNotSaved:
+      'In Home Assistant gespeichert. Nur Kartenpositionen, Notizen und Farben noch nicht, speichere bitte noch einmal:',
+    cleanupMenu: 'FLODE-Reste im YAML entfernen …',
+    cleanupTitle: 'FLODE-Reste entfernen',
+    cleanupLooking: 'Automationen und Skripte werden durchsucht …',
+    cleanupIntro:
+      'Frühere Versionen haben Kartenpositionen, Notizen und Farben als Variable „_flode_metadata“ in deine Automationen und Skripte geschrieben. FLODE übernimmt sie in eine eigene Datei und entfernt nur diesen Block. Deine Schritte und eigenen Variablen bleiben, wie sie sind.',
+    cleanupBackup:
+      'Lege vorher am besten eine Sicherung an. Home Assistant schreibt automations.yaml und scripts.yaml dabei neu, wie bei jedem Speichern im eigenen Editor; Kommentare darin gehen verloren. Wartet ein Auslöser gerade eine Zeit ab („für 10 Minuten“), beginnt sie von vorn.',
+    cleanupBackupOpen: 'Sicherungen',
+    cleanupFound: 'Wird aufgeräumt ({n})',
+    cleanupByHand: 'Bleibt vorerst ({n})',
+    cleanupYaml:
+      'Steht nicht in automations.yaml oder scripts.yaml, sondern in einer anderen Datei. Entferne den Block dort selbst.',
+    cleanupId:
+      'Hat keine „id“, nur eine Zahl als „id“, oder die „id“ kommt doppelt vor. Entferne den Block in der Datei selbst.',
+    cleanupInclude:
+      'In derselben Datei steht „!include“ oder „!env_var“. Home Assistant würde das beim Speichern durch den Inhalt ersetzen. Entferne den Block dort selbst.',
+    cleanupValue:
+      'Enthält einen Wert, der sich beim Speichern ändern würde, zum Beispiel eine sehr lange Zahl. Entferne den Block in der Datei selbst.',
+    cleanupNoRead:
+      'Home Assistant kann die Datei nicht lesen, zum Beispiel wegen „!secret“. Entferne den Block dort selbst.',
+    cleanupEntity:
+      'Ob das Skript gerade läuft, ist unklar, weil Home Assistant nicht geantwortet hat. Suche später noch einmal.',
+    cleanupTurnsOn: 'Ist ausgeschaltet, würde beim Speichern aber eingeschaltet (initial_state).',
+    cleanupTurnsOff: 'Ist eingeschaltet, würde beim Speichern aber ausgeschaltet (initial_state).',
+    cleanupStateUnclear:
+      'Ob das Speichern sie ein- oder ausschalten würde, ist unklar (initial_state).',
+    cleanupBlueprint:
+      'Aus einem Blueprint. Der Block steht im Blueprint oder in dieser Automation, entferne ihn dort selbst.',
+    cleanupNewId:
+      'Hat gerade erst eine „id“ bekommen. Starte Home Assistant neu und räume dann noch einmal auf.',
+    cleanupUnreadable: 'Home Assistant kann {files} nicht lesen. Dort könnten noch Reste stehen.',
+    cleanupNothing: 'Keine Reste gefunden.',
+    cleanupUninstall:
+      'FLODE lässt sich jetzt ohne Reste entfernen, unter Einstellungen > Geräte & Dienste. Dabei gehen auch Notizen, Rahmen, Farben und Kartenpositionen verloren.',
+    cleanupStart: 'Aufräumen ({n})',
+    cleanupStop: 'Anhalten',
+    cleanupProgress: '{n} von {total} erledigt',
+    cleanupResult: '{n} von {total} aufgeräumt.',
+    cleanupAgainHint: 'Die übrigen sind unverändert.',
+    cleanupAgain: 'Erneut suchen',
+    cleanupDone: 'Aufgeräumt',
+    cleanupGone: 'Schon ohne Reste',
+    cleanupRunning: 'Läuft gerade, wird ausgelassen',
+    cleanupRunningNow: 'Läuft gerade, wird ausgelassen ({n})',
+    cleanupRunningHint:
+      'Speichern würde den laufenden Durchgang beenden. Räume später noch einmal auf.',
+    cleanupFailed: 'Nicht aufgeräumt:',
+    cleanupRestart:
+      'Starte Home Assistant neu, dann ist das Update von FLODE vollständig und du kannst hier aufräumen.',
     welcomeTitle: 'Willkommen bei FLODE',
     welcomeFlowTitle: 'Automationen als Flow',
     welcomeFlowText:
@@ -849,6 +904,58 @@ const STRINGS = {
     type_delay: 'Delay',
     type_wait: 'Wait',
     type_set_variables: 'Variables',
+    // The layout file, and cleaning up what earlier versions left in the YAML.
+    layoutUnreadTitle: 'Card positions not read',
+    layoutUnreadText:
+      "FLODE couldn't read its file with the card positions, notes and colors and arranged the cards anew. The steps are complete. Reload the page before you save.",
+    layoutNotSaved:
+      'Saved in Home Assistant. Only card positions, notes and colors are not stored yet, please save once more:',
+    cleanupMenu: 'Remove FLODE leftovers from YAML …',
+    cleanupTitle: 'Remove FLODE leftovers',
+    cleanupLooking: 'Looking through automations and scripts …',
+    cleanupIntro:
+      'Earlier versions wrote card positions, notes and colors into your automations and scripts, as a variable named "_flode_metadata". FLODE moves them into a file of its own and removes only that block. Your steps and your own variables stay as they are.',
+    cleanupBackup:
+      'Better make a backup first. Home Assistant writes automations.yaml and scripts.yaml anew, as with every save in its own editor; comments in them are lost. A trigger that is waiting for a time to pass ("for 10 minutes") starts waiting anew.',
+    cleanupBackupOpen: 'Backups',
+    cleanupFound: 'To be cleaned up ({n})',
+    cleanupByHand: 'Stays for now ({n})',
+    cleanupYaml:
+      'Not in automations.yaml or scripts.yaml but in another file. Remove the block there yourself.',
+    cleanupId:
+      'Has no "id", only a number as "id", or the "id" is used twice. Remove the block in the file yourself.',
+    cleanupInclude:
+      'The same file has "!include" or "!env_var" in it. Home Assistant would replace that with its content when saving. Remove the block there yourself.',
+    cleanupValue:
+      'Has a value that would change when saved, such as a very long number. Remove the block in the file yourself.',
+    cleanupNoRead:
+      'Home Assistant can\'t read the file, for example because of "!secret". Remove the block there yourself.',
+    cleanupEntity:
+      "Home Assistant didn't answer, so it is unclear whether the script is running. Look again later.",
+    cleanupTurnsOn: 'Is switched off, but saving would switch it on (initial_state).',
+    cleanupTurnsOff: 'Is switched on, but saving would switch it off (initial_state).',
+    cleanupStateUnclear: 'It is unclear whether saving would switch it on or off (initial_state).',
+    cleanupBlueprint:
+      'Made from a blueprint. The block is in the blueprint or in this automation, remove it there yourself.',
+    cleanupNewId: 'Has only just got an "id". Restart Home Assistant and clean up again.',
+    cleanupUnreadable: "Home Assistant can't read {files}. There may be leftovers in it.",
+    cleanupNothing: 'No leftovers found.',
+    cleanupUninstall:
+      'FLODE can now be removed without a trace, under Settings > Devices & services. Notes, frames, colors and card positions are lost with it.',
+    cleanupStart: 'Clean up ({n})',
+    cleanupStop: 'Stop',
+    cleanupProgress: '{n} of {total} done',
+    cleanupResult: '{n} of {total} cleaned up.',
+    cleanupAgainHint: 'The others are unchanged.',
+    cleanupAgain: 'Look again',
+    cleanupDone: 'Cleaned up',
+    cleanupGone: 'Has no leftovers any more',
+    cleanupRunning: 'Running right now, left out',
+    cleanupRunningNow: 'Running right now, left out ({n})',
+    cleanupRunningHint: 'Saving would stop the current run. Clean up again later.',
+    cleanupFailed: 'Not cleaned up:',
+    cleanupRestart:
+      'Restart Home Assistant to complete the update of FLODE, then you can clean up here.',
     welcomeTitle: 'Welcome to FLODE',
     welcomeFlowTitle: 'Automations as a flow',
     welcomeFlowText:

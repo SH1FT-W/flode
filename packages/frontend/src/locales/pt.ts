@@ -412,6 +412,58 @@ export const pt: Strings = {
   type_delay: 'Atraso',
   type_wait: 'Aguardar',
   type_set_variables: 'Variáveis',
+  // The layout file, and cleaning up what earlier versions left in the YAML.
+  layoutUnreadTitle: 'Posições dos cartões não lidas',
+  layoutUnreadText:
+    'O FLODE não conseguiu ler o seu ficheiro com as posições dos cartões, as notas e as cores e voltou a dispor os cartões. Os passos estão completos. Recarregue a página antes de guardar.',
+  layoutNotSaved:
+    'Guardado no Home Assistant. Faltam só as posições dos cartões, as notas e as cores, guarde mais uma vez:',
+  cleanupMenu: 'Remover restos do FLODE do YAML …',
+  cleanupTitle: 'Remover restos do FLODE',
+  cleanupLooking: 'A procurar em automações e scripts …',
+  cleanupIntro:
+    'As versões anteriores escreviam as posições dos cartões, as notas e as cores nas suas automações e scripts, como variável "_flode_metadata". O FLODE passa-as para um ficheiro próprio e remove apenas esse bloco. Os seus passos e as suas próprias variáveis ficam como estão.',
+  cleanupBackup:
+    'É melhor fazer primeiro uma cópia de segurança. O Home Assistant volta a escrever automations.yaml e scripts.yaml, como sempre que guarda no seu editor; os comentários neles perdem-se. Se um acionador estiver à espera que passe um tempo ("durante 10 minutos"), a espera recomeça.',
+  cleanupBackupOpen: 'Cópias',
+  cleanupFound: 'A limpar ({n})',
+  cleanupByHand: 'Fica por enquanto ({n})',
+  cleanupYaml:
+    'Não está em automations.yaml nem em scripts.yaml, mas noutro ficheiro. Remova lá o bloco.',
+  cleanupId:
+    'Não tem "id", tem apenas um número como "id", ou o "id" está repetido. Remova o bloco no ficheiro.',
+  cleanupInclude:
+    'O mesmo ficheiro contém "!include" ou "!env_var". Ao guardar, o Home Assistant substituiria isso pelo conteúdo. Remova lá o bloco.',
+  cleanupValue:
+    'Contém um valor que mudaria ao guardar, por exemplo um número muito longo. Remova o bloco no ficheiro.',
+  cleanupNoRead:
+    'O Home Assistant não consegue ler o ficheiro, por exemplo por causa de "!secret". Remova lá o bloco.',
+  cleanupEntity:
+    'O Home Assistant não respondeu, por isso não se sabe se o script está em execução. Procure de novo mais tarde.',
+  cleanupTurnsOn: 'Está desativada, mas ao guardar seria ativada (initial_state).',
+  cleanupTurnsOff: 'Está ativada, mas ao guardar seria desativada (initial_state).',
+  cleanupStateUnclear: 'Não é claro se ao guardar seria ativada ou desativada (initial_state).',
+  cleanupBlueprint:
+    'Criado a partir de um blueprint. O bloco está no blueprint ou nesta automação, remova-o lá.',
+  cleanupNewId: 'Acabou de receber um "id". Reinicie o Home Assistant e limpe novamente.',
+  cleanupUnreadable: 'O Home Assistant não consegue ler {files}. Pode ainda haver restos.',
+  cleanupNothing: 'Nenhum resto encontrado.',
+  cleanupUninstall:
+    'O FLODE pode agora ser removido sem deixar rasto, em Definições > Dispositivos e serviços. As notas, molduras, cores e posições dos cartões perdem-se com isso.',
+  cleanupStart: 'Limpar ({n})',
+  cleanupStop: 'Parar',
+  cleanupProgress: '{n} de {total} concluídos',
+  cleanupResult: '{n} de {total} limpos.',
+  cleanupAgainHint: 'Os outros não foram alterados.',
+  cleanupAgain: 'Procurar de novo',
+  cleanupDone: 'Limpo',
+  cleanupGone: 'Já não tem restos',
+  cleanupRunning: 'Em execução, ignorado',
+  cleanupRunningNow: 'Em execução, ignorados ({n})',
+  cleanupRunningHint: 'Guardar pararia a execução em curso. Limpe novamente mais tarde.',
+  cleanupFailed: 'Não foi limpo:',
+  cleanupRestart:
+    'Reinicie o Home Assistant para concluir a atualização do FLODE; depois pode limpar aqui.',
   welcomeTitle: 'Boas-vindas ao FLODE',
   welcomeFlowTitle: 'Automações como fluxo',
   welcomeFlowText:

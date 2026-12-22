@@ -35,6 +35,7 @@ import {
   isTargetedPlatform,
   modeledTrigger,
   modeledWaitTriggers,
+  splitLayout,
   validateGraphStructure,
   withManualStart,
   withUniqueEdgeIds,
@@ -478,6 +479,12 @@ export interface YamlParserOptions {
    * positions here instead of a layout that would be thrown away.
    */
   deferLayout?: boolean;
+  /**
+   * The flow's layout from FLODE's own file (as stored, unchecked). A readable
+   * layout block in the YAML itself goes first: FLODE never leaves one there,
+   * so it was written later, by an older version or a restored backup.
+   */
+  layout?: unknown;
 }
 
 /** Keys that make an action step one of HA's building blocks. */
@@ -718,54 +725,16 @@ export class YamlParser {
     }
   }
 
-  /**
-   * Extract FLODE metadata from variables section
-   */
-  /**
-   * Extract and validate FLODE metadata from variables section using Zod schema.
-   * Returns CafeMetadata if valid, otherwise null.
-   */
+  /** The flow's layout: from the block in the YAML, else the one the caller has stored. */
   private extractMetadata(parsed: Record<string, unknown>): CafeMetadata | null {
-    try {
-      let variables: unknown;
-      if (typeof parsed.variables === 'object' && parsed.variables !== null) {
-        variables = parsed.variables;
-      }
-      if (variables && typeof variables === 'object') {
-        const vars = variables as Record<string, unknown>;
-        // Support both _flode_metadata (current) and _cafe_metadata (legacy, backward-compat)
-        const raw = vars._flode_metadata ?? vars._cafe_metadata;
-        if (typeof raw === 'object' && raw !== null) {
-          const result = CafeMetadataSchema.safeParse(raw);
-          if (result.success) {
-            return result.data;
-          }
-        }
-      }
-    } catch {
-      // Metadata not present or malformed
-    }
-    return null;
+    const layout = splitLayout(parsed).layout ?? this.options.layout;
+    return CafeMetadataSchema.safeParse(layout).data ?? null;
   }
 
-  /**
-   * Extract user-defined variables from the root variables section.
-   * Excludes _flode_metadata which is handled separately.
-   */
+  /** The user's own variables of the root `variables:` section (without a layout block). */
   private extractUserVariables(parsed: Record<string, unknown>): Record<string, unknown> {
-    const userVariables: Record<string, unknown> = {};
-
-    if (typeof parsed.variables === 'object' && parsed.variables !== null) {
-      const variables = parsed.variables as Record<string, unknown>;
-      for (const [key, value] of Object.entries(variables)) {
-        // Skip metadata keys - handled separately
-        if (key !== '_flode_metadata' && key !== '_cafe_metadata') {
-          userVariables[key] = value;
-        }
-      }
-    }
-
-    return userVariables;
+    const { variables } = splitLayout(parsed).config;
+    return isPlainObject(variables) ? { ...variables } : {};
   }
 
   /**
@@ -927,7 +896,11 @@ export class YamlParser {
     // are already claimed by the choose blocks to avoid assigning them to triggers.
     const stateMachineNodeIds = new Set(nodeInfoMap.keys());
     const triggerMetadataIds = metadataNodeIds.filter((id) => !stateMachineNodeIds.has(id));
-    const ids = createNodeIdAllocator(stepIds, triggerMetadataIds);
+    // A layout of another version of the flow may name one of them for a trigger.
+    const triggerStepIds = Object.fromEntries(
+      Object.entries(stepIds).filter(([, id]) => !stateMachineNodeIds.has(id))
+    );
+    const ids = createNodeIdAllocator(triggerStepIds, triggerMetadataIds);
     const getNextNodeId = (type: string, path?: string): string => ids.next(type, path);
 
     // Parse triggers

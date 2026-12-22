@@ -49,8 +49,8 @@ export interface OpenFlow {
   /** Heading + intro of that banner when it isn't about unread parts (merging). */
   importWarningsHeading?: ImportWarningsHeading;
   /**
-   * `configFingerprint` of HA's config when the flow was opened or last saved —
-   * a different one in HA means the flow was changed there meanwhile.
+   * `StoredFlow.version` when the flow was opened or last saved — a different
+   * one in HA means the flow was changed there meanwhile (`isStoredVersion`).
    */
   haVersion?: string;
   /**
@@ -71,7 +71,7 @@ export interface SaveResult {
     configId: string;
     entityId: string;
     registryEntry: RegistryEntry | null;
-    /** Fingerprint of the config HA stored (see `OpenFlow.haVersion`). */
+    /** The version HA stored (see `OpenFlow.haVersion`). */
     haVersion?: string;
   };
 }

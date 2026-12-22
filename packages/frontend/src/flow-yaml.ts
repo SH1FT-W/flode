@@ -1,4 +1,4 @@
-import { type FlowGraph, isPlainObject } from '@flode/shared';
+import { type FlowGraph, splitLayout } from '@flode/shared';
 import type { FlowKind } from './ha';
 
 function loadTranspiler() {
@@ -20,13 +20,7 @@ export async function flowConfig(
           description: graph.description ?? '',
         });
   if (!result.success || !result.config) throw new Error(result.errors?.join(', ') ?? 'transpile');
-  const config: Record<string, unknown> = { ...result.config };
-  if (isPlainObject(config.variables)) {
-    const { _flode_metadata: _meta, ...variables } = config.variables;
-    if (Object.keys(variables).length > 0) config.variables = variables;
-    else delete config.variables;
-  }
-  return config;
+  return splitLayout(result.config).config;
 }
 
 /** The open flow as HA YAML (`flowConfig`) — what HA's own YAML editor shows. */

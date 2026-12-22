@@ -12,11 +12,18 @@ After 3.4.1, releases use calendar versions `YY.M.N` (year, month, number of the
 - **See the result of a run at its cards.** Under "Runs", every card the run reached now says how it went and how long it took, and the lines it came along are green. Point at a card, tap it or reach it by keyboard to see more: the value a condition compared, the error, the answer of an action, the settings with templates filled in. Long values are shortened, passwords and tokens hidden.
 - **Run an automation and watch it.** "Runs" has a play button that runs the saved automation or script like Home Assistant's own "Run" (an automation's conditions at the top are skipped). A line under "Runs" says so where it applies, and also when you have unsaved changes, which it doesn't run. The cards light up as it goes, and the one it is waiting at pulses.
 - **See where a connection can go.** While you drag a line, cards that take it show their input and the others step back. Over a card that doesn't, FLODE says why, for example that triggers have no input.
+- **Remove FLODE leftovers from YAML.** The ⋮ menu on the start page (and ⌘K) shows which automations and scripts still have a layout block of an earlier FLODE version or of C.A.F.E. in them, moves the layout into FLODE's own file and removes only that block. What saving would affect beyond that block is left alone and named with the reason: running ones, ones that saving would switch on or off (`initial_state`), packages, blueprints, files with `!include`, `!env_var` or `!secret`, and values that would not survive saving.
 
 ### Changed
 - **"Runs" says why a run didn't start.** When Home Assistant refuses one because the automation or script is still running, the list says so instead of just "Stopped".
 - **A step's own name is the card's title.** A step you named in Home Assistant shows that name first, what it does stands below. Cards keep their size, steps without a name look as before, and "Card text like Home Assistant" is unchanged. Refs #46
 - **The flow's name gets its own line in the toolbar.** In windows up to 1450 pixels, "Unsaved" and the last run now stand below the name instead of squeezing it to a few letters, and the buttons beside a card's name in the sidebar no longer cover it.
+- **The layout is no longer in your automations.** Card positions, notes and colors now go into a file of FLODE's own instead of a `_flode_metadata` variable. Existing automations change with their next save, or all at once with the entry above. Restart Home Assistant after the update as usual; until then FLODE saves as before.
+- **Removing the integration deletes that file.** The README has a new section "Uninstall".
+
+### Fixed
+- **A change made in Home Assistant while FLODE is saving is noticed.** FLODE compares once more right before writing and asks again.
+- **A flow with a loop could fail to open with an outdated layout.** Cards are now arranged anew instead of the error "Duplicate node IDs detected".
 
 ## [26.12.7] — 2026-12-22 — Find cards, lose nothing
 

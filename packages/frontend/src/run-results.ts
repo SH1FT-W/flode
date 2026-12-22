@@ -1,4 +1,4 @@
-import { type FlowGraph, isPlainObject } from '@flode/shared';
+import { type FlowGraph, isPlainObject, LAYOUT_VARIABLES } from '@flode/shared';
 import type { FlowKind } from './ha';
 import type { StringKey } from './strings';
 import { cardPaths, type HaTrace, type TraceStepResult } from './trace';
@@ -44,7 +44,7 @@ const SECRET =
 const SECRET_VALUE = /^(Bearer\s|eyJ[\w-]+\.)/;
 
 /** Variables HA or FLODE put there themselves: nothing a step's author set. */
-const INTERNAL = new Set(['this', 'context', 'trigger', 'repeat', 'wait', '_flode_metadata']);
+const INTERNAL = new Set(['this', 'context', 'trigger', 'repeat', 'wait', ...LAYOUT_VARIABLES]);
 
 /** A value on one line, shortened; secrets hidden by their name or form. */
 export function shortValue(value: unknown, name = ''): string {

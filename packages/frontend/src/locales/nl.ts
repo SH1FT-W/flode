@@ -412,6 +412,60 @@ export const nl: Strings = {
   type_delay: 'Vertraging',
   type_wait: 'Wachten',
   type_set_variables: 'Variabelen',
+  // The layout file, and cleaning up what earlier versions left in the YAML.
+  layoutUnreadTitle: 'Kaartposities niet gelezen',
+  layoutUnreadText:
+    'FLODE kon het bestand met kaartposities, notities en kleuren niet lezen en heeft de kaarten opnieuw gerangschikt. De stappen zijn compleet. Laad de pagina opnieuw voordat je opslaat.',
+  layoutNotSaved:
+    'Opgeslagen in Home Assistant. Alleen kaartposities, notities en kleuren nog niet, sla nog een keer op:',
+  cleanupMenu: 'FLODE-resten uit YAML verwijderen …',
+  cleanupTitle: 'FLODE-resten verwijderen',
+  cleanupLooking: 'Automatiseringen en scripts worden doorzocht …',
+  cleanupIntro:
+    'Eerdere versies schreven kaartposities, notities en kleuren in je automatiseringen en scripts, als variabele "_flode_metadata". FLODE verplaatst ze naar een eigen bestand en verwijdert alleen dat blok. Je stappen en je eigen variabelen blijven zoals ze zijn.',
+  cleanupBackup:
+    'Maak liefst eerst een back-up. Home Assistant schrijft automations.yaml en scripts.yaml opnieuw, zoals bij elke keer opslaan in de eigen editor; opmerkingen daarin gaan verloren. Wacht een trigger net een tijd af ("gedurende 10 minuten"), dan begint die opnieuw.',
+  cleanupBackupOpen: 'Back-ups',
+  cleanupFound: 'Wordt opgeruimd ({n})',
+  cleanupByHand: 'Blijft voorlopig staan ({n})',
+  cleanupYaml:
+    'Staat niet in automations.yaml of scripts.yaml, maar in een ander bestand. Verwijder het blok daar zelf.',
+  cleanupId:
+    'Heeft geen "id", alleen een getal als "id", of de "id" komt dubbel voor. Verwijder het blok zelf in het bestand.',
+  cleanupInclude:
+    'In hetzelfde bestand staat "!include" of "!env_var". Home Assistant zou dat bij het opslaan door de inhoud vervangen. Verwijder het blok daar zelf.',
+  cleanupValue:
+    'Bevat een waarde die bij het opslaan zou veranderen, bijvoorbeeld een heel lang getal. Verwijder het blok zelf in het bestand.',
+  cleanupNoRead:
+    'Home Assistant kan het bestand niet lezen, bijvoorbeeld door "!secret". Verwijder het blok daar zelf.',
+  cleanupEntity:
+    'Het is onduidelijk of het script nu loopt, omdat Home Assistant niet antwoordde. Zoek later opnieuw.',
+  cleanupTurnsOn: 'Is uitgeschakeld, maar zou bij het opslaan worden ingeschakeld (initial_state).',
+  cleanupTurnsOff:
+    'Is ingeschakeld, maar zou bij het opslaan worden uitgeschakeld (initial_state).',
+  cleanupStateUnclear: 'Het is onduidelijk of opslaan deze in- of uitschakelt (initial_state).',
+  cleanupBlueprint:
+    'Gemaakt van een blueprint. Het blok staat in de blueprint of in deze automatisering, verwijder het daar zelf.',
+  cleanupNewId:
+    'Heeft net pas een "id" gekregen. Herstart Home Assistant en ruim daarna nog een keer op.',
+  cleanupUnreadable: 'Home Assistant kan {files} niet lezen. Er kunnen nog resten in staan.',
+  cleanupNothing: 'Geen resten gevonden.',
+  cleanupUninstall:
+    'FLODE kan nu zonder resten worden verwijderd, onder Instellingen > Apparaten & diensten. Notities, kaders, kleuren en kaartposities gaan daarbij verloren.',
+  cleanupStart: 'Opruimen ({n})',
+  cleanupStop: 'Stoppen',
+  cleanupProgress: '{n} van {total} klaar',
+  cleanupResult: '{n} van {total} opgeruimd.',
+  cleanupAgainHint: 'De andere zijn ongewijzigd.',
+  cleanupAgain: 'Opnieuw zoeken',
+  cleanupDone: 'Opgeruimd',
+  cleanupGone: 'Heeft geen resten meer',
+  cleanupRunning: 'Wordt nu uitgevoerd, overgeslagen',
+  cleanupRunningNow: 'Wordt nu uitgevoerd, overgeslagen ({n})',
+  cleanupRunningHint: 'Opslaan zou de huidige uitvoering stoppen. Ruim later nog een keer op.',
+  cleanupFailed: 'Niet opgeruimd:',
+  cleanupRestart:
+    'Herstart Home Assistant om de update van FLODE af te ronden, daarna kun je hier opruimen.',
   welcomeTitle: 'Welkom bij FLODE',
   welcomeFlowTitle: 'Automatiseringen als flow',
   welcomeFlowText:

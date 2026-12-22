@@ -45,9 +45,10 @@ export function flodeMetadata(
 }
 
 /**
- * The automation config FLODE writes to Home Assistant for `graph`: the
- * transpiled automation plus `_flode_metadata` (node positions, graph id) so
- * the layout survives the round trip. Shared by every FLODE UI.
+ * The automation config for `graph`: the
+ * transpiled automation plus its layout as `variables._flode_metadata` (node
+ * positions, graph id). The panel takes that block out again before saving
+ * (`splitLayout` in `@flode/shared`) and keeps it in FLODE's own file.
  */
 export function buildAutomationSaveConfig(
   transpiler: FlowTranspiler,

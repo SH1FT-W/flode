@@ -1,4 +1,4 @@
-import { type FlowGraph, isPlainObject } from '@flode/shared';
+import { type FlowGraph, isPlainObject, LAYOUT_VARIABLES } from '@flode/shared';
 import { configShape, createTracePathResolver } from '@flode/ui-core';
 import { branchCardForPath, cachedBranchView } from './branch-view';
 import { flowConfig } from './flow-yaml';
@@ -97,8 +97,8 @@ export function runVariables(trace: HaTrace, uptoPath?: string): Record<string, 
     if (step.changed_variables) Object.assign(variables, step.changed_variables);
     if (uptoPath && step.path === uptoPath) break;
   }
-  // FLODE's layout metadata lives in `variables:` but isn't something a template uses.
-  delete variables._flode_metadata;
+  // An old layout block in `variables:` isn't something a template uses.
+  for (const name of LAYOUT_VARIABLES) delete variables[name];
   return variables;
 }
 
