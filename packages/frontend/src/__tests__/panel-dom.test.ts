@@ -435,6 +435,63 @@ describe('running the saved flow', () => {
     expect(panel.runResults?.get('action_1')?.durationMs).toBe(8000);
   });
 
+  it('says under "Runs" what the play button does not run, only while it applies', async () => {
+    const condition: FlowNode = {
+      id: 'condition_1',
+      type: 'condition',
+      position: { x: 180, y: 0 },
+      data: { condition: 'state', entity_id: 'sun.sun', state: 'below_horizon' },
+    };
+    const open = async (nodes: FlowNode[], edges: FlowGraph['edges']) => {
+      document.body.innerHTML = '';
+      const flow = draft('automation', nodes, edges);
+      const panel = await mountPanel({ ...flow, isNew: false, savedGraph: flow.graph });
+      panel.saveState = 'saved';
+      panel.debugOpen = true;
+      await panel.updateComplete;
+      return panel;
+    };
+    const hint = (panel: FlodePanel) =>
+      panel.shadowRoot
+        ?.querySelector('flode-debug')
+        ?.shadowRoot?.querySelector('.run-hint')
+        ?.textContent?.trim();
+    const change = (panel: FlodePanel, nodes: FlowNode[]) => {
+      const graph = requireGraph(panel);
+      panel['commit']({ ...graph, nodes });
+    };
+    const saved = t('en', 'runHintSaved');
+    const conditions = t('en', 'runHintConditions');
+
+    const plain = await open(
+      [trigger, action],
+      [{ id: 'e1', source: 'trigger_1', target: 'action_1' }]
+    );
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(hint(plain)).toBeUndefined();
+    // Only a value changed: the steps still fit, the hint is there all the same.
+    change(plain, [{ ...trigger, data: { ...trigger.data, to: 'off' } }, action]);
+    await expect.poll(() => hint(plain)).toBe(saved);
+    plain['undo']();
+    await expect.poll(() => hint(plain)).toBeUndefined();
+
+    const guarded = await open(
+      [trigger, condition, action],
+      [
+        { id: 'e1', source: 'trigger_1', target: 'condition_1' },
+        { id: 'e2', source: 'condition_1', target: 'action_1', sourceHandle: 'true' },
+      ]
+    );
+    await expect.poll(() => hint(guarded)).toBe(conditions);
+    // Removed here, but the saved version that runs still has it.
+    const { nodes } = requireGraph(guarded);
+    change(
+      guarded,
+      nodes.filter((node) => node.id !== 'condition_1')
+    );
+    await expect.poll(() => hint(guarded)).toBe(`${saved} ${conditions}`);
+  });
+
   it('says why HA refused to start a run, and only where it says so', async () => {
     const flow = draft('automation', [trigger, action], []);
     const panel = await mountPanel({ ...flow, isNew: false });

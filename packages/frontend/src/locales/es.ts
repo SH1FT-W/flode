@@ -281,6 +281,8 @@ export const es: Strings = {
   run_failed_max_runs: 'Demasiadas a la vez',
   run_other: 'Detenido',
   runNotLive: 'Esta vista ya no sigue la ejecución. «Recargar» muestra el estado actual.',
+  runHintSaved: 'Reproducir inicia la versión guardada, no tus cambios.',
+  runHintConditions: 'Reproducir omite las condiciones del principio.',
   resRan: 'Ejecutado',
   resMet: 'Condición cumplida',
   resTimes: 'Ejecutado {n} veces, la última:',

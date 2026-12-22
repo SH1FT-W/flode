@@ -281,6 +281,8 @@ export const pt: Strings = {
   run_other: 'Interrompido',
   runNotLive:
     'Esta visualização não acompanha mais a execução. «Recarregar» mostra o estado atual.',
+  runHintSaved: 'Reproduzir inicia a versão salva, não as suas alterações.',
+  runHintConditions: 'Reproduzir ignora as condições do início.',
   resRan: 'Executado',
   resMet: 'Condição cumprida',
   resTimes: 'Executado {n} vezes, a última:',

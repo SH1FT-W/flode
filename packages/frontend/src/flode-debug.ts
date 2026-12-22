@@ -27,6 +27,7 @@ import {
   configAtPath,
   graphShape,
   type HaTrace,
+  hasRootConditions,
   nodeForPath,
   runFitsGraph,
   runVariables,
@@ -108,6 +109,9 @@ export class FlodeDebug extends LitElement {
     aiEntityId: { attribute: false },
     manualRuns: { attribute: false },
     expected: { attribute: false },
+    unsaved: { type: Boolean },
+    savedGraph: { attribute: false },
+    skipsConditions: { state: true },
     followEnd: { state: true },
     manualId: { state: true },
     explanation: { state: true },
@@ -132,6 +136,12 @@ export class FlodeDebug extends LitElement {
   declare manualRuns: ManualRun[];
   /** The selected one of them (instead of a HA run). */
   declare manualId: string | null;
+  /** The open flow has changes HA doesn't have yet: "Run" doesn't run those. */
+  declare unsaved: boolean;
+  /** The flow as HA has it, which is what "Run" runs. */
+  declare savedGraph: FlowGraph | undefined;
+  /** It has conditions at the top, which "Run" skips. */
+  declare skipsConditions: boolean;
   /** The run the user just started: FLODE finds and follows it. */
   declare expected: ExpectedRun | null;
   /** Why the followed run isn't shown live any more. */
@@ -159,6 +169,9 @@ export class FlodeDebug extends LitElement {
     this.manualRuns = [];
     this.manualId = null;
     this.expected = null;
+    this.unsaved = false;
+    this.savedGraph = undefined;
+    this.skipsConditions = false;
     this.followEnd = null;
     this.explanation = null;
     this.explaining = false;
@@ -195,6 +208,7 @@ export class FlodeDebug extends LitElement {
       this.manualId = this.manualRuns[0].id;
     }
     if (changed.has('graph') || changed.has('item')) void this.updateShape();
+    if (changed.has('savedGraph') || changed.has('item')) void this.updateSkips();
     const { expected } = this;
     const started = expected && lastTriggered(this.hass, expected.entityId);
     if (started && expected.entityId === this.item?.entityId && started !== expected.before) {
@@ -264,6 +278,21 @@ export class FlodeDebug extends LitElement {
     if (!graph || !item) return;
     const shape = await graphShape(graph, item.kind);
     if (this.graph === graph) this.shape = shape;
+  }
+
+  private async updateSkips(): Promise<void> {
+    const { savedGraph, item } = this;
+    const skips = savedGraph && item ? await hasRootConditions(savedGraph, item.kind) : false;
+    if (this.savedGraph === savedGraph && this.item === item) this.skipsConditions = skips;
+  }
+
+  /** What "Run" does otherwise than one might think; nothing where it doesn't apply. */
+  private renderRunHint() {
+    const hints = [
+      this.unsaved ? t(this.language, 'runHintSaved') : '',
+      this.skipsConditions ? t(this.language, 'runHintConditions') : '',
+    ].filter(Boolean);
+    return hints.length > 0 ? html`<p class="hint run-hint">${hints.join(' ')}</p>` : nothing;
   }
 
   /** Whether the run fits the open flow; not known yet counts as fitting (no flicker). */
@@ -501,6 +530,7 @@ export class FlodeDebug extends LitElement {
           <ha-icon icon="mdi:refresh"></ha-icon>
         </ha-icon-button>
       </div>
+      ${this.renderRunHint()}
       ${this.message ? html`<p class="error">${this.message}</p>` : nothing}
       ${
         this.followEnd === 'long' || this.followEnd === 'lost'

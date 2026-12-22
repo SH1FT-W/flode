@@ -264,6 +264,8 @@ export const zh: Strings = {
   run_failed_max_runs: '同时运行过多',
   run_other: '已停止',
   runNotLive: '此视图不再跟随运行。点击“重新加载”查看当前状态。',
+  runHintSaved: '播放会运行已保存的版本，而不是你的更改。',
+  runHintConditions: '播放会跳过开头的条件。',
   resRan: '已运行',
   resMet: '条件满足',
   resTimes: '运行了 {n} 次，最近一次：',

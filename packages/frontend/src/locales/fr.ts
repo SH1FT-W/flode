@@ -284,6 +284,8 @@ export const fr: Strings = {
   run_failed_max_runs: 'Trop à la fois',
   run_other: 'Arrêté',
   runNotLive: 'Cette vue ne suit plus l’exécution. « Actualiser » affiche l’état actuel.',
+  runHintSaved: 'La lecture lance la version enregistrée, pas vos modifications.',
+  runHintConditions: 'La lecture ignore les conditions du début.',
   resRan: 'Exécutée',
   resMet: 'Condition remplie',
   resTimes: 'Exécutée {n} fois, la dernière :',

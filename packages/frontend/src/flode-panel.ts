@@ -3725,6 +3725,8 @@ export class FlodePanel extends LitElement {
                   @test-template=${(e: CustomEvent<{ variables: Record<string, unknown> }>) =>
                     this.openTemplates(e.detail.variables)}
                   .expected=${this.expectedRun}
+                  .unsaved=${this.saveState !== 'saved'}
+                  .savedGraph=${flow.savedGraph ?? flow.graph}
                   @run-flow=${() => void this.runSaved()}
                   @run-found=${() => {
                     this.expectedRun = null;

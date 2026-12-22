@@ -278,6 +278,8 @@ export const it: Strings = {
   run_failed_max_runs: 'Troppe insieme',
   run_other: 'Fermata',
   runNotLive: 'Questa vista non segue più l’esecuzione. «Ricarica» mostra lo stato attuale.',
+  runHintSaved: 'L’avvio esegue la versione salvata, non le tue modifiche.',
+  runHintConditions: 'L’avvio salta le condizioni iniziali.',
   resRan: 'Eseguito',
   resMet: 'Condizione soddisfatta',
   resTimes: 'Eseguito {n} volte, l’ultima:',

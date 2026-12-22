@@ -115,6 +115,19 @@ export async function graphShape(graph: FlowGraph, kind: FlowKind): Promise<stri
   }
 }
 
+/** Whether a flow, as it is saved, has conditions at the top: HA's "Run" skips those. */
+export async function hasRootConditions(graph: FlowGraph, kind: FlowKind): Promise<boolean> {
+  try {
+    const { conditions } = await flowConfig(graph, kind);
+    return (
+      Array.isArray(conditions) &&
+      conditions.some((condition) => !isPlainObject(condition) || condition.enabled !== false)
+    );
+  } catch {
+    return false;
+  }
+}
+
 /** Whether a run fits the open flow's layout (`shape` from `graphShape`; unknown counts as fitting). */
 export function runFitsGraph(trace: HaTrace, shape: string | null): boolean {
   return shape === null || configShape(trace.config) === shape;

@@ -282,6 +282,8 @@ export const nl: Strings = {
   run_other: 'Gestopt',
   runNotLive:
     'Deze weergave volgt de uitvoering niet meer. ‘Opnieuw laden’ toont de huidige stand.',
+  runHintSaved: 'Afspelen start de opgeslagen versie, niet je wijzigingen.',
+  runHintConditions: 'Afspelen slaat de voorwaarden aan het begin over.',
   resRan: 'Uitgevoerd',
   resMet: 'Voorwaarde voldaan',
   resTimes: '{n} keer uitgevoerd, laatste keer:',
