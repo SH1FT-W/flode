@@ -103,6 +103,8 @@ async def test_only_admins(
     for command, extra in (("get", {}), ("set", {"layout": LAYOUT})):
         answer = await call(reader, command, **flow, **extra)
         assert answer["error"]["code"] == "unauthorized"
+    await reader.send_json_auto_id({"type": "flode/layout/blocks"})
+    assert (await reader.receive_json())["error"]["code"] == "unauthorized"
     assert (await call(client, "get", **flow))["result"] == {"layout": None}
 
 
@@ -293,16 +295,16 @@ async def test_prune_spares_a_flow_saved_meanwhile(store: LayoutStore) -> None:
     """Deleted, and saved again while the YAML file is being read: the new layout stays."""
     await store.async_set("automation", "x", LAYOUT)
     fresh = {"version": 1, "nodes": {}}
-    real = layouts._ids_in_file
+    real = layouts._flows_in_file
 
-    def slow(path: str, kind: str) -> set[str] | None:
+    def slow(path: str, kind: str) -> dict[str, Any] | None:
         ids = real(path, kind)
         asyncio.run_coroutine_threadsafe(
             store.async_set("automation", "x", fresh), store._hass.loop
         ).result(5)
         return ids
 
-    with patch.object(layouts, "_ids_in_file", slow):
+    with patch.object(layouts, "_flows_in_file", slow):
         assert await store.async_prune() == 0
     assert store.get("automation", "x") == fresh
 
@@ -339,6 +341,50 @@ async def test_nothing_is_pruned_before_home_assistant_has_started(
     async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=PRUNE_DELAY * 2))
     await hass.async_block_till_done(wait_background_tasks=True)
     assert stored(config_dir)["automation"] == {}
+
+
+# ---- blocks left in the YAML -------------------------------------------------------
+
+
+async def test_finds_the_blocks_in_the_yaml(client, config_dir: Path) -> None:
+    """Old and new name of the block, with and without variables of one's own."""
+    (config_dir / "automations.yaml").write_text(
+        "- id: one\n  alias: One\n  variables: {_flode_metadata: {version: 1}}\n"
+        "- id: 2\n  variables: {_cafe_metadata: null, mine: 1}\n"
+        "- id: bp\n  use_blueprint: {path: a.yaml}\n  variables: {_flode_metadata: 1}\n"
+        "- id: clean\n  variables: {mine: 1}\n"
+        "- id: odd\n  variables: [_flode_metadata]\n"
+        "- alias: no id\n  variables: {_flode_metadata: 1}\n"
+    )
+    (config_dir / "scripts.yaml").write_text(
+        "s:\n  alias: S\n  variables: {_flode_metadata: {}}\nbroken:\n"
+    )
+    await client.send_json_auto_id({"type": "flode/layout/blocks"})
+    assert (await client.receive_json())["result"] == {
+        "flows": [
+            {
+                "kind": "automation",
+                "config_id": "one",
+                "name": "One",
+                "blueprint": False,
+            },
+            {"kind": "automation", "config_id": "2", "name": "2", "blueprint": False},
+            {"kind": "automation", "config_id": "bp", "name": "bp", "blueprint": True},
+            {"kind": "script", "config_id": "s", "name": "S", "blueprint": False},
+        ],
+        "unreadable": [],
+    }
+
+
+async def test_says_which_file_it_could_not_read(client, config_dir: Path) -> None:
+    """A broken file is named; one that is missing or empty has no blocks."""
+    (config_dir / "automations.yaml").write_text("- id: [\n")
+    (config_dir / "scripts.yaml").unlink()
+    await client.send_json_auto_id({"type": "flode/layout/blocks"})
+    assert (await client.receive_json())["result"] == {
+        "flows": [],
+        "unreadable": ["automations.yaml"],
+    }
 
 
 # ---- removal -------------------------------------------------------------------------

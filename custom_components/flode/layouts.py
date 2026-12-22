@@ -32,6 +32,9 @@ STORAGE_VERSION = 1
 KINDS = ("automation", "script")
 CONFIG_FILES = {"automation": AUTOMATION_CONFIG_PATH, "script": SCRIPT_CONFIG_PATH}
 
+# What FLODE up to 26.12.7 and C.A.F.E. wrote into `variables:` of the automation itself.
+BLOCK_NAMES = frozenset({"_flode_metadata", "_cafe_metadata"})
+
 # A flow with 500 cards takes about 40 KB.
 MAX_LAYOUT_BYTES = 512 * 1024
 MAX_DEPTH = 10
@@ -87,19 +90,75 @@ def _sound(data: Any) -> Layouts:
     return sound
 
 
-def _ids_in_file(path: str, kind: str) -> set[str] | None:
-    """Return the config ids in automations.yaml / scripts.yaml, None when that is unclear."""
+def _flows_in_file(path: str, kind: str) -> dict[str, dict[str, Any]] | None:
+    """Return the flows in automations.yaml / scripts.yaml by config id.
+
+    None when the file does not tell (missing, empty, broken, something else in it).
+    """
     try:
         content = load_yaml(path)
     except (HomeAssistantError, OSError):
         return None
     if kind == "script":
-        return {str(key) for key in content} if isinstance(content, dict) else None
-    if not isinstance(content, list):
-        return None
+        if not isinstance(content, dict):
+            return None
+        items = list(content.items())
+    else:
+        if not isinstance(content, list):
+            return None
+        items = [
+            (item["id"], item)
+            for item in content
+            if isinstance(item, dict) and "id" in item
+        ]
     return {
-        str(item["id"]) for item in content if isinstance(item, dict) and "id" in item
+        str(config_id): config if isinstance(config, dict) else {}
+        for config_id, config in items
     }
+
+
+async def async_flows_in_file(
+    hass: HomeAssistant, kind: str
+) -> dict[str, dict[str, Any]] | None:
+    """Return the flows Home Assistant's own editor can change (see _flows_in_file)."""
+    return await hass.async_add_executor_job(
+        _flows_in_file, hass.config.path(CONFIG_FILES[kind]), kind
+    )
+
+
+async def async_find_blocks(hass: HomeAssistant) -> dict[str, Any]:
+    """Return the automations and scripts whose YAML still has a layout block in it."""
+    found: dict[str, Any] = {"flows": [], "unreadable": []}
+    for kind in KINDS:
+        flows = await async_flows_in_file(hass, kind)
+        if flows is None:
+            path = Path(hass.config.path(CONFIG_FILES[kind]))
+            if await hass.async_add_executor_job(_has_content, path):
+                found["unreadable"].append(path.name)
+            continue
+        for config_id, config in flows.items():
+            variables = config.get("variables")
+            if not isinstance(variables, dict) or BLOCK_NAMES.isdisjoint(variables):
+                continue
+            alias = config.get("alias")
+            found["flows"].append(
+                {
+                    "kind": kind,
+                    "config_id": config_id,
+                    "name": alias if isinstance(alias, str) and alias else config_id,
+                    "blueprint": "use_blueprint" in config,
+                }
+            )
+    return found
+
+
+def _has_content(path: Path) -> bool:
+    try:
+        return path.stat().st_size > 0
+    except FileNotFoundError:
+        return False
+    except OSError:
+        return True
 
 
 class LayoutStore:
@@ -169,9 +228,7 @@ class LayoutStore:
             ]
             if not candidates:
                 continue
-            in_file = await self._hass.async_add_executor_job(
-                _ids_in_file, self._hass.config.path(CONFIG_FILES[kind]), kind
-            )
+            in_file = await async_flows_in_file(self._hass, kind)
             if in_file is None:
                 continue
             gone += [(kind, key) for key in candidates if key not in in_file]

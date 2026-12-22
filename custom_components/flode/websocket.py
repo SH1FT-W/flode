@@ -9,7 +9,14 @@ from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant, callback
 
 from .const import DOMAIN
-from .layouts import DATA_LAYOUTS, FORBIDDEN_KEYS, KINDS, LayoutError, LayoutStore
+from .layouts import (
+    DATA_LAYOUTS,
+    FORBIDDEN_KEYS,
+    KINDS,
+    LayoutError,
+    LayoutStore,
+    async_find_blocks,
+)
 
 ERR_LAYOUT = "layout_error"
 
@@ -31,6 +38,7 @@ def async_register_commands(hass: HomeAssistant) -> None:
     """Register the commands (once per HA run, they can't be removed)."""
     websocket_api.async_register_command(hass, ws_get_layout)
     websocket_api.async_register_command(hass, ws_set_layout)
+    websocket_api.async_register_command(hass, ws_find_blocks)
 
 
 def _layouts(hass: HomeAssistant) -> LayoutStore:
@@ -77,3 +85,15 @@ async def ws_set_layout(
         connection.send_error(msg["id"], ERR_LAYOUT, str(err))
         return
     connection.send_result(msg["id"])
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/layout/blocks"})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_find_blocks(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Return the automations and scripts with a layout block in their YAML."""
+    connection.send_result(msg["id"], await async_find_blocks(hass))

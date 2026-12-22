@@ -391,6 +391,43 @@ export const fr: Strings = {
   type_delay: 'Délai',
   type_wait: 'Attente',
   type_set_variables: 'Variables',
+  // The layout file, and cleaning up what earlier versions left in the YAML.
+  layoutUnreadTitle: 'Positions des cartes non lues',
+  layoutUnreadText:
+    "FLODE n'a pas pu lire son fichier avec les positions des cartes, les notes et les couleurs et a redisposé les cartes. Les étapes sont complètes. Rechargez la page avant d'enregistrer.",
+  layoutNotSaved:
+    'Enregistré dans Home Assistant. Seules les positions des cartes, les notes et les couleurs ne le sont pas encore, enregistrez une nouvelle fois :',
+  cleanupMenu: 'Supprimer les restes de FLODE du YAML …',
+  cleanupTitle: 'Supprimer les restes de FLODE',
+  cleanupLooking: 'Recherche dans les automatisations et les scripts …',
+  cleanupIntro:
+    "Les versions précédentes écrivaient les positions des cartes, les notes et les couleurs dans vos automatisations et scripts, sous forme d'une variable « _flode_metadata ». FLODE les déplace dans son propre fichier et ne supprime que ce bloc. Vos étapes et vos propres variables restent telles quelles.",
+  cleanupBackup:
+    "Faites de préférence une sauvegarde avant. Home Assistant réécrit automations.yaml et scripts.yaml, comme à chaque enregistrement dans son éditeur ; les commentaires qu'ils contiennent sont perdus.",
+  cleanupBackupOpen: 'Sauvegardes',
+  cleanupFound: 'À nettoyer ({n})',
+  cleanupByHand: 'Reste en place, modifiable uniquement à la main ({n})',
+  cleanupYaml:
+    'Pas dans automations.yaml ou scripts.yaml, ou sans « id ». Supprimez-y le bloc vous-même.',
+  cleanupBlueprint:
+    "Créé à partir d'un blueprint. Le bloc se trouve dans le blueprint ou dans cette automatisation, supprimez-le vous-même.",
+  cleanupUnreadable: 'Home Assistant ne peut pas lire {files}. Il peut y rester des traces.',
+  cleanupNothing:
+    'Aucun reste trouvé. Vos automatisations et scripts ne contiennent rien de FLODE.',
+  cleanupUninstall:
+    'FLODE peut maintenant être supprimé sans laisser de traces, sous Paramètres > Appareils et services.',
+  cleanupStart: 'Nettoyer ({n})',
+  cleanupStop: 'Arrêter',
+  cleanupProgress: '{n} sur {total} terminés',
+  cleanupResult: '{n} sur {total} nettoyés.',
+  cleanupAgainHint: 'Les autres sont inchangés.',
+  cleanupAgain: 'Chercher à nouveau',
+  cleanupDone: 'Nettoyé',
+  cleanupGone: "N'a plus de restes",
+  cleanupRunning: "En cours d'exécution, ignoré",
+  cleanupFailed: 'Non nettoyé :',
+  cleanupRestart:
+    'Redémarrez Home Assistant pour terminer la mise à jour de FLODE, vous pourrez ensuite nettoyer ici.',
   welcomeTitle: 'Bienvenue dans FLODE',
   welcomeFlowTitle: 'Les automatisations en flux',
   welcomeFlowText:

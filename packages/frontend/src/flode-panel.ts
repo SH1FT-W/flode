@@ -12,6 +12,7 @@ import {
 import { css, html, LitElement, nothing, type PropertyValues } from 'lit';
 import './flode-canvas';
 import './flode-blueprint';
+import './flode-cleanup';
 import './flode-inspector';
 import type { NodeDataEdit, NodesChange } from './flode-inspector';
 import './flode-debug';
@@ -92,7 +93,6 @@ import {
   blueprintInputs,
   blueprintPath,
   blueprintSaveConfig,
-  configFingerprint,
   confirmUnsavedChanges,
   ensureAutomationEditors,
   errorMessage,
@@ -103,7 +103,6 @@ import {
   getRunLogbook,
   type HomeAssistant,
   listFlows,
-  loadFlowConfig,
   loadSummaryTranslations,
   navigateInHa,
   promptAutomationDialog,
@@ -111,7 +110,6 @@ import {
   runScript,
   StoredConfigUnreadableError,
   sameFlow,
-  saveFlowConfig,
   substituteBlueprint,
   syncScriptIds,
   usesBlueprint,
@@ -128,6 +126,7 @@ import {
 } from './ha-step';
 import { mapT } from './i18n';
 import { InFlight, Serial } from './in-flight';
+import { isStoredVersion, loadStoredFlow, type StoredFlow, saveFlow } from './layout-store';
 import { withLineBends } from './line-bends';
 import { LOGBOOK_POLL_MS, type ManualRun } from './manual-runs';
 import { mergeWarningsHeading, mergeWarningText } from './merge-warnings';
@@ -391,6 +390,7 @@ export class FlodePanel extends LitElement {
     runScope: { state: true },
     manualRuns: { state: true },
     yamlImportOpen: { state: true },
+    cleanupOpen: { state: true },
     mergeMode: { state: true },
     mergeIds: { state: true },
     haList: { state: true },
@@ -460,6 +460,7 @@ export class FlodePanel extends LitElement {
   /** "Run from here" executions of this page view (newest first). */
   declare manualRuns: ManualRun[];
   declare yamlImportOpen: boolean;
+  declare cleanupOpen: boolean;
   /** Start screen: picking automations to merge. */
   declare mergeMode: boolean;
   declare mergeIds: string[];
@@ -527,6 +528,7 @@ export class FlodePanel extends LitElement {
     this.runScope = 'from';
     this.manualRuns = [];
     this.yamlImportOpen = false;
+    this.cleanupOpen = false;
     this.mergeMode = false;
     this.mergeIds = [];
     this.haList = null;
@@ -1450,6 +1452,8 @@ export class FlodePanel extends LitElement {
     // Also on the start page: it decides how flows open.
     const vertical = this.verticalDefaultEntry();
     command(vertical.id, vertical.label, vertical.icon, vertical.run);
+    const cleanup = this.cleanupEntry();
+    command(cleanup.id, cleanup.label, cleanup.icon, cleanup.run);
     if (hass) {
       for (const item of [...listFlows(hass, 'automation'), ...listFlows(hass, 'script')]) {
         entries.push({
@@ -1554,9 +1558,9 @@ export class FlodePanel extends LitElement {
       void this.redrawBlueprint(id, flow).catch(() => undefined);
     if (flow.isNew || this.tabSaveState(tab) !== 'saved' || !this.refreshing.start(id)) return;
     try {
-      const config = await loadFlowConfig(hass, flow.item.kind, flow.item.configId);
-      if (flow.haVersion === configFingerprint(config)) return;
-      const fresh = await this.loadFlow(hass, this.currentItem(flow.item), undefined, config);
+      const stored = await loadStoredFlow(hass, flow.item.kind, flow.item.configId);
+      if (flow.haVersion && isStoredVersion(flow.haVersion, stored)) return;
+      const fresh = await this.loadFlow(hass, this.currentItem(flow.item), undefined, stored);
       // Only if nothing happened to the tab meanwhile (an edit, a save).
       const now = this.tabs.find((candidate) => candidate.id === id);
       if (now && this.tabSaveState(now) === 'saved' && this.tabFlow(now) === flow) {
@@ -1746,12 +1750,13 @@ export class FlodePanel extends LitElement {
     hass: HomeAssistant,
     item: AutomationListItem,
     report: (step: string, value: number) => void = () => undefined,
-    /** HA's config when it was just read. */
-    loaded?: Record<string, unknown>
+    /** What HA has, when it was just read. */
+    loaded?: StoredFlow
   ): Promise<OpenFlow> {
     const language = this.language;
     report(t(language, 'progressConfig'), 0.1);
-    const config = loaded ?? (await loadFlowConfig(hass, item.kind, item.configId));
+    const stored = loaded ?? (await loadStoredFlow(hass, item.kind, item.configId));
+    const { config } = stored;
     // A blueprint flow is shown read-only: the blueprint's steps with its inputs filled in.
     const blueprint = usesBlueprint(config) ? (blueprintPath(config) ?? '') : undefined;
     const steps =
@@ -1767,7 +1772,7 @@ export class FlodePanel extends LitElement {
     // Wenn-dann, Auswählen, Wiederholen, Parallel stay HA blocks (HA's own nested editor).
     // Opening top to bottom lays the flow out below (`inDefaultDirection`) — only once.
     const vertical = this.verticalDefault;
-    const options = { keepBlocks: true, deferLayout: vertical };
+    const options = { keepBlocks: true, deferLayout: vertical, layout: stored.layout };
     const result =
       item.kind === 'script'
         ? await parseScript(transpiler, steps, options)
@@ -1787,8 +1792,15 @@ export class FlodePanel extends LitElement {
       isNew: false,
       ...(blueprint === undefined ? {} : { blueprint, blueprintConfig: config }),
       registryEntry,
-      haVersion: configFingerprint(config),
-      ...(result.warnings?.length ? { importWarnings: result.warnings } : {}),
+      haVersion: stored.version,
+      ...(result.warnings?.length
+        ? { importWarnings: result.warnings }
+        : stored.layoutError === undefined
+          ? {}
+          : {
+              importWarnings: [errorMessage(stored.layoutError)],
+              importWarningsHeading: { title: 'layoutUnreadTitle', text: 'layoutUnreadText' },
+            }),
     };
   }
 
@@ -1920,7 +1932,7 @@ export class FlodePanel extends LitElement {
             });
       if (!result.success || !result.config) throw new Error(result.errors?.join(', '));
       const configId = current.item.configId;
-      await saveFlowConfig(hass, kind, configId, result.config);
+      const { layoutError } = await saveFlow(hass, kind, configId, result.config);
       // It's in HA now — whatever comes next (another save, closing) must not create it again.
       this.updateTab(tabId, (open, saveState) => ({
         flow: open.item.configId === configId ? { ...open, isNew: false } : open,
@@ -1940,6 +1952,7 @@ export class FlodePanel extends LitElement {
         this.message = null;
         this.saveProblem = null;
       }
+      if (layoutError !== undefined) this.showLayoutNotSaved(tabId, layoutError);
     } catch (error) {
       const problem =
         error instanceof SaveProblemError
@@ -1955,6 +1968,17 @@ export class FlodePanel extends LitElement {
     }
   }
 
+  /** The steps are in HA, where the cards are is not: the tab stays unsaved, so saving tries again. */
+  private showLayoutNotSaved(tabId: string | null, error: unknown): void {
+    const message = `${t(this.language, 'layoutNotSaved')} ${errorMessage(error)}`;
+    const active = this.updateTab(tabId, (open) => ({
+      flow: { ...open, savedGraph: undefined },
+      saveState: 'unsaved',
+    }));
+    if (active) this.message = message;
+    else this.notify(message);
+  }
+
   /**
    * Before overwriting a flow in HA: was it changed there since FLODE read
    * it? Then the user picks — overwrite, or load HA's version (theirs stays
@@ -1963,14 +1987,14 @@ export class FlodePanel extends LitElement {
   private async resolveConflict(tabId: string | null, flow: OpenFlow): Promise<boolean> {
     const hass = this.hass;
     if (!hass || flow.isNew || !flow.haVersion) return true;
-    let stored: Record<string, unknown>;
+    let stored: StoredFlow;
     try {
-      stored = await loadFlowConfig(hass, flow.item.kind, flow.item.configId);
+      stored = await loadStoredFlow(hass, flow.item.kind, flow.item.configId);
     } catch {
       return true; // Gone from HA — saving creates it again.
     }
-    if (configFingerprint(stored) === flow.haVersion) return true;
-    const choice = await this.askConflict(flow.graph.name, !usesBlueprint(stored));
+    if (isStoredVersion(flow.haVersion, stored)) return true;
+    const choice = await this.askConflict(flow.graph.name, !usesBlueprint(stored.config));
     if (choice !== 'reload') return choice === 'overwrite';
     try {
       const fresh = await this.loadFlow(hass, this.currentItem(flow.item), undefined, stored);
@@ -2068,13 +2092,13 @@ export class FlodePanel extends LitElement {
     const registryEntry = hass && entityId ? await getRegistryEntry(hass, entityId) : null;
     // What HA stored now is the version later saves compare against.
     const stored = hass
-      ? await loadFlowConfig(hass, saved.item.kind, saved.item.configId).catch(() => null)
+      ? await loadStoredFlow(hass, saved.item.kind, saved.item.configId).catch(() => null)
       : null;
     return {
       configId: saved.item.configId,
       entityId,
       registryEntry,
-      ...(stored ? { haVersion: configFingerprint(stored) } : {}),
+      ...(stored ? { haVersion: stored.version } : {}),
     };
   }
 
@@ -2389,7 +2413,7 @@ export class FlodePanel extends LitElement {
     const tab = this.tabs.find((candidate) => candidate.id === tabId);
     const config = tab && this.tabFlow(tab).blueprintConfig;
     if (!hass || !config) return;
-    const { graph: drawn } = await this.loadFlow(hass, item, undefined, config);
+    const { graph: drawn } = await this.loadFlow(hass, item, undefined, { config, version: '' });
     this.updateTab(tabId, (open, saveState) => {
       if (open.blueprintConfig !== config) return { flow: open, saveState };
       this.drawnConfigs.add(config);
@@ -3181,7 +3205,21 @@ export class FlodePanel extends LitElement {
       // Also here: on a phone there is no ⌘K, and it decides how flows open (#29).
       'divider',
       this.verticalDefaultEntry(),
+      'divider',
+      this.cleanupEntry(),
     ];
+  }
+
+  /** Removes the layout blocks earlier versions left in the YAML. */
+  private cleanupEntry(): MenuItem {
+    return {
+      id: 'cleanup',
+      icon: 'mdi:broom',
+      label: t(this.language, 'cleanupMenu'),
+      run: () => {
+        this.cleanupOpen = true;
+      },
+    };
   }
 
   private startMerge(): void {
@@ -3884,6 +3922,13 @@ export class FlodePanel extends LitElement {
         }}
         @imported=${(e: CustomEvent<ImportedFlow>) => void this.openImported(e.detail)}
       ></flode-yaml-import>
+      <flode-cleanup
+        .hass=${this.hass}
+        .open=${this.cleanupOpen}
+        @closed=${() => {
+          this.cleanupOpen = false;
+        }}
+      ></flode-cleanup>
       <flode-runfrom
         .hass=${this.hass}
         .graph=${this.runGraph()}

@@ -388,6 +388,42 @@ export const pt: Strings = {
   type_delay: 'Atraso',
   type_wait: 'Aguardar',
   type_set_variables: 'Variáveis',
+  // The layout file, and cleaning up what earlier versions left in the YAML.
+  layoutUnreadTitle: 'Posições dos cartões não lidas',
+  layoutUnreadText:
+    'O FLODE não conseguiu ler o seu ficheiro com as posições dos cartões, as notas e as cores e voltou a dispor os cartões. Os passos estão completos. Recarregue a página antes de guardar.',
+  layoutNotSaved:
+    'Guardado no Home Assistant. Faltam só as posições dos cartões, as notas e as cores, guarde mais uma vez:',
+  cleanupMenu: 'Remover restos do FLODE do YAML …',
+  cleanupTitle: 'Remover restos do FLODE',
+  cleanupLooking: 'A procurar em automações e scripts …',
+  cleanupIntro:
+    'As versões anteriores escreviam as posições dos cartões, as notas e as cores nas suas automações e scripts, como variável "_flode_metadata". O FLODE passa-as para um ficheiro próprio e remove apenas esse bloco. Os seus passos e as suas próprias variáveis ficam como estão.',
+  cleanupBackup:
+    'É melhor fazer primeiro uma cópia de segurança. O Home Assistant volta a escrever automations.yaml e scripts.yaml, como sempre que guarda no seu editor; os comentários neles perdem-se.',
+  cleanupBackupOpen: 'Cópias',
+  cleanupFound: 'A limpar ({n})',
+  cleanupByHand: 'Fica, só pode ser alterado à mão ({n})',
+  cleanupYaml:
+    'Não está em automations.yaml nem em scripts.yaml, ou não tem "id". Remova lá o bloco.',
+  cleanupBlueprint:
+    'Criado a partir de um blueprint. O bloco está no blueprint ou nesta automação, remova-o lá.',
+  cleanupUnreadable: 'O Home Assistant não consegue ler {files}. Pode ainda haver restos.',
+  cleanupNothing: 'Nenhum resto encontrado. Não há nada do FLODE nas suas automações e scripts.',
+  cleanupUninstall:
+    'O FLODE pode agora ser removido sem deixar rasto, em Definições > Dispositivos e serviços.',
+  cleanupStart: 'Limpar ({n})',
+  cleanupStop: 'Parar',
+  cleanupProgress: '{n} de {total} concluídos',
+  cleanupResult: '{n} de {total} limpos.',
+  cleanupAgainHint: 'Os outros não foram alterados.',
+  cleanupAgain: 'Procurar de novo',
+  cleanupDone: 'Limpo',
+  cleanupGone: 'Já não tem restos',
+  cleanupRunning: 'Em execução, ignorado',
+  cleanupFailed: 'Não foi limpo:',
+  cleanupRestart:
+    'Reinicie o Home Assistant para concluir a atualização do FLODE; depois pode limpar aqui.',
   welcomeTitle: 'Boas-vindas ao FLODE',
   welcomeFlowTitle: 'Automações como fluxo',
   welcomeFlowText:

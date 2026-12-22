@@ -397,6 +397,43 @@ const STRINGS = {
     type_delay: 'Verzögerung',
     type_wait: 'Warten',
     type_set_variables: 'Variablen',
+    // The layout file, and cleaning up what earlier versions left in the YAML.
+    layoutUnreadTitle: 'Kartenpositionen nicht gelesen',
+    layoutUnreadText:
+      'FLODE konnte seine Datei mit den Kartenpositionen, Notizen und Farben nicht lesen und hat die Karten neu angeordnet. Die Schritte sind vollständig. Lade die Seite neu, bevor du speicherst.',
+    layoutNotSaved:
+      'In Home Assistant gespeichert. Nur Kartenpositionen, Notizen und Farben noch nicht, speichere bitte noch einmal:',
+    cleanupMenu: 'FLODE-Reste im YAML entfernen …',
+    cleanupTitle: 'FLODE-Reste entfernen',
+    cleanupLooking: 'Automationen und Skripte werden durchsucht …',
+    cleanupIntro:
+      'Frühere Versionen haben Kartenpositionen, Notizen und Farben als Variable „_flode_metadata“ in deine Automationen und Skripte geschrieben. FLODE übernimmt sie in eine eigene Datei und entfernt nur diesen Block. Deine Schritte und eigenen Variablen bleiben, wie sie sind.',
+    cleanupBackup:
+      'Lege vorher am besten eine Sicherung an. Home Assistant schreibt automations.yaml und scripts.yaml dabei neu, wie bei jedem Speichern im eigenen Editor; Kommentare darin gehen verloren.',
+    cleanupBackupOpen: 'Sicherungen',
+    cleanupFound: 'Wird aufgeräumt ({n})',
+    cleanupByHand: 'Bleibt, nur von Hand änderbar ({n})',
+    cleanupYaml:
+      'Steht nicht in automations.yaml oder scripts.yaml, oder ohne „id“. Entferne den Block dort selbst.',
+    cleanupBlueprint:
+      'Aus einem Blueprint. Der Block steht im Blueprint oder in dieser Automation, entferne ihn dort selbst.',
+    cleanupUnreadable: 'Home Assistant kann {files} nicht lesen. Dort könnten noch Reste stehen.',
+    cleanupNothing:
+      'Keine Reste gefunden. In deinen Automationen und Skripten steht nichts von FLODE.',
+    cleanupUninstall:
+      'FLODE lässt sich jetzt ohne Reste entfernen, unter Einstellungen > Geräte & Dienste.',
+    cleanupStart: 'Aufräumen ({n})',
+    cleanupStop: 'Anhalten',
+    cleanupProgress: '{n} von {total} erledigt',
+    cleanupResult: '{n} von {total} aufgeräumt.',
+    cleanupAgainHint: 'Die übrigen sind unverändert.',
+    cleanupAgain: 'Erneut suchen',
+    cleanupDone: 'Aufgeräumt',
+    cleanupGone: 'Schon ohne Reste',
+    cleanupRunning: 'Läuft gerade, wird ausgelassen',
+    cleanupFailed: 'Nicht aufgeräumt:',
+    cleanupRestart:
+      'Starte Home Assistant neu, dann ist das Update von FLODE vollständig und du kannst hier aufräumen.',
     welcomeTitle: 'Willkommen bei FLODE',
     welcomeFlowTitle: 'Automationen als Flow',
     welcomeFlowText:
@@ -803,6 +840,42 @@ const STRINGS = {
     type_delay: 'Delay',
     type_wait: 'Wait',
     type_set_variables: 'Variables',
+    // The layout file, and cleaning up what earlier versions left in the YAML.
+    layoutUnreadTitle: 'Card positions not read',
+    layoutUnreadText:
+      "FLODE couldn't read its file with the card positions, notes and colors and arranged the cards anew. The steps are complete. Reload the page before you save.",
+    layoutNotSaved:
+      'Saved in Home Assistant. Only card positions, notes and colors are not stored yet, please save once more:',
+    cleanupMenu: 'Remove FLODE leftovers from YAML …',
+    cleanupTitle: 'Remove FLODE leftovers',
+    cleanupLooking: 'Looking through automations and scripts …',
+    cleanupIntro:
+      'Earlier versions wrote card positions, notes and colors into your automations and scripts, as a variable named "_flode_metadata". FLODE moves them into a file of its own and removes only that block. Your steps and your own variables stay as they are.',
+    cleanupBackup:
+      'Better make a backup first. Home Assistant writes automations.yaml and scripts.yaml anew, as with every save in its own editor; comments in them are lost.',
+    cleanupBackupOpen: 'Backups',
+    cleanupFound: 'To be cleaned up ({n})',
+    cleanupByHand: 'Stays, can only be changed by hand ({n})',
+    cleanupYaml:
+      'Not in automations.yaml or scripts.yaml, or without an "id". Remove the block there yourself.',
+    cleanupBlueprint:
+      'Made from a blueprint. The block is in the blueprint or in this automation, remove it there yourself.',
+    cleanupUnreadable: "Home Assistant can't read {files}. There may be leftovers in it.",
+    cleanupNothing: 'No leftovers found. Nothing of FLODE is in your automations and scripts.',
+    cleanupUninstall:
+      'FLODE can now be removed without a trace, under Settings > Devices & services.',
+    cleanupStart: 'Clean up ({n})',
+    cleanupStop: 'Stop',
+    cleanupProgress: '{n} of {total} done',
+    cleanupResult: '{n} of {total} cleaned up.',
+    cleanupAgainHint: 'The others are unchanged.',
+    cleanupAgain: 'Look again',
+    cleanupDone: 'Cleaned up',
+    cleanupGone: 'Has no leftovers any more',
+    cleanupRunning: 'Running right now, left out',
+    cleanupFailed: 'Not cleaned up:',
+    cleanupRestart:
+      'Restart Home Assistant to complete the update of FLODE, then you can clean up here.',
     welcomeTitle: 'Welcome to FLODE',
     welcomeFlowTitle: 'Automations as a flow',
     welcomeFlowText:

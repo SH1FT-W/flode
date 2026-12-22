@@ -388,6 +388,43 @@ export const nl: Strings = {
   type_delay: 'Vertraging',
   type_wait: 'Wachten',
   type_set_variables: 'Variabelen',
+  // The layout file, and cleaning up what earlier versions left in the YAML.
+  layoutUnreadTitle: 'Kaartposities niet gelezen',
+  layoutUnreadText:
+    'FLODE kon het bestand met kaartposities, notities en kleuren niet lezen en heeft de kaarten opnieuw gerangschikt. De stappen zijn compleet. Laad de pagina opnieuw voordat je opslaat.',
+  layoutNotSaved:
+    'Opgeslagen in Home Assistant. Alleen kaartposities, notities en kleuren nog niet, sla nog een keer op:',
+  cleanupMenu: 'FLODE-resten uit YAML verwijderen …',
+  cleanupTitle: 'FLODE-resten verwijderen',
+  cleanupLooking: 'Automatiseringen en scripts worden doorzocht …',
+  cleanupIntro:
+    'Eerdere versies schreven kaartposities, notities en kleuren in je automatiseringen en scripts, als variabele "_flode_metadata". FLODE verplaatst ze naar een eigen bestand en verwijdert alleen dat blok. Je stappen en je eigen variabelen blijven zoals ze zijn.',
+  cleanupBackup:
+    'Maak liefst eerst een back-up. Home Assistant schrijft automations.yaml en scripts.yaml opnieuw, zoals bij elke keer opslaan in de eigen editor; opmerkingen daarin gaan verloren.',
+  cleanupBackupOpen: 'Back-ups',
+  cleanupFound: 'Wordt opgeruimd ({n})',
+  cleanupByHand: 'Blijft staan, alleen met de hand te wijzigen ({n})',
+  cleanupYaml:
+    'Staat niet in automations.yaml of scripts.yaml, of heeft geen "id". Verwijder het blok daar zelf.',
+  cleanupBlueprint:
+    'Gemaakt van een blueprint. Het blok staat in de blueprint of in deze automatisering, verwijder het daar zelf.',
+  cleanupUnreadable: 'Home Assistant kan {files} niet lezen. Er kunnen nog resten in staan.',
+  cleanupNothing:
+    'Geen resten gevonden. Er staat niets van FLODE in je automatiseringen en scripts.',
+  cleanupUninstall:
+    'FLODE kan nu zonder resten worden verwijderd, onder Instellingen > Apparaten & diensten.',
+  cleanupStart: 'Opruimen ({n})',
+  cleanupStop: 'Stoppen',
+  cleanupProgress: '{n} van {total} klaar',
+  cleanupResult: '{n} van {total} opgeruimd.',
+  cleanupAgainHint: 'De andere zijn ongewijzigd.',
+  cleanupAgain: 'Opnieuw zoeken',
+  cleanupDone: 'Opgeruimd',
+  cleanupGone: 'Heeft geen resten meer',
+  cleanupRunning: 'Wordt nu uitgevoerd, overgeslagen',
+  cleanupFailed: 'Niet opgeruimd:',
+  cleanupRestart:
+    'Herstart Home Assistant om de update van FLODE af te ronden, daarna kun je hier opruimen.',
   welcomeTitle: 'Welkom bij FLODE',
   welcomeFlowTitle: 'Automatiseringen als flow',
   welcomeFlowText:
