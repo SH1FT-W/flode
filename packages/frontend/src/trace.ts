@@ -27,9 +27,6 @@ export interface TraceStepResult {
   result?: Record<string, unknown>;
 }
 
-/** How a card took part in the selected run. */
-export type RunMark = 'done' | 'failed' | 'error';
-
 /** Scripts record `sequence/N`; FLODE lays scripts out like automations (`action/N`). */
 function flowPath(kind: FlowKind, path: string): string {
   return kind === 'script' ? path.replace(/^sequence\//, 'action/') : path;
@@ -37,9 +34,9 @@ function flowPath(kind: FlowKind, path: string): string {
 
 /**
  * Every card a trace path belongs to: the card itself, and for a step in a
- * branch of a choose / if also that step's branch card.
+ * branch of a choose / if also that step's branch card (last).
  */
-function cardsForPath(graph: FlowGraph, kind: FlowKind) {
+export function cardPaths(graph: FlowGraph, kind: FlowKind) {
   const resolve = createTracePathResolver(graph.nodes, graph.edges);
   const view = cachedBranchView(graph);
   return (path: string): string[] => {
@@ -50,29 +47,10 @@ function cardsForPath(graph: FlowGraph, kind: FlowKind) {
   };
 }
 
-/** Which card each recorded step belongs to — steps inside a HA block mark the block (and their branch card). */
-export function runMarks(graph: FlowGraph, kind: FlowKind, trace: HaTrace): Map<string, RunMark> {
-  const cards = cardsForPath(graph, kind);
-  const marks = new Map<string, RunMark>();
-  const rank: Record<RunMark, number> = { done: 0, failed: 1, error: 2 };
-  for (const [path, steps] of Object.entries(trace.trace)) {
-    const mark: RunMark = steps.some((s) => s.error || s.result?.error)
-      ? 'error'
-      : steps.some((s) => s.result?.result === false) && !path.includes('/', path.indexOf('/') + 1)
-        ? 'failed'
-        : 'done';
-    for (const id of cards(path)) {
-      const previous = marks.get(id);
-      if (!previous || rank[mark] > rank[previous]) marks.set(id, mark);
-    }
-  }
-  return marks;
-}
-
 /** The card a trace path belongs to (for the timeline's selected step). */
 export function nodeForPath(graph: FlowGraph, kind: FlowKind, path: string): string | undefined {
   // The step's own branch card when it has one, else its block.
-  return cardsForPath(graph, kind)(path).at(-1);
+  return cardPaths(graph, kind)(path).at(-1);
 }
 
 const ROOT_KEYS: Record<string, readonly string[]> = {

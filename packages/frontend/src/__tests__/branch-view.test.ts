@@ -21,7 +21,8 @@ import {
 import { NODE_WIDTH, runsBack, withEnabledToggled } from '../flow-model';
 import { flowYaml } from '../flow-yaml';
 import { nodeToStep } from '../ha-step';
-import { type HaTrace, nodeForPath, runMarks } from '../trace';
+import { runMarks } from '../run-results';
+import { type HaTrace, nodeForPath } from '../trace';
 
 /** The automation from #27, plus a step after the choose. */
 const choose = {

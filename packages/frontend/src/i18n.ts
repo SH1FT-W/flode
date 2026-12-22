@@ -49,7 +49,7 @@ export function serviceFieldSelector(
 const numberFormatters = new Map<string, (value: number) => string>();
 
 /** `hass` is replaced on every state change — the formatter only when the profile changes. */
-function cachedNumberFormatter(hass: HomeAssistant): (value: number) => string {
+export function cachedNumberFormatter(hass: HomeAssistant): (value: number) => string {
   const key = `${hass.locale?.language ?? hass.language}|${hass.locale?.number_format ?? ''}`;
   let formatter = numberFormatters.get(key);
   if (!formatter) {

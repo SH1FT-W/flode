@@ -254,6 +254,89 @@ describe('canvas in the DOM', () => {
     expect(card.getAttribute('title')).toContain(text(plain, '.title'));
   });
 
+  it('shows the result of a run on its cards and beside the pointed one, without moving anything', async () => {
+    const canvas = await mountCanvas(small);
+    const card = (id: string) => {
+      const el = canvas.shadowRoot?.querySelector(`.node[data-node-id="${id}"]`);
+      if (!(el instanceof HTMLElement)) throw new Error('no card');
+      return el;
+    };
+    const box = () => canvas.shadowRoot?.querySelector('flode-run-result');
+    const before = card('action_1').getAttribute('style');
+    canvas.runMarks = new Map([
+      ['trigger_1', 'done'],
+      ['action_1', 'error'],
+    ]);
+    canvas.runResults = new Map([
+      ['trigger_1', { status: 'done', times: 1, more: false, facts: [] }],
+      [
+        'action_1',
+        {
+          status: 'error',
+          times: 1,
+          more: false,
+          durationMs: 2000,
+          error: 'No such light',
+          facts: [],
+        },
+      ],
+    ]);
+    await canvas.updateComplete;
+    expect(card('action_1').getAttribute('style')).toBe(before);
+    expect(card('action_1').querySelector('.run-badge')?.textContent).toContain('2');
+    // A screen reader hears it with the card.
+    expect(card('action_1').getAttribute('aria-label')).toContain('No such light');
+    expect(canvas.shadowRoot?.querySelector('g.edge')?.classList.contains('ran')).toBe(true);
+    expect(box()).toBeNull();
+    card('action_1').dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
+    await canvas.updateComplete;
+    expect(box()?.run?.error).toBe('No such light');
+    card('action_1').dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }));
+    // Touch: the tap picks the card.
+    canvas.selectedId = 'trigger_1';
+    await canvas.updateComplete;
+    expect(box()?.run?.status).toBe('done');
+  });
+
+  it('colours the line of an empty branch only when the run took it', async () => {
+    const block: FlowNode = {
+      ...action,
+      id: 'block_1',
+      data: {
+        _raw: {
+          if: [{ condition: 'sun', after: 'sunset' }],
+          then: [{ action: 'light.turn_on' }],
+        },
+      },
+    };
+    const after: FlowNode = { ...action, id: 'after_1', position: { x: 900, y: 0 } };
+    const canvas = await mountCanvas(
+      graphOf([block, after], [{ id: 'e1', source: 'block_1', target: 'after_1' }])
+    );
+    const thenStep = branchCardId('block_1', ['then', 0]);
+    const ranLines = async (ways: string[], reached: string[]) => {
+      canvas.runMarks = new Map(reached.map((id) => [id, 'done']));
+      canvas.runResults = new Map(
+        reached.map((id) => [
+          id,
+          {
+            status: 'done',
+            times: 1,
+            more: false,
+            facts: [],
+            ...(id === 'block_1' ? { ways } : {}),
+          },
+        ])
+      );
+      await canvas.updateComplete;
+      return canvas.shadowRoot?.querySelectorAll('g.edge.ran').length;
+    };
+    expect(canvas.shadowRoot?.querySelectorAll('g.edge')).toHaveLength(3);
+    // Into the branch and out of it; the "else" line stays grey.
+    expect(await ranLines(['then'], ['block_1', thenStep, 'after_1'])).toBe(2);
+    expect(await ranLines(['none'], ['block_1', 'after_1'])).toBe(1);
+  });
+
   it('never deletes the picked card from another focused card', async () => {
     const canvas = await mountCanvas(small);
     canvas.selectedId = 'trigger_1';

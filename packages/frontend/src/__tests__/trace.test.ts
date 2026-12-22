@@ -1,12 +1,12 @@
 import type { FlowGraph } from '@flode/shared';
 import { describe, expect, it } from 'vitest';
+import { runMarks } from '../run-results';
 import {
   configAtPath,
   graphShape,
   type HaTrace,
   nodeForPath,
   runFitsGraph,
-  runMarks,
   runVariables,
 } from '../trace';
 

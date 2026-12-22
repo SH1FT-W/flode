@@ -13,6 +13,7 @@ import { css, html, LitElement, nothing, type PropertyValues } from 'lit';
 import './flode-canvas';
 import './flode-blueprint';
 import './flode-inspector';
+import type { RunMarksDetail } from './flode-debug';
 import type { NodeDataEdit, NodesChange } from './flode-inspector';
 import './flode-debug';
 import './flode-ai';
@@ -133,6 +134,7 @@ import { LOGBOOK_POLL_MS, type ManualRun } from './manual-runs';
 import { mergeWarningsHeading, mergeWarningText } from './merge-warnings';
 import { NODE_META, nodeEyebrow, nodeIcon, nodeTitle, summarize, typeLabel } from './node-meta';
 import { copyToClipboard, notify } from './notify';
+import type { CardRun, RunMark } from './run-results';
 import {
   describeFlowCheckErrors,
   describeHaSaveError,
@@ -170,7 +172,6 @@ import {
   settleSave,
   writeTabs,
 } from './tabs';
-import type { RunMark } from './trace';
 import { isNarrow, isTouch, SHEET_SHARE } from './viewport';
 
 const INSPECTOR_WIDTH_KEY = 'flode3.inspectorWidth';
@@ -390,6 +391,7 @@ export class FlodePanel extends LitElement {
     templateVars: { state: true },
     aiSetupHidden: { state: true },
     runMarks: { state: true },
+    runResults: { state: true },
     activeRunNode: { state: true },
     conflict: { state: true },
   };
@@ -463,6 +465,8 @@ export class FlodePanel extends LitElement {
   declare templateVars: Record<string, unknown> | null;
   declare aiSetupHidden: boolean;
   declare runMarks: Map<string, RunMark> | null;
+  /** What the run did at each card, shown beside it. */
+  declare runResults: Map<string, CardRun> | null;
   declare activeRunNode: string | null;
   /** Saving found the flow changed in HA meanwhile — the question is open. */
   declare conflict: {
@@ -526,6 +530,7 @@ export class FlodePanel extends LitElement {
     this.welcome = welcomeMode();
     this.aiSetupHidden = readFlag(AI_SETUP_HIDDEN_KEY);
     this.runMarks = null;
+    this.runResults = null;
     this.activeRunNode = null;
     this.conflict = null;
     this.restoreTabs();
@@ -3588,6 +3593,7 @@ export class FlodePanel extends LitElement {
             .multiIds=${this.multiIds}
             .runMarks=${this.debugOpen ? this.runMarks : null}
             .activeRunNode=${this.debugOpen ? this.activeRunNode : null}
+            .runResults=${this.debugOpen ? this.runResults : null}
             .saveIssue=${this.saveProblem?.issue ?? null}
             @graph-change=${(e: CustomEvent<{ graph: FlowGraph }>) => this.commit(e.detail.graph)}
             @add-next=${this.onAddNext}
@@ -3666,12 +3672,7 @@ export class FlodePanel extends LitElement {
                   .manualRuns=${this.manualRuns.filter((run) => run.graphId === flow.graph.id)}
                   @test-template=${(e: CustomEvent<{ variables: Record<string, unknown> }>) =>
                     this.openTemplates(e.detail.variables)}
-                  @run-marks=${(
-                    e: CustomEvent<{ marks: Map<string, RunMark> | null; active: string | null }>
-                  ) => {
-                    this.runMarks = e.detail.marks;
-                    this.activeRunNode = e.detail.active;
-                  }}
+                  @run-marks=${this.onRunMarks}
                 ></flode-debug>`
                 : this.isBlueprintFlow(flow) && flow.blueprintConfig
                   ? html`<flode-blueprint-inputs
@@ -3760,6 +3761,13 @@ export class FlodePanel extends LitElement {
       </div>
     </ha-alert>`;
   }
+
+  private onRunMarks = (event: CustomEvent<RunMarksDetail>): void => {
+    const { marks, active, results } = event.detail;
+    this.runMarks = marks;
+    this.activeRunNode = active;
+    this.runResults = results;
+  };
 
   /** "Last run: 20:14" from HA's state — a click opens the runs. */
   private renderLastRun(flow: OpenFlow) {

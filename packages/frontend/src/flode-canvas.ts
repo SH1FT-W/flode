@@ -96,8 +96,10 @@ import {
 import type { CardIssue } from './save-errors';
 import { isTyping } from './shortcuts';
 import { t } from './strings';
-import type { RunMark } from './trace';
-import { isNarrow, isTouch } from './viewport';
+import './flode-run-result';
+import { resultBadge, resultIcon, resultLines } from './flode-run-result';
+import type { CardRun, RunMark } from './run-results';
+import { isNarrow, isTouch, SHEET_SHARE } from './viewport';
 
 /**
  * A card's detail line: everything stays visible and may wrap anywhere, but a
@@ -107,6 +109,10 @@ import { isNarrow, isTouch } from './viewport';
 function detailText(detail: string): string {
   return detail.replace(/(\d) /g, '$1\u00a0').replaceAll(' · ', '\u00a0· ');
 }
+
+/** The box with a card's result: its width, and the height to find room for. */
+const RESULT_WIDTH = 300;
+const RESULT_HEIGHT = 170;
 
 /** Letters of a step's own name that surely fit on one line of a card. */
 const ONE_LINE_NAME = 20;
@@ -322,6 +328,11 @@ const FAR_ZOOM = 0.6;
 /** … and below this one only a large icon — no text would be readable. */
 const FARTHEST_ZOOM = 0.35;
 
+/** The focus came by keyboard (a click focuses a card too, but its result shows with the pick). */
+function isKeyboardFocus(event: FocusEvent): boolean {
+  return event.currentTarget instanceof Element && event.currentTarget.matches(':focus-visible');
+}
+
 /**
  * HA's target-based steps (`light.turned_on`) say what happens only in their
  * kind ("Leuchte eingeschaltet") — the title is just the entity.
@@ -347,6 +358,9 @@ export class FlodeCanvas extends LitElement {
     selectedId: { attribute: false },
     runMarks: { attribute: false },
     activeRunNode: { attribute: false },
+    runResults: { attribute: false },
+    pointedId: { state: true },
+    focusedId: { state: true },
     saveIssue: { attribute: false },
     minimap: { type: Boolean },
     haText: { type: Boolean },
@@ -368,6 +382,11 @@ export class FlodeCanvas extends LitElement {
   declare runMarks: Map<string, RunMark> | null;
   /** The card of the step picked in HA's timeline. */
   declare activeRunNode: string | null;
+  /** What that run did at each card (a badge on the card, the whole result beside the pointed one). */
+  declare runResults: Map<string, CardRun> | null;
+  /** The card under the mouse, and the one the keyboard is on. */
+  declare pointedId: string | null;
+  declare focusedId: string | null;
   /** The card Home Assistant refused on the last save — marked red with its explanation. */
   declare saveIssue: CardIssue | null;
   declare viewport: Viewport;
@@ -429,6 +448,9 @@ export class FlodeCanvas extends LitElement {
     this.tinting = [];
     this.runMarks = null;
     this.activeRunNode = null;
+    this.runResults = null;
+    this.pointedId = null;
+    this.focusedId = null;
     this.minimap = false;
     this.paneSize = { width: 0, height: 0 };
   }
@@ -1519,7 +1541,7 @@ export class FlodeCanvas extends LitElement {
     const isNo = edge.sourceHandle === 'false';
     const faulty = (this.issues.get(edge.target)?.length ?? 0) > 0;
     return svg`
-      <g class="edge ${selected ? 'selected' : ''} ${selectable ? 'selectable' : ''} ${isNo ? 'no' : ''} ${isLoop ? 'loop' : ''} ${faulty ? 'faulty' : ''}">
+      <g class="edge ${selected ? 'selected' : ''} ${selectable ? 'selectable' : ''} ${isNo ? 'no' : ''} ${isLoop ? 'loop' : ''} ${faulty ? 'faulty' : ''} ${this.ranAlong(edge) ? 'ran' : ''}">
         <path class="edge-hit" d=${path}
           @click=${(e: Event) => {
             e.stopPropagation();
@@ -1592,11 +1614,81 @@ export class FlodeCanvas extends LitElement {
     return svg`<path class="edge-line preview" d=${path}></path>`;
   }
 
+  private get runGoesOn(): boolean {
+    return [...(this.runMarks?.values() ?? [])].includes('running');
+  }
+
+  /** Whether the run came along this line: it reached both ends, and left a condition through this output. */
+  private ranAlong(edge: FlowEdge): boolean {
+    const { runMarks: marks, runResults: results } = this;
+    if (!results || !marks?.has(edge.source) || !marks.has(edge.target)) return false;
+    const { met, ways } = results.get(edge.source) ?? {};
+    const handle = edge.sourceHandle;
+    // An empty branch leads straight on: its line only ran when HA chose that branch.
+    const branch = this.view.branches.get(edge.source)?.find((b) => b.handle === handle);
+    if (branch && ways) {
+      const { kind } = branch.label;
+      if (kind === 'option') return ways.includes(String(branch.path.at(-2)));
+      if (kind === 'then') return ways.includes('then');
+      if (kind === 'else' || kind === 'default')
+        return ways.includes(kind) || ways.includes('none');
+    }
+    return (
+      met === undefined || (handle !== 'true' && handle !== 'false') || (handle === 'true') === met
+    );
+  }
+
+  /** How it went, on the card's upper edge: icon, how often, how long. */
+  private renderRunBadge(run: CardRun | undefined) {
+    if (!run) return nothing;
+    const text = resultBadge(run, this.hass);
+    return html`<span class="run-badge ${run.status} ${run.met === false ? 'unmet' : ''}">
+      <ha-icon icon=${resultIcon(run)}></ha-icon>${text ? html`<span>${text}</span>` : nothing}
+    </span>`;
+  }
+
+  /**
+   * The result of the pointed, focused or picked card, beside it: below (left
+   * to right) or to its right (top to bottom), on the other side without room.
+   */
+  private renderRunResult() {
+    const id = [this.pointedId, this.focusedId, this.selectedId].find(
+      (candidate) => candidate && this.runResults?.has(candidate)
+    );
+    const run = id ? this.runResults?.get(id) : undefined;
+    const node = id ? this.drawnNode(id) : undefined;
+    if (!run || !node || this.drag?.moved || this.connecting) return nothing;
+    const { x, y, zoom } = this.viewport;
+    const { width, height } = this.paneSize;
+    // On a phone the runs cover the lower part.
+    const room = isNarrow() ? height * (1 - SHEET_SHARE) : height;
+    const box = Math.min(RESULT_WIDTH, width - 16);
+    const left = x + node.position.x * zoom;
+    const top = y + node.position.y * zoom;
+    const cardWidth = NODE_WIDTH * zoom;
+    const cardHeight = cardShape(this.view, node).height * zoom;
+    const clamp = (value: number, max: number) => Math.max(8, Math.min(value, max));
+    const beside = this.view.axis.direction === 'down' && width >= cardWidth + box + 60;
+    const place = beside
+      ? `left: ${left + cardWidth + 14 + box < width ? left + cardWidth + 14 : clamp(left - 14 - box, width - box - 8)}px; top: ${clamp(top, room - RESULT_HEIGHT)}px`
+      : top + cardHeight + RESULT_HEIGHT < room || top < RESULT_HEIGHT
+        ? `left: ${clamp(left, width - box - 8)}px; top: ${top + cardHeight + 14}px`
+        : `left: ${clamp(left, width - box - 8)}px; bottom: ${height - top + 16}px`;
+    return html`<flode-run-result
+      aria-hidden="true"
+      style="${place}; width: ${box}px"
+      .hass=${this.hass}
+      .run=${run}
+    ></flode-run-result>`;
+  }
+
   private runClass(id: string): string {
     const marks = this.runMarks;
     if (!marks) return '';
     const mark = marks.get(id);
-    return `${mark ? `run-${mark}` : 'run-skipped'} ${this.activeRunNode === id ? 'run-active' : ''}`;
+    // While the run goes on, a card it hasn't reached yet isn't one it skipped.
+    const rest = this.runGoesOn ? 'run-ahead' : 'run-skipped';
+    return `${mark ? `run-${mark}` : rest} ${this.activeRunNode === id ? 'run-active' : ''}`;
   }
 
   /** The card's text: FLODE's sentence, or HA's own wording when the user picked that. */
@@ -1667,24 +1759,38 @@ export class FlodeCanvas extends LitElement {
     // A stop nothing follows: the run ends here, said in words under its edge (#38).
     const ends = endsRun(this.view, node);
     const full = this.cardSummary(node, true);
+    const run = this.runResults?.get(node.id);
     const lines = [
       nodeTypeLine(node, summary, language),
       full.title,
       full.detail,
       ...issues,
+      ...(run ? resultLines(run, this.hass) : []),
     ].filter(Boolean);
     return html`
       <div
         class="node nopan ${branches ? 'branching' : ''} ${twoWay ? 'two-way' : ''} ${this.view.cards.has(node.id) ? 'branch-step' : ''} ${kindIsKey(node) ? 'kind-key' : ''} ${detailFirst ? 'detail-first' : ''} ${issues.length > 0 ? 'faulty' : ''} ${selected ? 'selected' : ''} ${off ? 'off' : ''} ${ends ? `ends ${ends}` : ''} ${this.drag?.id === node.id ? 'dragging' : ''} ${tint ? 'tinted' : ''} ${this.runClass(node.id)}"
         style="transform: translate(${node.position.x}px, ${node.position.y}px); height: ${height}px; --node-color: ${color}${tint ? `; --card-tint: ${tint}` : ''}"
         data-node-id=${node.id}
-        title=${lines.join('\n')}
+        title=${run ? nothing : lines.join('\n')}
         tabindex="0"
         role="group"
         aria-label=${lines.join('. ')}
         aria-current=${selected ? 'true' : nothing}
         @keydown=${(e: KeyboardEvent) => this.onNodeKeyDown(e, node)}
-        @focus=${() => this.onNodeFocus(node)}
+        @focus=${(e: FocusEvent) => {
+          this.onNodeFocus(node);
+          if (isKeyboardFocus(e)) this.focusedId = node.id;
+        }}
+        @blur=${() => {
+          this.focusedId = null;
+        }}
+        @pointerenter=${(e: PointerEvent) => {
+          if (e.pointerType === 'mouse') this.pointedId = node.id;
+        }}
+        @pointerleave=${() => {
+          if (this.pointedId === node.id) this.pointedId = null;
+        }}
         @mousedown=${(e: MouseEvent) => e.preventDefault()}
         @pointerdown=${(e: PointerEvent) => this.onNodePointerDown(e, node)}
         @pointermove=${(e: PointerEvent) => this.onNodePointerMove(e)}
@@ -1695,6 +1801,7 @@ export class FlodeCanvas extends LitElement {
       >
         ${off ? html`<span class="off-badge"><ha-icon icon="mdi:cancel"></ha-icon>${t(language, 'disabledGroup')}</span>` : nothing}
         ${isEntry ? html`<span class="entry"><ha-icon icon="mdi:play"></ha-icon>${t(language, 'entry')}</span>` : nothing}
+        ${this.renderRunBadge(run)}
         <span class="icon">${nodeIconTemplate(node, summary, this.hass)}</span>
         <span class="text">
           ${isHaSummary(summary) ? nothing : html`<span class="type">${nodeEyebrow(node, summary, language)}</span>`}
@@ -1797,7 +1904,7 @@ export class FlodeCanvas extends LitElement {
             : nothing
         }
       </div>
-      ${this.renderSelectionBar()} ${this.renderMinimap(shown)}
+      ${this.renderSelectionBar()} ${this.renderMinimap(shown)} ${this.renderRunResult()}
     `;
   }
 
@@ -1979,6 +2086,12 @@ export class FlodeCanvas extends LitElement {
     .bend.add:hover {
       opacity: 1;
     }
+    /* The way the shown run took. */
+    .edge.ran .edge-line {
+      stroke: var(--success-color, #43a047);
+      stroke-width: 2.4px;
+      opacity: 1;
+    }
     .edge.selected .edge-line {
       stroke: var(--primary-color);
       stroke-width: 2.4px;
@@ -2121,6 +2234,68 @@ export class FlodeCanvas extends LitElement {
     }
     .node.run-skipped {
       opacity: 0.4;
+    }
+    .node.run-ahead {
+      opacity: 0.7;
+    }
+    .node.run-running {
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary-color) 40%, transparent);
+      animation: run-pulse 1.4s ease-in-out infinite alternate;
+    }
+    @keyframes run-pulse {
+      to {
+        box-shadow: 0 0 0 6px color-mix(in srgb, var(--primary-color) 15%, transparent);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .node.run-running {
+        animation: none;
+      }
+    }
+    .run-badge {
+      --badge-color: var(--success-color, #43a047);
+      position: absolute;
+      top: -11px;
+      right: 12px;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      padding: 1px 7px 1px 4px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 16px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      color: var(--primary-text-color);
+      background: color-mix(in srgb, var(--badge-color) 22%, var(--card-background-color));
+      border: 1px solid var(--badge-color);
+      --mdc-icon-size: 14px;
+      pointer-events: none;
+    }
+    .run-badge:not(:has(span)) {
+      padding: 1px 4px;
+    }
+    .run-badge.running {
+      --badge-color: var(--primary-color);
+    }
+    .run-badge.failed,
+    .run-badge.unmet {
+      --badge-color: var(--warning-color, #ffa600);
+    }
+    .run-badge.error {
+      --badge-color: var(--error-color, #db4437);
+    }
+    .far .run-badge {
+      top: -14px;
+      font-size: 16px;
+      line-height: 22px;
+      --mdc-icon-size: 20px;
+    }
+    flode-run-result {
+      position: absolute;
+      z-index: 5;
     }
     .node.run-active {
       box-shadow: 0 0 0 3px var(--primary-color);

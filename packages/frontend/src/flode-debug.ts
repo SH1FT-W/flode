@@ -19,17 +19,23 @@ import {
   type TraceListItem,
 } from './ha';
 import type { ManualRun } from './manual-runs';
+import { type CardRun, type RunMark, runMarks, runResults } from './run-results';
 import { t } from './strings';
 import {
   configAtPath,
   graphShape,
   type HaTrace,
   nodeForPath,
-  type RunMark,
   runFitsGraph,
-  runMarks,
   runVariables,
 } from './trace';
+
+/** What the canvas shows of the selected run. */
+export interface RunMarksDetail {
+  marks: Map<string, RunMark> | null;
+  active: string | null;
+  results: Map<string, CardRun> | null;
+}
 
 /** What happened in a run, in words (HA's `script_execution`, else the run state). */
 type RunResultKey =
@@ -180,7 +186,11 @@ export class FlodeDebug extends LitElement {
   disconnectedCallback(): void {
     super.disconnectedCallback();
     // Leaving the debug view clears the marks on the canvas.
-    this.dispatchEvent(new CustomEvent('run-marks', { detail: { marks: null, active: null } }));
+    this.sendMarks({ marks: null, active: null, results: null });
+  }
+
+  private sendMarks(detail: RunMarksDetail): void {
+    this.dispatchEvent(new CustomEvent('run-marks', { detail }));
   }
 
   private emitMarks(): void {
@@ -188,18 +198,20 @@ export class FlodeDebug extends LitElement {
     if (manual) {
       const mark: RunMark = manual.status === 'error' ? 'error' : 'done';
       const marks = new Map(manual.nodeIds.map((id): [string, RunMark] => [id, mark]));
-      this.dispatchEvent(new CustomEvent('run-marks', { detail: { marks, active: null } }));
+      this.sendMarks({ marks, active: null, results: null });
       return;
     }
     const { trace, graph, item } = this;
     // A run of an older version would light up the wrong cards.
     const fits = trace && graph && item && this.runFits(trace) ? trace : null;
-    const marks = fits && graph && item ? runMarks(graph, item.kind, fits) : null;
+    const results = fits && graph && item ? runResults(graph, item.kind, fits) : null;
+    const marks =
+      results && fits && graph && item ? runMarks(graph, item.kind, fits, results) : null;
     const active =
       fits && graph && item && this.selectedPath
         ? (nodeForPath(graph, item.kind, this.selectedPath) ?? null)
         : null;
-    this.dispatchEvent(new CustomEvent('run-marks', { detail: { marks, active } }));
+    this.sendMarks({ marks, active, results });
   }
 
   /** Works out the open flow's layout — runs are compared against it. */
