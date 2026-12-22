@@ -13,9 +13,8 @@ import { css, html, LitElement, nothing, type PropertyValues } from 'lit';
 import './flode-canvas';
 import './flode-blueprint';
 import './flode-inspector';
-import type { RunMarksDetail } from './flode-debug';
+import { type ExpectedRun, FlodeDebug, type RunMarksDetail } from './flode-debug';
 import type { NodeDataEdit, NodesChange } from './flode-inspector';
-import './flode-debug';
 import './flode-ai';
 import './flode-assist';
 import './flode-palette';
@@ -103,12 +102,14 @@ import {
   getRegistryEntry,
   getRunLogbook,
   type HomeAssistant,
+  lastTriggered,
   listFlows,
   loadFlowConfig,
   loadSummaryTranslations,
   navigateInHa,
   promptAutomationDialog,
   type RegistryUpdate,
+  runAutomation,
   runScript,
   StoredConfigUnreadableError,
   sameFlow,
@@ -176,6 +177,11 @@ import { isNarrow, isTouch, SHEET_SHARE } from './viewport';
 
 const INSPECTOR_WIDTH_KEY = 'flode3.inspectorWidth';
 const INSPECTOR_MIN = 300;
+
+/** The last card a run left in one of these states. */
+function cardAt(results: Map<string, CardRun> | null, states: readonly RunMark[]): string | null {
+  return [...(results ?? [])].findLast(([, run]) => states.includes(run.status))?.[0] ?? null;
+}
 
 /** Width the user dragged the inspector to last time (per browser). */
 function readInspectorWidth(): number | null {
@@ -392,6 +398,7 @@ export class FlodePanel extends LitElement {
     aiSetupHidden: { state: true },
     runMarks: { state: true },
     runResults: { state: true },
+    expectedRun: { state: true },
     activeRunNode: { state: true },
     conflict: { state: true },
   };
@@ -467,6 +474,12 @@ export class FlodePanel extends LitElement {
   declare runMarks: Map<string, RunMark> | null;
   /** What the run did at each card, shown beside it. */
   declare runResults: Map<string, CardRun> | null;
+  /** The run the user just started: "Runs" finds it and follows it. */
+  declare expectedRun: ExpectedRun | null;
+  /** The run goes on: the marks change by themselves (the view doesn't jump to them each time). */
+  private runLive = false;
+  /** The card the live run is at. */
+  private runAt: string | null = null;
   declare activeRunNode: string | null;
   /** Saving found the flow changed in HA meanwhile — the question is open. */
   declare conflict: {
@@ -531,6 +544,7 @@ export class FlodePanel extends LitElement {
     this.aiSetupHidden = readFlag(AI_SETUP_HIDDEN_KEY);
     this.runMarks = null;
     this.runResults = null;
+    this.expectedRun = null;
     this.activeRunNode = null;
     this.conflict = null;
     this.restoreTabs();
@@ -1325,8 +1339,7 @@ export class FlodePanel extends LitElement {
           this.debugOpen = true;
           this.assistOpen = false;
         });
-      if (flow.item.kind === 'script' && !flow.isNew)
-        command('run', t(language, 'run'), 'mdi:play', () => void this.runSavedScript());
+      if (!flow.isNew) command('run', t(language, 'run'), 'mdi:play', () => void this.runSaved());
       if (this.past.length > 0) command('undo', t(language, 'undo'), 'mdi:undo', () => this.undo());
       if (this.future.length > 0)
         command('redo', t(language, 'redo'), 'mdi:redo', () => this.redo());
@@ -1715,6 +1728,7 @@ export class FlodePanel extends LitElement {
     if (
       (changed.has('debugOpen') || changed.has('assistOpen') || changed.has('runMarks')) &&
       (this.debugOpen || this.assistOpen) &&
+      !this.runLive &&
       isNarrow()
     ) {
       const marks = this.debugOpen ? this.runMarks : null;
@@ -2074,12 +2088,35 @@ export class FlodePanel extends LitElement {
     };
   }
 
-  /** HA's own "run": the version saved in HA (fields → HA's dialog to fill them in). */
-  private async runSavedScript(): Promise<void> {
+  /**
+   * HA's own "run": the version saved in HA (a script's fields → HA's dialog to
+   * fill them in), followed under "Runs": the cards light up as it goes.
+   */
+  private async runSaved(): Promise<void> {
     const hass = this.hass;
     const flow = this.flow;
     const host = this.renderRoot.querySelector('.dialog-host');
     if (!hass || !flow || flow.isNew || !(host instanceof HTMLElement)) return;
+    const { entityId, kind } = flow.item;
+    const expected = { entityId, before: lastTriggered(hass, entityId) };
+    this.expectedRun = expected;
+    this.debugOpen = true;
+    this.assistOpen = false;
+    if (kind === 'automation') {
+      try {
+        await runAutomation(hass, entityId);
+      } catch (error) {
+        this.notify(`${t(this.language, 'runFromFailed')} ${errorMessage(error)}`);
+      }
+      // Over, but HA never started it (it still runs and its mode allows one run):
+      // a later run isn't the user's. The list has the refused one.
+      if (this.expectedRun === expected) {
+        this.expectedRun = null;
+        const runs = this.renderRoot.querySelector('flode-debug');
+        if (runs instanceof FlodeDebug) void runs.loadRuns();
+      }
+      return;
+    }
     await this.withHaDialog(() =>
       runScript(hass, host, {
         entityId: flow.item.entityId,
@@ -3479,7 +3516,7 @@ export class FlodePanel extends LitElement {
                     <ha-icon-button
                       .label=${t(language, flow.isNew ? 'runNeedsSave' : 'run')}
                       .disabled=${flow.isNew}
-                      @click=${() => void this.runSavedScript()}
+                      @click=${() => void this.runSaved()}
                     >
                       <ha-icon icon="mdi:play"></ha-icon>
                     </ha-icon-button>`
@@ -3672,6 +3709,11 @@ export class FlodePanel extends LitElement {
                   .manualRuns=${this.manualRuns.filter((run) => run.graphId === flow.graph.id)}
                   @test-template=${(e: CustomEvent<{ variables: Record<string, unknown> }>) =>
                     this.openTemplates(e.detail.variables)}
+                  .expected=${this.expectedRun}
+                  @run-flow=${() => void this.runSaved()}
+                  @run-found=${() => {
+                    this.expectedRun = null;
+                  }}
                   @run-marks=${this.onRunMarks}
                 ></flode-debug>`
                 : this.isBlueprintFlow(flow) && flow.blueprintConfig
@@ -3763,10 +3805,20 @@ export class FlodePanel extends LitElement {
   }
 
   private onRunMarks = (event: CustomEvent<RunMarksDetail>): void => {
-    const { marks, active, results } = event.detail;
+    const { marks, active, results, live } = event.detail;
     this.runMarks = marks;
     this.activeRunNode = active;
     this.runResults = results;
+    // Follow the run to a card out of sight: where it is now, or where it broke off
+    // (the last one of these is the step itself, not the block around it).
+    const wasLive = this.runLive;
+    this.runLive = live;
+    const at = live || wasLive ? cardAt(results, live ? ['running'] : ['error', 'failed']) : null;
+    if (at && at !== this.runAt) {
+      if (!isNarrow()) this.canvas?.bringIntoView(at);
+      else if (live) this.canvas?.revealNode(at);
+    }
+    this.runAt = at;
   };
 
   /** "Last run: 20:14" from HA's state — a click opens the runs. */

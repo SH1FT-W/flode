@@ -785,6 +785,25 @@ export async function runScript(
   });
 }
 
+/**
+ * HA's own "Run actions" of an automation: the saved version, past its
+ * triggers and the conditions at the top. Resolves when the run is over.
+ */
+export async function runAutomation(hass: HomeAssistant, entityId: string): Promise<void> {
+  await hass.callWS({
+    type: 'call_service',
+    domain: 'automation',
+    service: 'trigger',
+    service_data: { entity_id: entityId, skip_condition: true },
+  });
+}
+
+/** When HA last started this automation or script. */
+export function lastTriggered(hass: HomeAssistant | undefined, entityId: string): string | null {
+  const last = hass?.states[entityId]?.attributes.last_triggered;
+  return typeof last === 'string' ? last : null;
+}
+
 export async function getRegistryEntry(
   hass: HomeAssistant,
   entityId: string

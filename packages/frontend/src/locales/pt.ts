@@ -277,6 +277,8 @@ export const pt: Strings = {
   run_error: 'Erro',
   run_aborted: 'Abortado',
   run_other: 'Interrompido',
+  runNotLive:
+    'Esta visualização não acompanha mais a execução. «Recarregar» mostra o estado atual.',
   resRan: 'Executado',
   resMet: 'Condição cumprida',
   resTimes: 'Executado {n} vezes, a última:',

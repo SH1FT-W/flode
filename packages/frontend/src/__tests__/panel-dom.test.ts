@@ -9,6 +9,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { cachedBranchView } from '../branch-view';
 import { FlodePanel } from '../flode-panel';
 import { NODE_HEIGHT, NODE_WIDTH } from '../flow-model';
+import type { HomeAssistant } from '../ha';
 import { isMac, shortcutKeys } from '../shortcuts';
 import { t } from '../strings';
 import type { OpenFlow } from '../tabs';
@@ -324,5 +325,113 @@ describe('right-click menu', () => {
     expect(dropdown()).not.toHaveProperty('open', true);
     await new Promise((resolve) => requestAnimationFrame(resolve));
     expect(dropdown()).toHaveProperty('open', true);
+  });
+});
+
+describe('running the saved flow', () => {
+  const runTrace = (state: string, steps: string[]) => ({
+    run_id: 'r1',
+    state,
+    script_execution: state === 'running' ? null : 'finished',
+    timestamp: {
+      start: '2026-12-22T20:00:01Z',
+      finish: state === 'running' ? null : '2026-12-22T20:00:09Z',
+    },
+    context: { id: 'c' },
+    config: { triggers: [{ trigger: 'state' }], actions: [{ action: 'light.turn_on' }] },
+    trace: Object.fromEntries(
+      steps.map((path) => [path, [{ path, timestamp: '2026-12-22T20:00:01Z' }]])
+    ),
+  });
+
+  const refused = (runId: string, at: string) => ({
+    ...runTrace('stopped', []),
+    run_id: runId,
+    script_execution: 'failed_conditions',
+    timestamp: { start: `2026-12-22T${at}Z`, finish: `2026-12-22T${at}Z` },
+  });
+
+  it('starts an automation past its conditions, finds its run and follows it to the end', async () => {
+    const flow = draft(
+      'automation',
+      [trigger, action],
+      [{ id: 'e1', source: 'trigger_1', target: 'action_1' }]
+    );
+    const entityId = 'automation.hall';
+    const panel = await mountPanel({ ...flow, isNew: false, item: { ...flow.item, entityId } });
+    let state = 'running';
+    let finish: () => void = () => undefined;
+    const over = new Promise<void>((resolve) => {
+      finish = resolve;
+    });
+    const calls: Record<string, unknown>[] = [];
+    const callWS = async <T>(message: Record<string, unknown> & { type: string }): Promise<T> => {
+      calls.push(message);
+      // HA answers only when the run is over.
+      if (message.type === 'call_service') await over;
+      const answers: Record<string, unknown> = {
+        // One started later, the user's, and one from before that ended at its
+        // conditions: HA lists that too, without a new `last_triggered`.
+        'trace/list': calls.some((call) => call.type === 'call_service')
+          ? [refused('later', '20:00:05'), runTrace(state, []), refused('earlier', '19:58:00')]
+          : [refused('earlier', '19:58:00')],
+        'trace/get':
+          message.run_id === 'r1' ? runTrace(state, ['action/0']) : refused('x', '19:58:00'),
+      };
+      return (answers[message.type] ?? null) as T;
+    };
+    const hassAt = (last: string | null): HomeAssistant => ({
+      states: {
+        [entityId]: { entity_id: entityId, state: 'on', attributes: { last_triggered: last } },
+      },
+      language: 'en',
+      themes: { darkMode: false },
+      localize: (key) => key,
+      callApi: () => Promise.reject(new Error('no REST')),
+      callWS,
+    });
+    panel.hass = hassAt('2026-12-22T19:50:00Z');
+    await panel.updateComplete;
+    const run = panel['runSaved']();
+    await panel.updateComplete;
+    expect(calls).toContainEqual(
+      expect.objectContaining({
+        domain: 'automation',
+        service: 'trigger',
+        service_data: { entity_id: entityId, skip_condition: true },
+      })
+    );
+    // Nothing is asked for until HA says it started.
+    expect(calls.some((call) => call.type === 'trace/get')).toBe(false);
+    panel.hass = hassAt('2026-12-22T20:00:01Z');
+    await expect.poll(() => panel.runResults?.get('action_1')?.status).toBe('running');
+    state = 'stopped';
+    finish();
+    await run;
+    await expect
+      .poll(() => panel.runResults?.get('action_1')?.status, { timeout: 4000 })
+      .toBe('done');
+    const asked = calls.filter((call) => call.type === 'trace/get').length;
+    await new Promise((resolve) => setTimeout(resolve, 900));
+    expect(calls.filter((call) => call.type === 'trace/get')).toHaveLength(asked);
+    expect(panel.runResults?.get('action_1')?.durationMs).toBe(8000);
+  });
+
+  it('stops waiting for a run HA refused to start', async () => {
+    const flow = draft('automation', [trigger, action], []);
+    const item = { ...flow.item, entityId: 'automation.hall' };
+    const panel = await mountPanel({ ...flow, isNew: false, item });
+    panel.hass = {
+      states: {},
+      language: 'en',
+      themes: { darkMode: false },
+      localize: (key) => key,
+      callApi: () => Promise.reject(new Error('no REST')),
+      callWS: () => Promise.reject(new Error('gone')),
+    };
+    const messages = toasts(panel);
+    await panel['runSaved']();
+    expect(panel.expectedRun).toBeNull();
+    expect(messages.join()).toContain('gone');
   });
 });

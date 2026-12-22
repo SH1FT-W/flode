@@ -10,6 +10,7 @@ After 3.4.1, releases use calendar versions `YY.M.N` (year, month, number of the
 
 ### Added
 - **See the result of a run at its cards.** Under "Runs", every card the run reached now says how it went and how long it took, and the lines it came along are green. Point at a card, tap it or reach it by keyboard to see more: the value a condition compared, the error, the answer of an action, the settings with templates filled in. Long values are shortened, passwords and tokens hidden.
+- **Run an automation and watch it.** "Runs" has a play button that runs the saved automation or script like Home Assistant's own "Run" (an automation's conditions at the top are skipped). The cards light up as it goes, and the one it is waiting at pulses.
 
 ### Changed
 - **A step's own name is the card's title.** A step you named in Home Assistant shows that name first, what it does stands below. Cards keep their size, steps without a name look as before, and "Card text like Home Assistant" is unchanged. Refs #46

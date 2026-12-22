@@ -278,6 +278,8 @@ export const nl: Strings = {
   run_error: 'Fout',
   run_aborted: 'Afgebroken',
   run_other: 'Gestopt',
+  runNotLive:
+    'Deze weergave volgt de uitvoering niet meer. ‘Opnieuw laden’ toont de huidige stand.',
   resRan: 'Uitgevoerd',
   resMet: 'Voorwaarde voldaan',
   resTimes: '{n} keer uitgevoerd, laatste keer:',

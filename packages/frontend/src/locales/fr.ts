@@ -281,6 +281,7 @@ export const fr: Strings = {
   run_error: 'Erreur',
   run_aborted: 'Interrompu',
   run_other: 'Arrêté',
+  runNotLive: 'Cette vue ne suit plus l’exécution. « Actualiser » affiche l’état actuel.',
   resRan: 'Exécutée',
   resMet: 'Condition remplie',
   resTimes: 'Exécutée {n} fois, la dernière :',

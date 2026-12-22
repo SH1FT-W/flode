@@ -14,11 +14,13 @@ import {
   getRunLogbook,
   getTrace,
   type HomeAssistant,
+  lastTriggered,
   listTraces,
   sameFlow,
   type TraceListItem,
 } from './ha';
 import type { ManualRun } from './manual-runs';
+import { type FollowEnd, RunFollower } from './run-follow';
 import { type CardRun, type RunMark, runMarks, runResults } from './run-results';
 import { t } from './strings';
 import {
@@ -30,12 +32,27 @@ import {
   runVariables,
 } from './trace';
 
+/** A run the user just started with FLODE's "Run": when the flow had last run before (HA's `last_triggered`). */
+export interface ExpectedRun {
+  entityId: string;
+  before: string | null;
+}
+
 /** What the canvas shows of the selected run. */
 export interface RunMarksDetail {
   marks: Map<string, RunMark> | null;
   active: string | null;
   results: Map<string, CardRun> | null;
+  /** The run goes on and these change with it. */
+  live: boolean;
 }
+
+/** HA lists a run a moment after it started. */
+const FIND_RUN_TRIES = 10;
+const FIND_RUN_PAUSE_MS = 300;
+
+/** Runs started here, to go on following one when the view is opened again. */
+const ownRuns = new Set<string>();
 
 /** What happened in a run, in words (HA's `script_execution`, else the run state). */
 type RunResultKey =
@@ -83,6 +100,8 @@ export class FlodeDebug extends LitElement {
     narrow: { attribute: false },
     aiEntityId: { attribute: false },
     manualRuns: { attribute: false },
+    expected: { attribute: false },
+    followEnd: { state: true },
     manualId: { state: true },
     explanation: { state: true },
     explaining: { state: true },
@@ -106,6 +125,13 @@ export class FlodeDebug extends LitElement {
   declare manualRuns: ManualRun[];
   /** The selected one of them (instead of a HA run). */
   declare manualId: string | null;
+  /** The run the user just started: FLODE finds and follows it. */
+  declare expected: ExpectedRun | null;
+  /** Why the followed run isn't shown live any more. */
+  declare followEnd: FollowEnd | null;
+  private follower: RunFollower | null = null;
+  /** The newest request for the list of runs: an older answer that comes later doesn't count. */
+  private asked = 0;
   private lastManualKey = '';
   declare explanation: string | null;
   declare explaining: boolean;
@@ -125,6 +151,8 @@ export class FlodeDebug extends LitElement {
     this.aiEntityId = null;
     this.manualRuns = [];
     this.manualId = null;
+    this.expected = null;
+    this.followEnd = null;
     this.explanation = null;
     this.explaining = false;
     this.runs = null;
@@ -144,6 +172,7 @@ export class FlodeDebug extends LitElement {
   protected willUpdate(changed: PropertyValues<this>): void {
     const previous = changed.get('item');
     if (changed.has('item') && !sameFlow(previous, this.item)) {
+      this.unfollow();
       this.runs = null;
       this.trace = null;
       this.runId = null;
@@ -159,6 +188,13 @@ export class FlodeDebug extends LitElement {
       this.manualId = this.manualRuns[0].id;
     }
     if (changed.has('graph') || changed.has('item')) void this.updateShape();
+    const { expected } = this;
+    const started = expected && lastTriggered(this.hass, expected.entityId);
+    if (started && expected.entityId === this.item?.entityId && started !== expected.before) {
+      this.dispatchEvent(new CustomEvent('run-found'));
+      this.expected = null;
+      void this.findRun(started);
+    }
     // Only real changes re-mark the canvas: the panel hands over a fresh
     // array on every render, and new marks re-render the panel — no loop.
     const manualKey = this.manualRuns.map((run) => `${run.id}:${run.status}`).join('|');
@@ -185,8 +221,9 @@ export class FlodeDebug extends LitElement {
 
   disconnectedCallback(): void {
     super.disconnectedCallback();
+    this.unfollow();
     // Leaving the debug view clears the marks on the canvas.
-    this.sendMarks({ marks: null, active: null, results: null });
+    this.sendMarks({ marks: null, active: null, results: null, live: false });
   }
 
   private sendMarks(detail: RunMarksDetail): void {
@@ -198,7 +235,7 @@ export class FlodeDebug extends LitElement {
     if (manual) {
       const mark: RunMark = manual.status === 'error' ? 'error' : 'done';
       const marks = new Map(manual.nodeIds.map((id): [string, RunMark] => [id, mark]));
-      this.sendMarks({ marks, active: null, results: null });
+      this.sendMarks({ marks, active: null, results: null, live: false });
       return;
     }
     const { trace, graph, item } = this;
@@ -211,7 +248,7 @@ export class FlodeDebug extends LitElement {
       fits && graph && item && this.selectedPath
         ? (nodeForPath(graph, item.kind, this.selectedPath) ?? null)
         : null;
-    this.sendMarks({ marks, active, results });
+    this.sendMarks({ marks, active, results, live: this.follower !== null });
   }
 
   /** Works out the open flow's layout — runs are compared against it. */
@@ -227,26 +264,85 @@ export class FlodeDebug extends LitElement {
     return this.shape === undefined || runFitsGraph(trace, this.shape);
   }
 
-  async loadRuns(): Promise<void> {
+  async loadRuns(keepStep = false): Promise<void> {
     const { hass, item } = this;
     if (!hass || !item?.configId) return;
     try {
+      const asked = ++this.asked;
       const runs = await listTraces(hass, item.kind, item.configId);
-      if (!sameFlow(this.item, item)) return;
+      if (asked !== this.asked || !sameFlow(this.item, item)) return;
       this.runs = runs;
       this.message = null;
       const keep = runs.find((run) => run.run_id === this.runId);
       const first = keep ?? runs[0];
-      if (first) await this.pickRun(first.run_id);
+      if (first) await this.pickRun(first.run_id, keepStep);
       else this.emitMarks();
     } catch (error) {
       this.message = errorMessage(error);
     }
   }
 
-  private async pickRun(runId: string): Promise<void> {
+  /**
+   * The run the user started: the newest one that began by `started`, HA's new
+   * `last_triggered`. (Not "the first since the last": a run that ends at its
+   * conditions is listed too, but doesn't change `last_triggered`.)
+   */
+  private async findRun(started: string): Promise<void> {
     const { hass, item } = this;
     if (!hass || !item) return;
+    const asked = ++this.asked;
+    for (let i = 0; i < FIND_RUN_TRIES && this.isConnected; i++) {
+      try {
+        const runs = await listTraces(hass, item.kind, item.configId);
+        if (asked !== this.asked || !sameFlow(this.item, item)) return;
+        const run = runs.find((r) => Date.parse(r.timestamp.start) <= Date.parse(started));
+        if (run) {
+          this.runs = runs;
+          ownRuns.add(run.run_id);
+          await this.pickRun(run.run_id);
+          return;
+        }
+      } catch {
+        // Asked again below.
+      }
+      await new Promise((resolve) => setTimeout(resolve, FIND_RUN_PAUSE_MS));
+    }
+  }
+
+  private unfollow(): void {
+    this.follower?.stop();
+    this.follower = null;
+  }
+
+  /** Reads a run the user started here until it is over: the cards light up as it goes. */
+  private follow(runId: string): void {
+    const { hass, item } = this;
+    if (!hass || !item || !this.isConnected || this.follower?.runId === runId) return;
+    this.unfollow();
+    this.followEnd = null;
+    this.follower = new RunFollower(
+      runId,
+      // The newest `hass`: HA replaces it after a lost connection.
+      () => getTrace(this.hass ?? hass, item.kind, item.configId, runId),
+      (trace) => {
+        // Nothing new (a long delay): nothing to draw again.
+        if (JSON.stringify(trace.trace) !== JSON.stringify(this.trace?.trace)) this.trace = trace;
+      },
+      (reason) => {
+        this.follower = null;
+        this.followEnd = reason;
+        // How it ended, with its logbook lines.
+        if (reason === 'over') void this.loadRuns(true);
+        else this.emitMarks();
+      }
+    );
+  }
+
+  private async pickRun(runId: string, keepStep = false): Promise<void> {
+    const { hass, item } = this;
+    if (!hass || !item) return;
+    if (this.follower?.runId !== runId) this.unfollow();
+    this.followEnd = null;
     this.runId = runId;
     this.manualId = null;
     try {
@@ -254,9 +350,10 @@ export class FlodeDebug extends LitElement {
       const logbook = await getRunLogbook(hass, trace.timestamp.start, trace.context.id);
       if (this.runId !== runId) return;
       this.logbook = logbook;
-      this.selectedPath = null;
+      if (!keepStep) this.selectedPath = null;
       this.explanation = null;
       this.trace = trace;
+      if (trace.state === 'running' && ownRuns.has(runId)) this.follow(runId);
     } catch (error) {
       this.message = errorMessage(error);
     }
@@ -319,6 +416,7 @@ export class FlodeDebug extends LitElement {
       class="run ${run.id === this.manualId ? 'active' : ''}"
       @click=${() => {
         this.manualId = run.id;
+        this.unfollow();
       }}
     >
       ${run.status === 'running' ? html`<ha-spinner size="tiny"></ha-spinner>` : html`<span class="dot ${tone}"></span>`}
@@ -362,7 +460,11 @@ export class FlodeDebug extends LitElement {
     const language = this.language;
     const active = run.run_id === this.runId && this.manualId === null;
     return html`<button class="run ${active ? 'active' : ''}" @click=${() => void this.pickRun(run.run_id)}>
-      <span class="dot ${runTone(run)}"></span>
+      ${
+        run.state === 'running' && this.follower?.runId === run.run_id
+          ? html`<ha-spinner size="tiny"></ha-spinner>`
+          : html`<span class="dot ${runTone(run)}"></span>`
+      }
       <span class="when">
         ${new Date(run.timestamp.start).toLocaleString(language, { dateStyle: 'short', timeStyle: 'medium' })}
       </span>
@@ -382,11 +484,22 @@ export class FlodeDebug extends LitElement {
       <div class="head">
         <ha-icon icon="mdi:timeline-clock-outline"></ha-icon>
         <span class="title">${t(language, 'runs')}</span>
+        <ha-icon-button
+          .label=${t(language, 'run')}
+          @click=${() => this.dispatchEvent(new CustomEvent('run-flow'))}
+        >
+          <ha-icon icon="mdi:play"></ha-icon>
+        </ha-icon-button>
         <ha-icon-button .label=${t(language, 'refresh')} @click=${() => void this.loadRuns()}>
           <ha-icon icon="mdi:refresh"></ha-icon>
         </ha-icon-button>
       </div>
       ${this.message ? html`<p class="error">${this.message}</p>` : nothing}
+      ${
+        this.followEnd === 'long' || this.followEnd === 'lost'
+          ? html`<ha-alert alert-type="info">${t(language, 'runNotLive')}</ha-alert>`
+          : nothing
+      }
       ${
         this.manualRuns.length > 0
           ? html`<h3>${t(language, 'manualTitle')}</h3>

@@ -261,6 +261,7 @@ export const zh: Strings = {
   run_error: '错误',
   run_aborted: '已中止',
   run_other: '已停止',
+  runNotLive: '此视图不再跟随运行。点击“重新加载”查看当前状态。',
   resRan: '已运行',
   resMet: '条件满足',
   resTimes: '运行了 {n} 次，最近一次：',
