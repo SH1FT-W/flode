@@ -5,11 +5,11 @@
  */
 import type { FlowGraph, FlowNode } from '@flode/shared';
 import { SCRIPT_START_TRIGGER } from '@flode/shared';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cachedBranchView } from '../branch-view';
 import { FlodePanel } from '../flode-panel';
 import { NODE_HEIGHT, NODE_WIDTH } from '../flow-model';
-import type { HomeAssistant } from '../ha';
+import { AUTOMATION_EDITOR_TAGS, type HomeAssistant } from '../ha';
 import { isMac, shortcutKeys } from '../shortcuts';
 import { t } from '../strings';
 import type { OpenFlow } from '../tabs';
@@ -104,6 +104,10 @@ afterEach(() => {
   document.body.innerHTML = '';
   window.localStorage.clear();
 });
+
+// HA's editors as far as FLODE looks for them: there from the start.
+for (const tag of [...AUTOMATION_EDITOR_TAGS, 'ha-script-editor'])
+  if (!customElements.get(tag)) customElements.define(tag, class extends HTMLElement {});
 
 describe('panel in the DOM', () => {
   it('opens a draft and renders its cards on the canvas', async () => {
@@ -442,5 +446,41 @@ describe('running the saved flow', () => {
     await panel['runSaved']();
     expect(panel.expectedRun).toBeNull();
     expect(messages.join()).toContain('Connection lost');
+  });
+
+  it("stops waiting for a script's run when its fields were given up", async () => {
+    // A script with fields: HA opens its info dialog.
+    Object.assign(customElements.get('ha-script-editor')?.prototype ?? {}, {
+      _runScript: () => window.dispatchEvent(new Event('hass-more-info')),
+    });
+    const flow = draft('script', [trigger, action], []);
+    const item = { ...flow.item, entityId: 'script.hall' };
+    const panel = await mountPanel({ ...flow, isNew: false, item });
+    const hass: HomeAssistant = {
+      states: {},
+      language: 'en',
+      themes: { darkMode: false },
+      localize: (key) => key,
+      callApi: () => Promise.reject(new Error('no REST')),
+      callWS: () => Promise.reject(new Error('no HA')),
+    };
+    panel.hass = hass;
+    const close = (dialog: string) =>
+      // A plain Event with `detail` on it, as HA sends it.
+      window.dispatchEvent(Object.assign(new Event('dialog-closed'), { detail: { dialog } }));
+    vi.useFakeTimers();
+    try {
+      void panel['runSaved']();
+      await vi.advanceTimersByTimeAsync(10_000);
+      close('some-other-dialog');
+      await vi.advanceTimersByTimeAsync(10_000);
+      // Still filling in the fields.
+      expect(panel.expectedRun?.entityId).toBe('script.hall');
+      close('ha-more-info-dialog');
+      await vi.advanceTimersByTimeAsync(4000);
+      expect(panel.expectedRun).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

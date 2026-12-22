@@ -468,7 +468,7 @@ interface RouteLoader {
   routerOptions: { routes: Record<string, { load: () => Promise<unknown> }> };
 }
 
-const AUTOMATION_EDITOR_TAGS = [
+export const AUTOMATION_EDITOR_TAGS = [
   'ha-script-editor',
   'ha-script-fields',
   'ha-automation-trigger-editor',
@@ -771,18 +771,38 @@ export async function confirmUnsavedChanges(
 /**
  * HA's own "run script": a script with input fields opens HA's more-info
  * dialog to fill them in, otherwise it starts right away with HA's
- * "triggered" toast. Runs the version saved in HA.
+ * "triggered" toast. Runs the version saved in HA. `closed` settles when that
+ * dialog closes (missing without one).
  */
 export async function runScript(
   hass: HomeAssistant,
   host: HTMLElement,
   script: { entityId: string; configId: string; name: string }
-): Promise<void> {
-  await runEditorDialog(hass, host, 'script', '_runScript', {
-    currentEntityId: script.entityId,
-    scriptId: script.configId,
-    config: { alias: script.name },
-  });
+): Promise<{ closed?: Promise<void> }> {
+  const dialog: { closed?: Promise<void> } = {};
+  const onDialog = () => {
+    dialog.closed = new Promise((resolve) => {
+      const onClosed = (event: Event) => {
+        // HA hangs `detail` on a plain Event.
+        const detail: unknown = Reflect.get(event, 'detail');
+        if (!isPlainObject(detail) || detail.dialog !== 'ha-more-info-dialog') return;
+        window.removeEventListener('dialog-closed', onClosed);
+        resolve();
+      };
+      window.addEventListener('dialog-closed', onClosed);
+    });
+  };
+  window.addEventListener('hass-more-info', onDialog, { once: true });
+  try {
+    await runEditorDialog(hass, host, 'script', '_runScript', {
+      currentEntityId: script.entityId,
+      scriptId: script.configId,
+      config: { alias: script.name },
+    });
+  } finally {
+    window.removeEventListener('hass-more-info', onDialog);
+  }
+  return dialog;
 }
 
 /**

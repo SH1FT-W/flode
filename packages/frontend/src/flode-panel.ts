@@ -177,6 +177,8 @@ import { isNarrow, isTouch, SHEET_SHARE } from './viewport';
 
 const INSPECTOR_WIDTH_KEY = 'flode3.inspectorWidth';
 const INSPECTOR_MIN = 300;
+/** By then a script HA was told to run has started. */
+const RUN_STARTS_MS = 3000;
 
 /** The last card a run left in one of these states. */
 function cardAt(results: Map<string, CardRun> | null, states: readonly RunMark[]): string | null {
@@ -2110,22 +2112,30 @@ export class FlodePanel extends LitElement {
         if (lastTriggered(this.hass, entityId) === expected.before)
           this.notify(`${t(this.language, 'runFromFailed')} ${errorMessage(error)}`);
       }
-      // Over, but HA never started it (it still runs and its mode allows one run):
-      // a later run isn't the user's. The list has the refused one.
-      if (this.expectedRun === expected) {
-        this.expectedRun = null;
-        const runs = this.renderRoot.querySelector('flode-debug');
-        if (runs instanceof FlodeDebug) void runs.loadRuns();
-      }
+      this.stopExpecting(expected);
       return;
     }
-    await this.withHaDialog(() =>
+    const dialog = await this.withHaDialog(() =>
       runScript(hass, host, {
         entityId: flow.item.entityId,
         configId: flow.item.configId,
         name: flow.graph.name,
       })
     );
+    await dialog.closed;
+    // Started or given up; HA answers before the start shows in the script's state.
+    setTimeout(() => this.stopExpecting(expected), RUN_STARTS_MS);
+  }
+
+  /**
+   * HA didn't start the run (a script's fields given up, or it still runs and its
+   * mode allows one run): a later run isn't the user's. The list has a refused one.
+   */
+  private stopExpecting(expected: ExpectedRun): void {
+    if (this.expectedRun !== expected) return;
+    this.expectedRun = null;
+    const runs = this.renderRoot.querySelector('flode-debug');
+    if (runs instanceof FlodeDebug) void runs.loadRuns();
   }
 
   /** Runs one of HA's dialogs; FLODE's shortcuts stay off while it's open. */
