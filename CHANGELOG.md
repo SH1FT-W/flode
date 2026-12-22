@@ -23,6 +23,7 @@ After 3.4.1, releases use calendar versions `YY.M.N` (year, month, number of the
 
 ### Fixed
 - **A change made in Home Assistant while FLODE is saving is noticed.** FLODE compares once more right before writing and asks again.
+- **A new automation or a copy without an area stayed "Unsaved".** It was in Home Assistant, but FLODE showed "Area '' not found" and did not set its category and labels.
 - **A flow with a loop could fail to open with an outdated layout.** Cards are now arranged anew instead of the error "Duplicate node IDs detected".
 
 ## [26.12.7] — 2026-12-22 — Find cards, lose nothing

@@ -95,6 +95,13 @@ describe('applyRegistryUpdate', () => {
     await applyRegistryUpdate(hass, 'automation', 'automation.flur', { category: 'c2' });
     expect(sent.map((m) => m.categories)).toEqual([{ script: 'c1' }, { automation: 'c2' }]);
   });
+
+  it('sends "none" where the dialog left area and category empty, which HA refuses as text', async () => {
+    const sent: Record<string, unknown>[] = [];
+    const hass = fakeHass([], (message) => sent.push(message));
+    await applyRegistryUpdate(hass, 'automation', 'automation.flur', { area: '', category: '' });
+    expect(sent[0]).toMatchObject({ area_id: null, categories: { automation: null }, labels: [] });
+  });
 });
 
 describe('script config ids', () => {

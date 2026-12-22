@@ -1942,6 +1942,7 @@ export class FlodePanel extends LitElement {
       if (!result.success || !result.config) throw new Error(result.errors?.join(', '));
       const configId = current.item.configId;
       let written: Awaited<ReturnType<typeof saveFlow>> | null = null;
+      let unread = 0;
       while (!written) {
         const conflict = await this.resolveConflict(tabId, current);
         if (!conflict) {
@@ -1960,6 +1961,8 @@ export class FlodePanel extends LitElement {
         } catch (error) {
           // Changed in HA since it was compared: compare (and ask) again.
           if (!(error instanceof ChangedMeanwhileError)) throw error;
+          // HA answers this question but not the one before, again and again: don't go on forever.
+          if (conflict.seen === null && ++unread >= 3) throw error;
         }
       }
       const { layoutError } = written;
@@ -2013,19 +2016,20 @@ export class FlodePanel extends LitElement {
    * Before overwriting a flow in HA: was it changed there since FLODE read
    * it? Then the user picks — overwrite, or load HA's version (theirs stays
    * one undo step back). Resolves `null` to stop, else with the config it was
-   * decided on (`seen`, if any): only that one may be written over.
+   * decided on (`seen`, `null` for none there): only that one may be written over.
    */
   private async resolveConflict(
     tabId: string | null,
     flow: OpenFlow
-  ): Promise<{ seen?: Record<string, unknown> } | null> {
+  ): Promise<{ seen?: Record<string, unknown> | null } | null> {
     const hass = this.hass;
     if (!hass || flow.isNew || !flow.haVersion) return {};
     let stored: StoredFlow;
     try {
       stored = await loadStoredFlow(hass, flow.item.kind, flow.item.configId);
     } catch {
-      return {}; // Gone from HA — saving creates it again.
+      // Gone from HA: saving creates it again. Or HA just didn't answer: then it is still there when writing.
+      return { seen: null };
     }
     const seen = stored.config;
     if (isStoredVersion(flow.haVersion, stored)) return { seen };

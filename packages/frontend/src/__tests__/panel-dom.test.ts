@@ -609,4 +609,63 @@ describe('saving', () => {
     await again;
     expect(ha.yaml('automation', 'a')).toMatchObject({ alias: 'Draft' });
   });
+
+  const edited = async (ha: FakeHa) => {
+    ha.flows.automation.a = { config: automation('a') };
+    const { version } = await loadStoredFlow(ha.hass, 'automation', 'a');
+    const flow = draft(
+      'automation',
+      [trigger, action],
+      [{ id: 'e1', source: 'trigger_1', target: 'action_1' }]
+    );
+    const panel = await mountPanel({
+      ...flow,
+      isNew: false,
+      haVersion: version,
+      item: { ...flow.item, configId: 'a', entityId: 'automation.a' },
+    });
+    panel.hass = ha.hass;
+    // With a new connection the panel reads the open flow once by itself.
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    return panel;
+  };
+
+  it('asks too when HA did not answer the comparison and the automation was changed there', async () => {
+    const ha = new FakeHa();
+    const panel = await edited(ha);
+    const changed = { ...automation('a'), alias: 'Changed in HA' };
+    ha.flows.automation.a = { config: changed };
+    let reads = 0;
+    ha.fault = (call, when) =>
+      call.startsWith('GET') && when === 'before' && ++reads === 1
+        ? new Error('Connection lost')
+        : undefined;
+    const saving = panel['writeFlow'](panel['activeTabId']);
+    await expect.poll(() => panel['conflict']).not.toBeNull();
+    expect(ha.yaml('automation', 'a')).toEqual(changed);
+    panel['closeConflict']('cancel');
+    await saving;
+    expect(ha.yaml('automation', 'a')).toEqual(changed);
+  });
+
+  it('gives up when HA never answers the comparison', async () => {
+    const ha = new FakeHa();
+    const panel = await edited(ha);
+    let reads = 0;
+    ha.fault = (call, when) =>
+      call.startsWith('GET') && when === 'before' && ++reads % 2 === 1
+        ? new Error('Connection lost')
+        : undefined;
+    await panel['writeFlow'](panel['activeTabId']);
+    expect(ha.log).toEqual([]);
+    expect(panel['saveState']).toBe('unsaved');
+  });
+
+  it('creates an automation again that was deleted in HA', async () => {
+    const ha = new FakeHa();
+    const panel = await edited(ha);
+    delete ha.flows.automation.a;
+    await panel['writeFlow'](panel['activeTabId']);
+    expect(ha.yaml('automation', 'a')).toMatchObject({ alias: 'Draft' });
+  });
 });

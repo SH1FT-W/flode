@@ -329,7 +329,11 @@ export function isSameConfig(one: unknown, other: unknown): boolean {
 }
 
 /** The flow was changed in HA between comparing and writing: nothing was written. */
-export class ChangedMeanwhileError extends Error {}
+export class ChangedMeanwhileError extends Error {
+  constructor() {
+    super('It was changed in Home Assistant meanwhile');
+  }
+}
 
 /** Made from a blueprint — its steps live in the blueprint, only its inputs in the config. */
 export function usesBlueprint(config: Record<string, unknown>): boolean {
@@ -890,10 +894,11 @@ export async function applyRegistryUpdate(
   await hass.callWS({
     type: 'config/entity_registry/update',
     entity_id: entityId,
+    // HA's dialog says "none" with an empty text, which HA itself refuses ("Area '' not found").
     // Categories are per scope — a script's category lives under `script`.
-    categories: { [kind]: update.category ?? null },
+    categories: { [kind]: update.category || null },
     labels: update.labels ?? [],
-    area_id: update.area ?? null,
+    area_id: update.area || null,
   });
 }
 
