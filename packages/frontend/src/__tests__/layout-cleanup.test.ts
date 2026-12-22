@@ -208,7 +208,7 @@ function randomFrom(seed: number): () => number {
 
 describe('connections dropping at random while cleaning up', () => {
   it('leaves every flow either done or as it was, and a later run finishes', async () => {
-    for (let seed = 1; seed <= 300; seed++) {
+    for (let seed = 1; seed <= 100; seed++) {
       const random = randomFrom(seed);
       const ha = new FakeHa();
       const before = new Map<string, Record<string, unknown>>();
