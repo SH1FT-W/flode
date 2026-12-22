@@ -4307,6 +4307,29 @@ export class FlodePanel extends LitElement {
       overflow: hidden;
       text-overflow: ellipsis;
     }
+    /* The name and "Unsaved" need room beside the tools: with HA's sidebar open they had none below ~1450 px. */
+    @media (min-width: 761px) and (max-width: 1450px) and (pointer: fine) {
+      .tools {
+        --ha-icon-button-size: 40px;
+        --mdc-icon-button-size: 40px;
+        gap: 0;
+      }
+      .tools .tool-group {
+        gap: 0;
+      }
+      .tools .tool-sep {
+        margin: 0 4px;
+      }
+      .status.saved {
+        display: none;
+      }
+    }
+    /* Narrower than this it would cost a third row of tools; the tab shows name and dot anyway. */
+    @media (min-width: 1101px) {
+      .toolbar .name {
+        min-width: 150px;
+      }
+    }
     .tool-group {
       display: flex;
       align-items: center;
