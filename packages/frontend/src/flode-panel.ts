@@ -1341,7 +1341,10 @@ export class FlodePanel extends LitElement {
           this.debugOpen = true;
           this.assistOpen = false;
         });
-      if (!flow.isNew) command('run', t(language, 'run'), 'mdi:play', () => void this.runSaved());
+      if (!flow.isNew) {
+        const label = flow.item.kind === 'automation' ? 'runAutomation' : 'run';
+        command('run', t(language, label), 'mdi:play', () => void this.runSaved());
+      }
       if (this.past.length > 0) command('undo', t(language, 'undo'), 'mdi:undo', () => this.undo());
       if (this.future.length > 0)
         command('redo', t(language, 'redo'), 'mdi:redo', () => this.redo());

@@ -309,6 +309,7 @@ export const zh: Strings = {
   automations: '自动化',
   scripts: '脚本',
   run: '运行（已保存版本）',
+  runAutomation: '实际运行，跳过开头的条件（已保存版本）',
   runNeedsSave: '请先保存再运行',
   rename: '重命名',
   tabsLabel: '已打开的自动化',

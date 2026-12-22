@@ -326,6 +326,7 @@ export const es: Strings = {
   automations: 'Automatizaciones',
   scripts: 'Scripts',
   run: 'Ejecutar (versión guardada)',
+  runAutomation: 'Ejecutar de verdad, sin las condiciones del principio (versión guardada)',
   runNeedsSave: 'Guarda primero y luego ejecuta',
   rename: 'Renombrar',
   tabsLabel: 'Automatizaciones abiertas',

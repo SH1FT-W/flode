@@ -412,6 +412,11 @@ describe('running the saved flow', () => {
         service_data: { entity_id: entityId, skip_condition: true },
       })
     );
+    // The button says what it skips.
+    const debug = panel.shadowRoot?.querySelector('flode-debug');
+    await debug?.updateComplete;
+    const play = debug?.shadowRoot?.querySelector('ha-icon-button');
+    expect(play && Reflect.get(play, 'label')).toBe(t('en', 'runAutomation'));
     // Nothing is asked for until HA says it started.
     expect(calls.some((call) => call.type === 'trace/get')).toBe(false);
     panel.hass = hassAt('2026-12-22T20:00:01Z');

@@ -485,7 +485,7 @@ export class FlodeDebug extends LitElement {
         <ha-icon icon="mdi:timeline-clock-outline"></ha-icon>
         <span class="title">${t(language, 'runs')}</span>
         <ha-icon-button
-          .label=${t(language, 'run')}
+          .label=${t(language, this.item?.kind === 'automation' ? 'runAutomation' : 'run')}
           @click=${() => this.dispatchEvent(new CustomEvent('run-flow'))}
         >
           <ha-icon icon="mdi:play"></ha-icon>

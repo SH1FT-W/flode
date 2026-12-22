@@ -323,6 +323,7 @@ export const it: Strings = {
   automations: 'Automazioni',
   scripts: 'Script',
   run: 'Esegui (versione salvata)',
+  runAutomation: 'Esegui davvero, senza le condizioni iniziali (versione salvata)',
   runNeedsSave: 'Prima salva, poi esegui',
   rename: 'Rinomina',
   tabsLabel: 'Automazioni aperte',

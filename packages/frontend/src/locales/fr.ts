@@ -329,6 +329,7 @@ export const fr: Strings = {
   automations: 'Automatisations',
   scripts: 'Scripts',
   run: 'Exécuter (version enregistrée)',
+  runAutomation: 'Exécuter réellement, sans les conditions du début (version enregistrée)',
   runNeedsSave: "Enregistrez d'abord, puis exécutez",
   rename: 'Renommer',
   tabsLabel: 'Automatisations ouvertes',

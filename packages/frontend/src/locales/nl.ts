@@ -327,6 +327,7 @@ export const nl: Strings = {
   automations: 'Automatiseringen',
   scripts: 'Scripts',
   run: 'Uitvoeren (opgeslagen versie)',
+  runAutomation: 'Echt uitvoeren, zonder de voorwaarden aan het begin (opgeslagen versie)',
   runNeedsSave: 'Eerst opslaan, dan uitvoeren',
   rename: 'Hernoemen',
   tabsLabel: 'Geopende automatiseringen',

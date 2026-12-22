@@ -10,7 +10,7 @@ After 3.4.1, releases use calendar versions `YY.M.N` (year, month, number of the
 
 ### Added
 - **See the result of a run at its cards.** Under "Runs", every card the run reached now says how it went and how long it took, and the lines it came along are green. Point at a card, tap it or reach it by keyboard to see more: the value a condition compared, the error, the answer of an action, the settings with templates filled in. Long values are shortened, passwords and tokens hidden.
-- **Run an automation and watch it.** "Runs" has a play button that runs the saved automation or script like Home Assistant's own "Run" (an automation's conditions at the top are skipped). The cards light up as it goes, and the one it is waiting at pulses.
+- **Run an automation and watch it.** "Runs" has a play button that runs the saved automation or script like Home Assistant's own "Run" (an automation's conditions at the top are skipped, and the button says so). The cards light up as it goes, and the one it is waiting at pulses.
 - **See where a connection can go.** While you drag a line, cards that take it show their input and the others step back. Over a card that doesn't, FLODE says why, for example that triggers have no input.
 
 ### Changed
