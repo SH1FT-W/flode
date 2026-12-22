@@ -23,11 +23,9 @@ actions:
     note: Said at the end
   - set_conversation_response: null
   - wait_for_trigger:
-      - trigger: state
-        entity_id: light.bed_light
-        from:
-          a: b
-        to: "on"
+      - trigger: mqtt
+        topic: gate/wait
+        payload: true
     timeout: 5
   - action: persistent_notification.create
     data: "{{ {'message': 'Hi'} }}"
