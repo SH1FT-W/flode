@@ -36,18 +36,13 @@ tools/next-version  # Next release version (calendar version YY.M.N; shared scri
 
 # Rules
 
-- **Ask before** commits, pushes, version bumps, tags, releases or any other git operation that changes the repository.
+- Commit locally without asking; **ask before** pushes, version bumps, tags and releases.
 - **Never copy FLODE into the production HA** (`/Volumes/config/custom_components/flode`), not even after a release:
   Daniel updates through HACS to see the real update path. Only on his explicit request; test deploys go to
   `~/Software/flode-test`.
 - **TypeScript:** strict, zero errors. No `any` (use `unknown` + type guards), no `as` casts except at external API
   boundaries, no `@ts-ignore`/`@ts-expect-error`, no IIFEs (use a named helper, method or element).
-- **Issues:** commits and PRs reference issues with `Refs #n`, never `Fixes/Closes/Resolves #n`. Every issue carries
-  exactly one status label (`geplant` → `in-arbeit` → `in-beta` → `erledigt`, plus `rueckfrage`, `wartet-auf-ha`,
-  `kritisch`, `abgelehnt`; full list in the global CLAUDE.md); set them while working without asking. GitHub comments
-  only with Daniel's OK, except the beta comment in release step 7.
-- **HA assumptions:** `docs/ha-annahmen.md` lists what the integration and panel rely on in Home Assistant; a change
-  that adds or alters such an assumption updates it in the same commit.
+- Issues (labels, `Refs #n`, comments), versions and `docs/ha-annahmen.md`: rules in the global CLAUDE.md.
 - **No duplication:** search for existing logic before writing code and extend it. Same logic twice → shared helper;
   shared types/schemas only in `@flode/shared`; framework-free logic in `@flode/ui-core`; a UI pattern used twice →
   reusable element; constants defined once. Duplication found while working → refactor it first.
@@ -56,13 +51,8 @@ tools/next-version  # Next release version (calendar version YY.M.N; shared scri
 
 Only with explicit user approval.
 
-- **Version:** calendar version `YY.M.N` from `tools/next-version` (rules in the global CLAUDE.md), no leading zeros
-  (they break `package.json`), tags and titles without "v". Betas: `YY.M.NbK` (e.g. `26.11.3b1`, K from 1) as GitHub
-  prerelease; they get no number of their own, the stable release afterwards is `YY.M.N`. Old `-beta.K` tags stay.
-  (`YY.M.NbK` is PEP 440, which HA and HACS sort correctly; `packages/frontend/package.json` is private and only read
-  as a string, so it need not be semver.)
-- **Rhythm:** stable releases on Fridays, betas during the week.
-- **CHANGELOG:** new entries go under `## Unreleased` at the top; on release it becomes the version heading.
+- **Version:** from `tools/next-version`, no leading zeros (they break `package.json`). Old `-beta.K` tags stay.
+- **Rhythm:** finished work goes out as a stable release right away; a beta only for a fix the reporter has to test.
 - **Notes:** compiled from user-facing changes in the git history since the last release (features, fixes, breaking
   changes), in English, without asking the user for them. They go into `CHANGELOG.md` as
   `## [<version>] — <YYYY-MM-DD> — <title>`, starting directly with `### Added/Fixed/Changed`; `release.yml` copies
@@ -81,6 +71,4 @@ Only with explicit user approval.
 5. `gh release create <version> --title "<version>" --notes "<notes>"` (real newlines, not literal `\n`), then check
    the Releases page and watch the workflows until green.
 6. After the release: `dev/gate/gate.sh --baseline` so the next release is compared with this one.
-7. Issues: after a beta, set the fixed issues to `in-beta`, comment in the reporter's language (link to the beta, ask
-   for feedback, reopening welcome, stable release on Friday) and close them; after a stable release set them to
-   `erledigt`.
+7. Issues: labels and comments as in the global CLAUDE.md.
