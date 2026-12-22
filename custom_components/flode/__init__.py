@@ -39,9 +39,10 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up FLODE from a config entry."""
-    await async_register_panel(hass, entry)
     layouts = LayoutStore(hass)
     await layouts.async_load()
+    # Last of what can fail: a panel left behind would block the next attempt.
+    await async_register_panel(hass, entry)
     hass.data[DATA_LAYOUTS] = layouts
     _async_prune_when_flows_go(hass, entry, layouts)
     _LOGGER.info("FLODE integration set up successfully")

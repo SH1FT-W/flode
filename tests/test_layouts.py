@@ -8,7 +8,7 @@ from collections.abc import Generator
 from datetime import timedelta
 from pathlib import Path
 from typing import Any
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock, Mock, patch
 
 import pytest
 from homeassistant.core import CoreState, HomeAssistant
@@ -220,21 +220,82 @@ async def test_newer_file_is_left_alone(hass: HomeAssistant, config_dir: Path) -
     assert path.read_text() == text
 
 
+def wrong(**changes: Any) -> bytes:
+    """Return a layout file with something else than it should have in it."""
+    content = {"version": 1, "key": layouts.STORAGE_KEY, "data": {}} | changes
+    return json.dumps({k: v for k, v in content.items() if v != "missing"}).encode()
+
+
 @pytest.mark.parametrize(
-    "data", [None, [], "x", {"automation": [], "script": {"s": 1}}]
+    "content",
+    [
+        b"",
+        b"{",
+        b"\xff\xfe\x00",
+        b"null",
+        b"5",
+        b"[]",
+        b"{}",
+        b'{"a":' * 5000 + b"1" + b"}" * 5000,
+        wrong(version="missing"),
+        wrong(version="1"),
+        wrong(version=None),
+        wrong(version=0),
+        wrong(minor_version="x"),
+        wrong(data="missing"),
+        wrong(data=None),
+        wrong(data=[]),
+        wrong(data={"automation": [], "script": {}}),
+    ],
 )
-async def test_odd_file_content_counts_as_nothing(
-    hass: HomeAssistant, config_dir: Path, data: Any
+async def test_damaged_file_is_set_aside(
+    hass: HomeAssistant,
+    entry: MockConfigEntry,
+    config_dir: Path,
+    content: bytes,
+    caplog: pytest.LogCaptureFixture,
 ) -> None:
-    """A file edited by hand must not break FLODE."""
+    """Whatever is in the file: FLODE starts, keeps a copy and says so once."""
     path = config_dir / ".storage" / layouts.STORAGE_KEY
-    path.write_text(
-        json.dumps({"version": 1, "key": layouts.STORAGE_KEY, "data": data})
-    )
+    path.write_bytes(content)
+    hass.config.components.add("http")
+    hass.http = Mock(async_register_static_paths=AsyncMock())
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    copies = list(path.parent.glob(f"{path.name}.corrupt.*"))
+    assert [copy.read_bytes() for copy in copies] == [content]
+    errors = [
+        record
+        for record in caplog.records
+        if record.levelname == "ERROR" and "corrupt" in record.getMessage()
+    ]
+    assert len(errors) == 1
+    assert copies[0].name in errors[0].getMessage()
+    await hass.data[DATA_LAYOUTS].async_set("automation", "x", LAYOUT)
+    assert stored(config_dir) == {"automation": {"x": LAYOUT}, "script": {}}
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    assert len(list(path.parent.glob("*.corrupt.*"))) == 1
+
+
+async def test_one_odd_entry_does_not_cost_the_others(
+    hass: HomeAssistant, config_dir: Path
+) -> None:
+    """A single entry edited by hand is ignored, the rest of the file counts."""
+    path = config_dir / ".storage" / layouts.STORAGE_KEY
+    path.write_bytes(wrong(data={"automation": {"a": LAYOUT, "b": 1}}))
     store = LayoutStore(hass)
     await store.async_load()
-    assert store.counts() == {"automation": 0, "script": 0}
-    await store.async_set("automation", "x", LAYOUT)
+    assert store.counts() == {"automation": 1, "script": 0}
+
+
+async def test_setup_works_after_a_failed_one(
+    hass: HomeAssistant, entry: MockConfigEntry, config_dir: Path
+) -> None:
+    """No panel is left behind that would block the next attempt."""
+    hass.config.components.add("http")
+    hass.http = Mock(async_register_static_paths=AsyncMock())
+    with patch.object(LayoutStore, "async_load", side_effect=RuntimeError):
+        assert not await hass.config_entries.async_setup(entry.entry_id)
+    assert await hass.config_entries.async_reload(entry.entry_id)
 
 
 # ---- deleted flows ------------------------------------------------------------------
@@ -364,23 +425,105 @@ async def test_finds_the_blocks_in_the_yaml(client, config_dir: Path) -> None:
     await client.send_json_auto_id({"type": "flode/layout/blocks"})
     assert (await client.receive_json())["result"] == {
         "flows": [
-            {"kind": "automation", "config_id": config_id, "name": name}
-            | {"blueprint": config_id == "bp", "editable": editable}
-            for config_id, name, editable in (
-                ("one", "One", True),
-                ("2", "2", False),
-                ("bp", "bp", True),
-                ("", "no id", False),
-                ("twice", "twice", False),
-                ("twice", "twice", False),
+            {"kind": kind, "config_id": config_id, "name": name, "reason": reason}
+            for kind, config_id, name, reason in (
+                ("automation", "one", "One", None),
+                ("automation", "2", "2", "id"),
+                ("automation", "bp", "bp", "blueprint"),
+                ("automation", "", "no id", "id"),
+                ("automation", "twice", "twice", "id"),
+                ("automation", "twice", "twice", "id"),
+                ("script", "s", "S", None),
             )
-        ]
-        + [
-            {"kind": "script", "config_id": "s", "name": "S"}
-            | {"blueprint": False, "editable": True}
         ],
         "unreadable": [],
     }
+
+
+async def blocks(client) -> dict[str, Any]:
+    """Return why each flow found can't be edited, by its config id."""
+    await client.send_json_auto_id({"type": "flode/layout/blocks"})
+    result = (await client.receive_json())["result"]
+    assert result["unreadable"] == []
+    return {flow["config_id"]: flow["reason"] for flow in result["flows"]}
+
+
+BLOCK = "  variables: {_flode_metadata: {version: 1}}\n"
+
+
+@pytest.mark.parametrize(
+    ("other", "reason"),
+    [
+        ("  actions: !include other.yaml\n", "include"),
+        ("  actions: !include_dir_list some\n", "include"),
+        ("  actions: [{delay: !env_var FLODE_TEST 5}]\n", "include"),
+        ("  !env_var FLODE_TEST a: 5\n", "include"),
+        ("  # !include other.yaml\n", None),
+        ("  description: Use !include or !env_var here!\n", None),
+        ("  description: '!include other.yaml'\n", None),
+        ("  description: |\n    !include other.yaml\n", None),
+        ("  description: !!str 5\n", None),
+    ],
+)
+async def test_a_file_with_includes_is_left_alone(
+    client, config_dir: Path, other: str, reason: str | None
+) -> None:
+    """Any save would replace the tags in the whole file, so no flow in it is cleaned."""
+    (config_dir / "other.yaml").write_text("[]\n")
+    (config_dir / "some").mkdir()
+    (config_dir / "automations.yaml").write_text(f"- id: a\n{BLOCK}- id: b\n{other}")
+    (config_dir / "scripts.yaml").write_text(f"s:\n{BLOCK}")
+    assert await blocks(client) == {"a": reason, "s": None}
+
+
+@pytest.mark.parametrize(
+    ("value", "reason"),
+    [
+        ("9007199254740991", None),
+        ("9007199254740992", "value"),
+        ("-9007199254740993", "value"),
+        ("[{a: [12345678901234567890]}]", "value"),
+        ("'12345678901234567890'", None),
+        ("1.5", None),
+        (".inf", "value"),
+        (".nan", "value"),
+        ("2026-12-22", "value"),
+        ("{1: a}", "value"),
+        ("{on: a}", "value"),
+        ("!input x", "value"),
+    ],
+)
+async def test_values_the_panel_would_change(
+    client, config_dir: Path, value: str, reason: str | None
+) -> None:
+    """The panel is JavaScript: what it can't give back exactly is not cleaned."""
+    (config_dir / "automations.yaml").write_text(
+        f"- id: a\n{BLOCK}  actions: {value}\n- id: b\n{BLOCK}"
+    )
+    assert await blocks(client) == {"a": reason, "b": None}
+
+
+async def test_a_value_in_the_block_itself_does_not_matter(
+    client, config_dir: Path
+) -> None:
+    """The block goes anyway."""
+    (config_dir / "automations.yaml").write_text(
+        "- id: a\n  variables: {_flode_metadata: {1: 12345678901234567890}}\n"
+    )
+    assert await blocks(client) == {"a": None}
+
+
+async def test_tells_the_initial_state(client, config_dir: Path) -> None:
+    """The panel compares it with the state the automation is in."""
+    (config_dir / "automations.yaml").write_text(
+        "".join(
+            f"- id: '{n}'\n  initial_state: {value}\n{BLOCK}"
+            for n, value in enumerate(("true", "'on'", "{a: b}", "null"))
+        )
+    )
+    await client.send_json_auto_id({"type": "flode/layout/blocks"})
+    flows = (await client.receive_json())["result"]["flows"]
+    assert [flow["initial_state"] for flow in flows] == [True, "on", None, None]
 
 
 async def test_says_which_file_it_could_not_read(client, config_dir: Path) -> None:
