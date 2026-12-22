@@ -8,6 +8,22 @@ After 3.4.1, releases use calendar versions `YY.M.N` (year, month, number of the
 
 ## Unreleased
 
+### Added
+- **Find a card in the open flow.** ⌘K / Ctrl+K now also searches the cards of the open automation or script, including those inside "Choose" and "If" blocks: by what they say, by the name you gave the step in Home Assistant, or by an entity in them. Picking one selects it and moves it into view. "Search and commands" in the ⋮ menu opens the same search on phones.
+- **Arrow keys move between cards.** With a card focused, the arrow keys go to the nearest card in that direction. Enter opens the card and moves on into the editor, Esc at the top of the editor goes back to the card, Space only picks it.
+- **A step's own name is read out.** The name given to a step in Home Assistant now shows in the card's tooltip and is read by screen readers.
+
+### Changed
+- **The flow's name stays visible on smaller screens.** In a window between about 1100 and 1450 pixels wide the toolbar buttons move closer together, so the name and "Unsaved" no longer disappear. Narrower windows show both in the tab, as before.
+
+### Fixed
+- **Saving kept too little of some steps.** These are now written back exactly as Home Assistant has them: notes and "continue on error" on "Define variables", notes on a conversation response, a conversation response that is cleared (`null`), and "wait for trigger" with a trigger FLODE can't show (it was dropped from the list).
+- **Empty text was removed on saving.** `state: ""` in a condition, `to: ""` in a trigger or an empty MQTT payload changed what the automation reacts to, or Home Assistant refused to save it.
+- **Editing or duplicating a step lost templates.** Action data given as one template, and an `enabled` given as a template, are kept.
+- **The marked entry in ⌘K could leave the visible list.** The list now scrolls along with the arrow keys, and screen readers read the marked entry.
+- **The right-click menu ignored the keyboard.** Its first entry is now focused, the arrow keys move through it, and Esc closes it.
+- **Error messages are announced.** Screen readers now read a failed save or load as soon as it shows.
+
 ## [26.12.6] — 2026-12-20 — Cards by keyboard
 
 ### Added
