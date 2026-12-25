@@ -19,7 +19,7 @@
 # in den Repos byteidentisch als tools/ha-venv.sh (Abgleich: vorlagen/abgleich.sh).
 set -euo pipefail
 
-HA_DEFAULT="2026.10.1"
+HA_DEFAULT="2026.11.0"
 BASIS="${HA_VENV_DIR:-$HOME/.cache/ha-venv}"
 HOST="${HA_HOST:-127.0.0.1}"
 
@@ -89,9 +89,11 @@ port_setzen() {
 import json, os, re, sys
 cfg, port, host = sys.argv[1], int(sys.argv[2]), sys.argv[3]
 st = os.path.join(cfg, ".storage", "http")
+migrated = False
 if os.path.exists(st):
     with open(st) as f:
         d = json.load(f)
+    migrated = bool(d.get("data", {}).get("yaml_migration_done"))
     s = d.setdefault("data", {}).setdefault("stable", {})
     s["server_port"] = port
     s["server_host"] = [host]
@@ -101,9 +103,11 @@ if os.path.exists(st):
     os.replace(st + ".neu", st)
 y = os.path.join(cfg, "configuration.yaml")
 t = open(y).read() if os.path.exists(y) else ""
-blk = f"http:\n  server_host: {host}\n  server_port: {port}\n"
+# Once HA has moved the http settings into .storage/http, an http: block in configuration.yaml is ignored
+# and HA warns (broken from 2027.2): then only remove it.
+blk = "" if migrated else f"http:\n  server_host: {host}\n  server_port: {port}\n"
 t2, n = re.subn(r"(?m)^http:[^\n]*\n(?:[ \t]+[^\n]*\n|[ \t]*\n(?=[ \t]))*", blk, t)
-if n == 0:
+if n == 0 and blk:
     t2 = t.rstrip("\n") + ("\n\n" if t else "") + blk
 if t2 != t:
     with open(y, "w") as f:
@@ -119,12 +123,13 @@ start() {
   if curl -s -o /dev/null --max-time 1 "http://127.0.0.1:$port/"; then fehler "Port $port ist belegt"; fi
   d="$(install "${3:-}")"
   port_setzen "$cfg" "$port"
-  # Im Hintergrund und abgekoppelt, damit das HA das aufrufende Skript überlebt.
+  # In the background and in its own session, so the HA outlives the calling script, also when a runner ends that
+  # script by killing its whole process group (nohup alone only ignores SIGHUP). Python, because macOS has no setsid.
   # Restart like a container with "unless-stopped": homeassistant.restart only exits (code 100, on macOS
   # often a segfault in the final write) and leaves the restart to the container. stop() leaves a marker;
   # a run shorter than 20 s ends the loop so a broken config does not restart forever.
   rm -f "$cfg/.ha-venv-stop"
-  (cd "$cfg" || exit 1; nohup bash -c 'while :; do t=$SECONDS; "$1/bin/hass" -c "$2"; [ -e "$2/.ha-venv-stop" ] && exit; [ $((SECONDS - t)) -lt 20 ] && exit 1; done' \
+  (cd "$cfg" || exit 1; python3 -c 'import os, sys; os.setsid(); os.execvp(sys.argv[1], sys.argv[1:])' nohup bash -c 'while :; do t=$SECONDS; "$1/bin/hass" -c "$2"; [ -e "$2/.ha-venv-stop" ] && exit; [ $((SECONDS - t)) -lt 20 ] && exit 1; done' \
     ha-venv "$d" "$cfg" > "$cfg/.ha-venv.out" 2>&1 < /dev/null &)
   sleep 1
   pid="$(pid_von "$cfg")"
@@ -140,12 +145,25 @@ stop() {
   if [ -z "$pid" ] && ps -axo command= | awk -v s=" ha-venv " -v e=" $(abs "$1")" 'index($0, s) && substr($0, length($0) - length(e) + 1) == e { f = 1 } END { exit !f }'; then
     sleep 2; pid="$(pid_von "$1" 2>/dev/null || true)"
   fi
-  [ -n "$pid" ] || return 0
-  kill "$pid" 2>/dev/null || true
-  while kill -0 "$pid" 2>/dev/null; do
-    i=$((i + 1)); [ $i -gt 30 ] && { kill -9 "$pid" 2>/dev/null || true; break; }
+  if [ -n "$pid" ]; then
+    kill "$pid" 2>/dev/null || true
+    while kill -0 "$pid" 2>/dev/null; do
+      i=$((i + 1)); [ $i -gt 30 ] && { kill -9 "$pid" 2>/dev/null || true; break; }
+      sleep 1
+    done
+  fi
+  # Wait for the restart loop itself: deleting the folder (and its marker) right after stop would otherwise
+  # let the loop start hass again.
+  i=0
+  while [ -n "$(schleife_von "$1")" ]; do
+    i=$((i + 1)); [ $i -gt 5 ] && { kill $(schleife_von "$1") 2>/dev/null || true; break; }
     sleep 1
   done
+}
+
+# PIDs of the restart loop (bash -c … ha-venv <venv> <config>) for this config folder.
+schleife_von() {
+  ps -axo pid=,command= | awk -v s=" ha-venv " -v e=" $(abs "$1")" 'index($0, s) && substr($0, length($0) - length(e) + 1) == e { print $1 }'
 }
 
 warten() {
