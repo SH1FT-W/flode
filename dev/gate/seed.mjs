@@ -1,12 +1,13 @@
 // Puts the gate's flows into the test HA: every round-trip fixture of the
 // transpiler tests, plus the gate's own flows (dev/gate/flows; a file with a
-// `sequence:` is a script). Old gate flows are removed first. Writes
+// `sequence:` is a script). Old gate flows and their layouts are removed first. Writes
 // .gate/seeded.json for the other steps.
 import fs from 'node:fs';
 import path from 'node:path';
 import yaml from 'js-yaml';
 import {
   awaitEntities,
+  awaitLayoutsGone,
   configBody,
   configRoute,
   GATE_PREFIX,
@@ -21,8 +22,7 @@ const SOURCES = [
   path.join(REPO, 'dev/gate/flows'),
 ];
 
-const seeded = [];
-const skipped = [];
+const flows = [];
 for (const dir of SOURCES) {
   for (const file of fs
     .readdirSync(dir)
@@ -38,15 +38,28 @@ for (const dir of SOURCES) {
       .toLowerCase();
     const id = `${GATE_PREFIX}${slug}`;
     const name = `FLODE Gate ${slug}`;
-    const flow = { id, kind, name, file: path.relative(REPO, path.join(dir, file)) };
-    try {
-      await rest('POST', configRoute(flow), configBody(flow, { ...config, alias: name }));
-    } catch (error) {
-      // Some parser fixtures are deliberately not valid for HA itself — nothing to open then.
-      skipped.push(`${file}: ${error.message.replace(/^.*?: \d+ /, '')}`);
-      continue;
-    }
-    seeded.push({ ...flow, config: { ...config, alias: name } });
+    const source = path.relative(REPO, path.join(dir, file));
+    flows.push({ id, kind, name, file: source, config: { ...config, alias: name } });
+  }
+}
+
+const stale = await awaitLayoutsGone(flows);
+if (stale.length > 0) {
+  console.log(
+    `✗ FLODE kept the layout of deleted flows: ${stale.map((flow) => flow.name).join(', ')}`
+  );
+  process.exit(1);
+}
+
+const seeded = [];
+const skipped = [];
+for (const flow of flows) {
+  try {
+    await rest('POST', configRoute(flow), configBody(flow, flow.config));
+    seeded.push(flow);
+  } catch (error) {
+    // Some parser fixtures are deliberately not valid for HA itself — nothing to open then.
+    skipped.push(`${path.basename(flow.file)}: ${error.message.replace(/^.*?: \d+ /, '')}`);
   }
 }
 const missing = await awaitEntities(seeded);

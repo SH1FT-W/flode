@@ -83,6 +83,24 @@ export async function awaitEntities(flows) {
   return missing;
 }
 
+/**
+ * Waits until FLODE has dropped its layouts of deleted flows (`{ id, kind }`) and returns the flows
+ * that still have one. FLODE tidies up a few seconds after a deletion or a start of HA; a flow put
+ * back sooner under the same id would keep the card positions of the last gate.
+ */
+export async function awaitLayoutsGone(flows, seconds = 30) {
+  let left = flows;
+  const deadline = Date.now() + seconds * 1000;
+  while (true) {
+    const layouts = await Promise.all(
+      left.map((flow) => ws({ type: 'flode/layout/get', kind: flow.kind, config_id: flow.id }))
+    );
+    left = left.filter((_, index) => layouts[index].layout !== null);
+    if (left.length === 0 || Date.now() > deadline) return left;
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+  }
+}
+
 /** HA's config route of a seeded flow (`{ id, kind }`): automations and scripts live in different places. */
 export function configRoute(flow) {
   return `config/${flow.kind ?? 'automation'}/config/${flow.id}`;
